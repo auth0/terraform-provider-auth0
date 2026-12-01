@@ -458,6 +458,7 @@ Read-Only:
 - `private_key_jwt` (Set of Object) (see [below for nested schema](#nestedobjatt--client_authentication_methods--private_key_jwt))
 - `self_signed_tls_client_auth` (Set of Object) (see [below for nested schema](#nestedobjatt--client_authentication_methods--self_signed_tls_client_auth))
 - `tls_client_auth` (Set of Object) (see [below for nested schema](#nestedobjatt--client_authentication_methods--tls_client_auth))
+- `workload_federation` (Set of Object) (see [below for nested schema](#nestedobjatt--client_authentication_methods--workload_federation))
 
 <a id="nestedobjatt--client_authentication_methods--private_key_jwt"></a>
 ### Nested Schema for `client_authentication_methods.private_key_jwt`
@@ -520,6 +521,24 @@ Read-Only:
 - `name` (String)
 - `subject_dn` (String)
 - `updated_at` (String)
+
+
+
+<a id="nestedobjatt--client_authentication_methods--workload_federation"></a>
+### Nested Schema for `client_authentication_methods.workload_federation`
+
+Read-Only:
+
+- `issuer_id` (String)
+- `rules` (List of Object) (see [below for nested schema](#nestedobjatt--client_authentication_methods--workload_federation--rules))
+
+<a id="nestedobjatt--client_authentication_methods--workload_federation--rules"></a>
+### Nested Schema for `client_authentication_methods.workload_federation.rules`
+
+Read-Only:
+
+- `claim` (String)
+- `pattern` (String)
 
 
 

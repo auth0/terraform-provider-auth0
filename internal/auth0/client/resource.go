@@ -75,6 +75,17 @@ var samlDefault = struct {
 	},
 }
 
+// isCreateOnlyAuthenticationMethodsToggled reports whether `client_authentication_methods` is added or removed.
+//
+// The check runs on the block because `workload_federation` is its only method, and it is required.
+// Update this logic to methods level if another create-only method is added to the block.
+func isCreateOnlyAuthenticationMethodsToggled(_ context.Context, oldValue, newValue, _ interface{}) bool {
+	oldList, _ := oldValue.([]interface{})
+	newList, _ := newValue.([]interface{})
+
+	return (len(oldList) == 0) != (len(newList) == 0)
+}
+
 // validateOIDCSupport rejects the `oidc_support` combinations the API rejects, before any write.
 // It reads the raw config, because the planned value of the Computed block holds server data.
 // Values that are unknown at plan time are checked during apply, once they are known.
@@ -144,6 +155,7 @@ func NewResource() *schema.Resource {
 					return (len(oldList) == 0) != (len(newList) == 0)
 				},
 			),
+			customdiff.ForceNewIfChange("client_authentication_methods", isCreateOnlyAuthenticationMethodsToggled),
 			validateRefreshTokenLifetimes,
 			validateOIDCSupport,
 		),
@@ -429,6 +441,59 @@ func NewResource() *schema.Resource {
 							MaxItems: 1,
 							Description: "ID of the self-service SSO profile (an `auth0_self_service_profile` id, " +
 								"in `ssp_...` format) linked to this B2B integration client. Maximum 1.",
+						},
+					},
+				},
+			},
+			"client_authentication_methods": {
+				Type:     schema.TypeList,
+				Optional: true,
+				MaxItems: 1,
+				Description: "Currently this block supports methods that Auth0 accepts only during client creation. " +
+					"All other client authentication methods are managed in the `auth0_client_credentials` resource. " +
+					"Adding or removing the whole block forces client recreation.",
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"workload_federation": {
+							Type:     schema.TypeList,
+							Required: true,
+							MaxItems: 1,
+							Description: "Configuration for a Workload Federation client. A workload uses a token from a " +
+								"workload identity issuer to authenticate, and the rules decide which tokens Auth0 accepts. " +
+								"Auth0 accepts only a limited set of other properties for these clients, and `app_type` must be `non_interactive`. " +
+								"Contents can be updated in place. (EA only)",
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"issuer_id": {
+										Type:     schema.TypeString,
+										Required: true,
+										Description: "The ID of the workload identity issuer that the client trusts. " +
+											"Use the `id` of an `auth0_workload_identity_issuer` resource.",
+									},
+									"rules": {
+										Type:        schema.TypeList,
+										Required:    true,
+										MaxItems:    10,
+										Description: "The rules that the claims of a workload token must match. A client has 1 to 10 rules.",
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"claim": {
+													Type:         schema.TypeString,
+													Required:     true,
+													ValidateFunc: validation.StringLenBetween(1, 256),
+													Description:  "The claim to check. Use a `target_claim` of a mapping of the issuer.",
+												},
+												"pattern": {
+													Type:         schema.TypeString,
+													Required:     true,
+													ValidateFunc: validation.StringLenBetween(1, 256),
+													Description:  "The value the claim must match. Use an exact value, or a prefix that ends in `*`.",
+												},
+											},
+										},
+									},
+								},
+							},
 						},
 					},
 				},
@@ -2122,8 +2187,9 @@ func setTokenEndpointAuthMethodForTrustedHeader(ctx context.Context, api *manage
 			"token_endpoint_auth_method": existing.GetTokenEndpointAuthMethod(),
 		})
 	case authMethods != nil && (authMethods.GetPrivateKeyJWT() != nil ||
-		authMethods.GetTLSClientAuth() != nil || authMethods.GetSelfSignedTLSClientAuth() != nil):
-		tflog.Debug(ctx, "Skipped setting token_endpoint_auth_method because credential-based authentication is configured")
+		authMethods.GetTLSClientAuth() != nil || authMethods.GetSelfSignedTLSClientAuth() != nil ||
+		authMethods.GetWorkloadFederation() != nil):
+		tflog.Debug(ctx, "Skipped setting token_endpoint_auth_method because credential-based or workload federation authentication is configured")
 	default:
 		appType := existing.GetAppType()
 		if data.HasChange("app_type") {

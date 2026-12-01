@@ -193,3 +193,25 @@ resource "auth0_client" "google_streamlined_linking" {
     allow_streamlined_linking = true
   }
 }
+
+# A Workload Federation client authenticates with a token from a workload identity issuer. (EA only)
+resource "auth0_workload_identity_issuer" "github_actions" {
+  issuer   = "https://token.actions.githubusercontent.com"
+  jwks_uri = "https://token.actions.githubusercontent.com/.well-known/jwks"
+}
+
+resource "auth0_client" "workload_federation" {
+  name     = "My Workload Federation Client"
+  app_type = "non_interactive"
+
+  client_authentication_methods {
+    workload_federation {
+      issuer_id = auth0_workload_identity_issuer.github_actions.id
+
+      rules {
+        claim   = "subject"
+        pattern = "repo:my-org/*"
+      }
+    }
+  }
+}

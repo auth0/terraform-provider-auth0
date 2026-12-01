@@ -4,8 +4,8 @@ go 1.26.10
 
 require (
 	github.com/PuerkitoBio/rehttp v1.4.0
-	github.com/auth0/go-auth0 v1.54.1-0.20261125081116-09536b24b4c1
-	github.com/auth0/go-auth0/v3 v3.12.0
+	github.com/auth0/go-auth0 v1.54.1-0.20261130072751-01b9d0e8d700
+	github.com/auth0/go-auth0/v3 v3.13.0
 	github.com/google/go-cmp v0.7.0
 	github.com/hashicorp/go-cty v1.5.0
 	github.com/hashicorp/go-multierror v1.1.1

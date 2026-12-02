@@ -1,5 +1,24 @@
 ## Unreleased
 
+## v1.64.0
+
+FEATURES:
+- `resource/auth0_client` - Add `google_account_linking` block with `allow_streamlined_linking` to configure Google streamlined account linking (EA only) ([#1804](https://github.com/auth0/terraform-provider-auth0/pull/1804))
+- `data-source/auth0_client` - Expose `google_account_linking` (EA only) ([#1804](https://github.com/auth0/terraform-provider-auth0/pull/1804))
+- `data-source/auth0_clients` - Expose `google_account_linking` in client list results (EA only) ([#1804](https://github.com/auth0/terraform-provider-auth0/pull/1804))
+- `resource/auth0_client` - Add `express_configuration.okta_oin_listing_url` to set the Okta Integration Network listing URL ([#1806](https://github.com/auth0/terraform-provider-auth0/pull/1806))
+- `data-source/auth0_client` - Expose `express_configuration.okta_oin_listing_url` ([#1806](https://github.com/auth0/terraform-provider-auth0/pull/1806))
+- `data-source/auth0_clients` - Expose `express_configuration.okta_oin_listing_url` in client list results ([#1806](https://github.com/auth0/terraform-provider-auth0/pull/1806))
+- `resource/auth0_client_cimd` - Add `agent_id` to link a client to an agent (EA only) ([#1809](https://github.com/auth0/terraform-provider-auth0/pull/1809))
+- `resource/auth0_client_cimd` - Add `fedcm_login` block with `google.is_enabled` (EA only) ([#1809](https://github.com/auth0/terraform-provider-auth0/pull/1809))
+- `resource/auth0_client_cimd` - Add `identity_assertion_authorization_grant` block to configure the ID-JAG exchange for Cross-App Access (EA only) ([#1809](https://github.com/auth0/terraform-provider-auth0/pull/1809))
+- `resource/auth0_client_cimd` - Add `oidc_support` block to configure allowed OIDC scopes (EA only) ([#1809](https://github.com/auth0/terraform-provider-auth0/pull/1809))
+
+BUG FIXES:
+- `resource/auth0_tenant` - Stop clearing the tenant `error_page` managed by `auth0_pages` when the `error_page` block is omitted; configure the error page in only one of the two resources ([#1807](https://github.com/auth0/terraform-provider-auth0/pull/1807))
+- `data-source/auth0_custom_domains` - Return `is_default` for each custom domain ([#1805](https://github.com/auth0/terraform-provider-auth0/pull/1805))
+- `provider` - Disable the go-auth0 v3 SDK retries so requests from v3 management client resources are retried by the provider HTTP client ([#1801](https://github.com/auth0/terraform-provider-auth0/pull/1801))
+
 ## v1.63.0
 
 FEATURES:

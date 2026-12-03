@@ -167,6 +167,7 @@ var optionsSchema = &schema.Schema{
 				ValidateFunc: validation.StringInSlice([]string{
 					"none", "low", "fair", "good", "excellent",
 				}, false),
+				DiffSuppressFunc: suppressPasswordPolicyNoneDiff,
 				Description: "Indicates level of password strength to enforce during authentication. " +
 					"A strong password policy will make it difficult, if not improbable, for someone " +
 					"to guess a password through either manual or automated means. " +
@@ -1877,4 +1878,19 @@ func suppressOIDCMetadataDiff(_, oldValue, newValue string, _ *schema.ResourceDa
 	dropFalseOIDCMetadataServerDefaults(configDoc)
 
 	return reflect.DeepEqual(stateDoc, configDoc)
+}
+
+// suppressPasswordPolicyNoneDiff hides the difference between a configured "none" and the
+// empty value read back for it, because the API stores "none" as null. A connection that
+// uses password_options also reads back empty, so the difference stays visible there. On
+// create the value also stays visible; expand sends it from the raw configuration either way.
+func suppressPasswordPolicyNoneDiff(_, oldValue, newValue string, data *schema.ResourceData) bool {
+	if data.Id() == "" || oldValue != "" || newValue != "none" {
+		return false
+	}
+
+	storedPasswordOptions, _ := data.GetChange("options.0.password_options")
+	passwordOptions, ok := storedPasswordOptions.([]interface{})
+
+	return !ok || len(passwordOptions) == 0
 }

@@ -1143,7 +1143,8 @@ var optionsSchema = &schema.Schema{
 				Computed: true,
 				Optional: true,
 				Description: "OpenID Connect and Okta Workforce connections can automatically map claims received " +
-					"from the identity provider (IdP). You can configure this mapping through a library template " +
+					"from the identity provider (IdP). Only applicable when strategy=oidc or okta. " +
+					"You can configure this mapping through a library template " +
 					"provided by Auth0 or by entering your own template directly. Click [here](https://auth0.com/docs/authenticate/identity-providers/enterprise-identity-providers/configure-pkce-claim-mapping-for-oidc#map-claims-for-oidc-connections) for more info.",
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{

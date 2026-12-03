@@ -36,7 +36,7 @@ data "auth0_workload_identity_issuer" "by_url" {
 - `display_name` (String) The name of the issuer that Auth0 shows in its tools. (EA only)
 - `id` (String) The ID of this resource.
 - `jwks_uri` (String) The HTTPS URL of the JSON Web Key Set that Auth0 uses to verify the tokens of the issuer. (EA only)
-- `mappings` (Set of Object) The mappings from the claims in the token of the workload to the claims that the rules of a client use. When mappings is specified, at least one mapping must set `target_claim` to `subject`. If mappings is omitted, Auth0 applies the default mapping from sub to subject. To remove all other mappings when updating an issuer, configure only the default mapping. (EA only) (see [below for nested schema](#nestedatt--mappings))
+- `mappings` (Set of Object) The mappings from the claims in the token of the workload to the claims that the rules of a client use. When mappings is specified, at least one mapping must set `target_claim` to `subject`. If mappings is omitted when creating an issuer, Auth0 applies the default mapping from `sub` to `subject`. Removing mappings from the configuration of an existing issuer does not change its mappings. To remove all other mappings when updating an issuer, configure only the default mapping. (EA only) (see [below for nested schema](#nestedatt--mappings))
 - `updated_at` (String) The date and time when the issuer was last updated.
 
 <a id="nestedatt--mappings"></a>

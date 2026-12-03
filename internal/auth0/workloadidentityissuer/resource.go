@@ -59,7 +59,8 @@ func NewResource() *schema.Resource {
 				MaxItems: 10,
 				Description: "The mappings from the claims in the token of the workload to the claims that the rules of a client use. " +
 					"When mappings is specified, at least one mapping must set `target_claim` to `subject`. " +
-					"If mappings is omitted, Auth0 applies the default mapping from sub to subject. " +
+					"If mappings is omitted when creating an issuer, Auth0 applies the default mapping from `sub` to `subject`. " +
+					"Removing mappings from the configuration of an existing issuer does not change its mappings. " +
 					"To remove all other mappings when updating an issuer, configure only the default mapping. (EA only)",
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{

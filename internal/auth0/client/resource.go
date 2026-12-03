@@ -220,12 +220,13 @@ func NewResource() *schema.Resource {
 			"app_type": {
 				Type:         schema.TypeString,
 				Optional:     true,
+				Computed:     true,
 				ValidateFunc: validation.StringInSlice(ValidAppTypes, false),
 				Description: "Type of application the client represents. Possible values are: `native`, `spa`, " +
 					"`regular_web`, `non_interactive`, `resource_server`,`sso_integration`. Specific SSO integrations types accepted " +
 					"as well are: `rms`, `box`, `cloudbees`, `concur`, `dropbox`, `mscrm`, `echosign`, `egnyte`, " +
 					"`newrelic`, `office365`, `salesforce`, `sentry`, `sharepoint`, `slack`, `springcm`, `zendesk`, " +
-					"`zoom`, `express_configuration`",
+					"`zoom`, `express_configuration`. Defaults to `non_interactive` when `client_authentication_methods.workload_federation` is set.",
 			},
 			"logo_uri": {
 				Type:     schema.TypeString,
@@ -450,8 +451,7 @@ func NewResource() *schema.Resource {
 				Optional: true,
 				MaxItems: 1,
 				Description: "Currently this block supports methods that Auth0 accepts only during client creation. " +
-					"All other client authentication methods are managed in the `auth0_client_credentials` resource. " +
-					"Adding or removing the whole block forces client recreation.",
+					"All other client authentication methods are managed in the `auth0_client_credentials` resource.",
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"workload_federation": {
@@ -460,8 +460,8 @@ func NewResource() *schema.Resource {
 							MaxItems: 1,
 							Description: "Configuration for a Workload Federation client. A workload uses a token from a " +
 								"workload identity issuer to authenticate, and the rules decide which tokens Auth0 accepts. " +
-								"Auth0 accepts only a limited set of other properties for these clients, and `app_type` must be `non_interactive`. " +
-								"Contents can be updated in place. (EA only)",
+								"Auth0 accepts only a limited set of other properties for these clients. " +
+								"Contents can be updated in place but adding or removing whole block forces client recreation. (EA only)",
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"issuer_id": {

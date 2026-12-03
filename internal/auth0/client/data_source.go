@@ -282,6 +282,39 @@ func dataSourceSchema() map[string]*schema.Schema {
 						},
 					},
 				},
+				"workload_federation": {
+					Type:        schema.TypeSet,
+					Computed:    true,
+					Description: "If this is defined, the client is enabled to use the Workload Federation authentication method. (EA only)",
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"issuer_id": {
+								Type:        schema.TypeString,
+								Computed:    true,
+								Description: "The ID of the workload identity issuer that the client trusts.",
+							},
+							"rules": {
+								Type:        schema.TypeList,
+								Computed:    true,
+								Description: "The rules that the claims of a workload token must match.",
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										"claim": {
+											Type:        schema.TypeString,
+											Computed:    true,
+											Description: "The claim to check.",
+										},
+										"pattern": {
+											Type:        schema.TypeString,
+											Computed:    true,
+											Description: "The value the claim must match.",
+										},
+									},
+								},
+							},
+						},
+					},
+				},
 			},
 		},
 	}

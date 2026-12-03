@@ -50,6 +50,7 @@ import (
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/signingkey"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/tenant"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/user"
+	"github.com/auth0/terraform-provider-auth0/internal/auth0/workloadidentityissuer"
 )
 
 // New returns a *schema.Provider.
@@ -247,6 +248,7 @@ func New() *schema.Provider {
 			"auth0_user_permissions":                         user.NewPermissionsResource(),
 			"auth0_user_role":                                user.NewRoleResource(),
 			"auth0_user_roles":                               user.NewRolesResource(),
+			"auth0_workload_identity_issuer":                 workloadidentityissuer.NewResource(),
 		},
 		DataSourcesMap: map[string]*schema.Resource{
 			"auth0_attack_protection":                        attackprotection.NewDataSource(),
@@ -307,6 +309,7 @@ func New() *schema.Provider {
 			"auth0_user_connected_accounts":                  user.NewConnectedAccountsDataSource(),
 			"auth0_user_organizations":                       user.NewOrganizationsDataSource(),
 			"auth0_user_attribute_profile":                   userattributeprofile.NewDataSource(),
+			"auth0_workload_identity_issuer":                 workloadidentityissuer.NewDataSource(),
 		},
 	}
 

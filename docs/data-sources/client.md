@@ -39,7 +39,7 @@ data "auth0_client" "some-client-by-id" {
 - `allowed_logout_urls` (List of String) URLs that Auth0 may redirect to after logout.
 - `allowed_origins` (List of String) URLs that represent valid origins for cross-origin resource sharing. By default, all your callback URLs will be allowed.
 - `anonymous_sessions` (List of Object) Anonymous Sessions settings for the client. Removing this block clears the setting on the API. (EA only) (see [below for nested schema](#nestedatt--anonymous_sessions))
-- `app_type` (String) Type of application the client represents. Possible values are: `native`, `spa`, `regular_web`, `non_interactive`, `resource_server`,`sso_integration`. Specific SSO integrations types accepted as well are: `rms`, `box`, `cloudbees`, `concur`, `dropbox`, `mscrm`, `echosign`, `egnyte`, `newrelic`, `office365`, `salesforce`, `sentry`, `sharepoint`, `slack`, `springcm`, `zendesk`, `zoom`, `express_configuration`
+- `app_type` (String) Type of application the client represents. Possible values are: `native`, `spa`, `regular_web`, `non_interactive`, `resource_server`,`sso_integration`. Specific SSO integrations types accepted as well are: `rms`, `box`, `cloudbees`, `concur`, `dropbox`, `mscrm`, `echosign`, `egnyte`, `newrelic`, `office365`, `salesforce`, `sentry`, `sharepoint`, `slack`, `springcm`, `zendesk`, `zoom`, `express_configuration`. Defaults to `non_interactive` when `client_authentication_methods.workload_federation` is set.
 - `async_approval_notification_channels` (List of String) List of notification channels enabled for CIBA (Client-Initiated Backchannel Authentication) requests initiated by this client. Valid values are `guardian-push`, `email`, and `my-account`.The order is significant as this is the order in which notification channels will be evaluated.
 - `b2b_integration_configuration` (List of Object) Configuration for B2B Integration (Enterprise Connect) clients. Contents can be updated in place, but adding or removing whole block forces client recreation. (EA only) (see [below for nested schema](#nestedatt--b2b_integration_configuration))
 - `callbacks` (List of String) URLs that Auth0 may call back to after a user authenticates for the client. Make sure to specify the protocol (https://) otherwise the callback may fail in some cases. With the exception of custom URI schemes for native clients, all callbacks should use protocol https://.
@@ -458,6 +458,7 @@ Read-Only:
 - `private_key_jwt` (Set of Object) (see [below for nested schema](#nestedobjatt--client_authentication_methods--private_key_jwt))
 - `self_signed_tls_client_auth` (Set of Object) (see [below for nested schema](#nestedobjatt--client_authentication_methods--self_signed_tls_client_auth))
 - `tls_client_auth` (Set of Object) (see [below for nested schema](#nestedobjatt--client_authentication_methods--tls_client_auth))
+- `workload_federation` (Set of Object) (see [below for nested schema](#nestedobjatt--client_authentication_methods--workload_federation))
 
 <a id="nestedobjatt--client_authentication_methods--private_key_jwt"></a>
 ### Nested Schema for `client_authentication_methods.private_key_jwt`
@@ -520,6 +521,24 @@ Read-Only:
 - `name` (String)
 - `subject_dn` (String)
 - `updated_at` (String)
+
+
+
+<a id="nestedobjatt--client_authentication_methods--workload_federation"></a>
+### Nested Schema for `client_authentication_methods.workload_federation`
+
+Read-Only:
+
+- `issuer_id` (String)
+- `rules` (List of Object) (see [below for nested schema](#nestedobjatt--client_authentication_methods--workload_federation--rules))
+
+<a id="nestedobjatt--client_authentication_methods--workload_federation--rules"></a>
+### Nested Schema for `client_authentication_methods.workload_federation.rules`
+
+Read-Only:
+
+- `claim` (String)
+- `pattern` (String)
 
 
 

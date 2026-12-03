@@ -708,6 +708,42 @@ func flattenB2BIntegrationConfiguration(b2b *management.B2BIntegrationConfigurat
 	return []interface{}{m}
 }
 
+// flattenCreateOnlyAuthenticationMethods flattens the client authentication methods that the auth0_client
+// resource manages. The other methods belong to the auth0_client_credentials resource.
+func flattenCreateOnlyAuthenticationMethods(authMethods *management.ClientAuthenticationMethods) []interface{} {
+	workloadFederation := flattenWorkloadFederation(authMethods.GetWorkloadFederation())
+	if workloadFederation == nil {
+		return nil
+	}
+
+	return []interface{}{
+		map[string]interface{}{
+			"workload_federation": workloadFederation,
+		},
+	}
+}
+
+func flattenWorkloadFederation(workloadFederation *management.WorkloadFederation) []interface{} {
+	if workloadFederation == nil {
+		return nil
+	}
+
+	rules := make([]interface{}, 0, len(workloadFederation.GetRules()))
+	for _, rule := range workloadFederation.GetRules() {
+		rules = append(rules, map[string]interface{}{
+			"claim":   rule.GetClaim(),
+			"pattern": rule.GetPattern(),
+		})
+	}
+
+	return []interface{}{
+		map[string]interface{}{
+			"issuer_id": workloadFederation.GetIssuerID(),
+			"rules":     rules,
+		},
+	}
+}
+
 func flattenClient(data *schema.ResourceData, client *management.Client) error {
 	result := multierror.Append(
 		data.Set("client_id", client.GetClientID()),
@@ -772,6 +808,7 @@ func flattenClient(data *schema.ResourceData, client *management.Client) error {
 		data.Set("jwks_uri", client.GetJwksURI()),
 		data.Set("my_organization_configuration", flattenMyOrganizationConfiguration(client.GetMyOrganizationConfiguration())),
 		data.Set("b2b_integration_configuration", flattenB2BIntegrationConfiguration(client.GetB2BIntegrationConfiguration())),
+		data.Set("client_authentication_methods", flattenCreateOnlyAuthenticationMethods(client.GetClientAuthenticationMethods())),
 	)
 
 	if client.EncryptionKey != nil && len(*client.EncryptionKey) == 0 {
@@ -1032,6 +1069,11 @@ func flattenClientAuthenticationMethods(
 				},
 			}
 		}
+	}
+
+	// The auth0_client_credentials resource has no workload_federation attribute, so only the data source reports it.
+	if !isResource {
+		resultMap["workload_federation"] = flattenWorkloadFederation(authMethods.GetWorkloadFederation())
 	}
 
 	if len(resultMap) == 0 {

@@ -11,6 +11,7 @@ import (
 	"github.com/auth0/go-auth0/management"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -481,6 +482,125 @@ func TestPassThroughConnectionOptionsAssertionDecryptionSettings(t *testing.T) {
 			require.NoError(t, err)
 
 			assert.Equal(t, configured, settingsOf(connection))
+		})
+	}
+}
+
+func TestExpandConnectionOptionsFreeformScopes(t *testing.T) {
+	const businessManage = "https://www.googleapis.com/auth/business.manage"
+
+	testCases := []struct {
+		name     string
+		stored   []interface{}
+		config   cty.Value
+		expected *[]string
+	}{
+		{
+			name:     "sends the configured scopes",
+			config:   cty.SetVal([]cty.Value{cty.StringVal(businessManage)}),
+			expected: &[]string{businessManage},
+		},
+		{
+			name:     "sends an empty list to clear stored scopes",
+			stored:   []interface{}{businessManage},
+			config:   cty.SetValEmpty(cty.String),
+			expected: &[]string{},
+		},
+		{
+			name:     "sends the stored scopes back when the configuration omits them",
+			stored:   []interface{}{businessManage},
+			config:   cty.NullVal(cty.Set(cty.String)),
+			expected: &[]string{businessManage},
+		},
+		{
+			name:     "sends nothing when neither the configuration nor the state has scopes",
+			config:   cty.NullVal(cty.Set(cty.String)),
+			expected: nil,
+		},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			raw := map[string]interface{}{}
+			if testCase.stored != nil {
+				raw["options"] = []interface{}{
+					map[string]interface{}{"freeform_scopes": testCase.stored},
+				}
+			}
+
+			data := schema.TestResourceDataRaw(t, NewResource().Schema, raw)
+			config := cty.ObjectVal(map[string]cty.Value{"freeform_scopes": testCase.config})
+
+			assert.Equal(t, testCase.expected, expandConnectionOptionsFreeformScopes(data, config))
+		})
+	}
+}
+
+func TestExpandConnectionOptionsScopesWarnings(t *testing.T) {
+	const businessManage = "https://www.googleapis.com/auth/business.manage"
+
+	testCases := []struct {
+		name                 string
+		strategy             string
+		options              scoper
+		scopes               []interface{}
+		expectedSent         []string
+		expectedWarningFor   []string
+		expectedFreeformHint bool
+	}{
+		{
+			name:                 "warns about a scope URL on google-oauth2",
+			strategy:             "google-oauth2",
+			options:              &management.ConnectionOptionsGoogleOAuth2{},
+			scopes:               []interface{}{"email", "drive", businessManage},
+			expectedSent:         []string{"drive", "email"},
+			expectedWarningFor:   []string{businessManage},
+			expectedFreeformHint: true,
+		},
+		{
+			name:         "sends google-oauth2 permission flags without a warning",
+			strategy:     "google-oauth2",
+			options:      &management.ConnectionOptionsGoogleOAuth2{},
+			scopes:       []interface{}{"email", "profile", "gmail_send"},
+			expectedSent: []string{"email", "gmail_send", "profile"},
+		},
+		{
+			name:               "warns without the freeform_scopes hint on facebook",
+			strategy:           "facebook",
+			options:            &management.ConnectionOptionsFacebook{},
+			scopes:             []interface{}{"public_profile", "not_a_permission"},
+			expectedSent:       []string{"public_profile"},
+			expectedWarningFor: []string{"not_a_permission"},
+		},
+		{
+			name:         "sends any scope on oidc without a warning",
+			strategy:     "oidc",
+			options:      &management.ConnectionOptionsOIDC{},
+			scopes:       []interface{}{"openid", "https://example.com/custom"},
+			expectedSent: []string{"openid", "https://example.com/custom"},
+		},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			data := schema.TestResourceDataRaw(t, NewResource().Schema, map[string]interface{}{
+				"strategy": testCase.strategy,
+				"options":  []interface{}{map[string]interface{}{"scopes": testCase.scopes}},
+			})
+
+			diagnostics := expandConnectionOptionsScopes(data, testCase.options)
+
+			assert.ElementsMatch(t, testCase.expectedSent, testCase.options.Scopes())
+			require.Len(t, diagnostics, len(testCase.expectedWarningFor))
+			for i, scope := range testCase.expectedWarningFor {
+				assert.Equal(t, diag.Warning, diagnostics[i].Severity)
+				assert.Contains(t, diagnostics[i].Detail, `"`+scope+`"`)
+				if testCase.expectedFreeformHint {
+					assert.Contains(t, diagnostics[i].Detail, "options.freeform_scopes")
+				} else {
+					assert.NotContains(t, diagnostics[i].Detail, "options.freeform_scopes")
+				}
+			}
 		})
 	}
 }

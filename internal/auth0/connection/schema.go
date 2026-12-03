@@ -802,7 +802,16 @@ var optionsSchema = &schema.Schema{
 				Elem:     &schema.Schema{Type: schema.TypeString},
 				Description: "Permissions to grant to the connection. Within the Auth0 dashboard these appear " +
 					"under the \"Attributes\" and \"Extended Attributes\" sections. Some examples: " +
-					"`basic_profile`, `ext_profile`, `ext_nested_groups`, etc.",
+					"`basic_profile`, `ext_profile`, `ext_nested_groups`, etc. " +
+					"For strategy=google-oauth2, set custom scope URLs in `freeform_scopes` instead.",
+			},
+			"freeform_scopes": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     &schema.Schema{Type: schema.TypeString},
+				Description: "Custom OAuth 2.0 scopes to request from Google, in addition to the permissions " +
+					"in `scopes`. Only applicable when strategy=google-oauth2. Set to an empty list to remove all of them.",
 			},
 			"use_oauth_spec_scope": {
 				Type:        schema.TypeBool,

@@ -8,6 +8,8 @@ description: |-
 
 With this resource, you can set up APIs that can be consumed from your authorized applications.
 
+-> **My Account API:** For the My Account API (identifier `https://<tenant>/me/`), Auth0 sets the `name` to "Auth0 My Account API" and ignores a configured `name`.
+
 ## Example Usage
 
 ```terraform
@@ -139,7 +141,7 @@ resource "auth0_client_grant" "default_3p_grant" {
 - `allow_online_access` (Boolean) Indicates whether Online Refresh Tokens can be issued for this resource server. (EA Only)
 - `allow_online_access_with_ephemeral_sessions` (Boolean) Indicates whether Online Refresh Tokens can be issued even when sessions are configured as ephemeral. (EA Only)
 - `authorization_details` (Block List) Authorization details for this resource server. (see [below for nested schema](#nestedblock--authorization_details))
-- `authorization_policy` (Block List, Max: 1) Authorization policy for the resource server.(EA Only) (see [below for nested schema](#nestedblock--authorization_policy))
+- `authorization_policy` (Block List, Max: 1) Authorization policy for the resource server. Omit the block to keep the current policy. Declare an empty `authorization_policy {}` block to remove the policy on the API. (EA Only) (see [below for nested schema](#nestedblock--authorization_policy))
 - `consent_policy` (String) Consent policy for this resource server. Options include `transactional-authorization-with-mfa`, or `null` to disable.
 - `enforce_policies` (Boolean) If this setting is enabled, RBAC authorization policies will be enforced for this API. Role and permission assignments will be evaluated during the login transaction.
 - `name` (String) Friendly name for the resource server. Cannot include `<` or `>` characters.

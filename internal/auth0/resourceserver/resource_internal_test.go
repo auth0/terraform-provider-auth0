@@ -53,9 +53,9 @@ func policyBlock(policyID cty.Value) cty.Value {
 // scenario describes one apply of the My Account API resource server.
 type scenario struct {
 	name string
-	// stateAttrs is the flatmap prior state. Nil means the resource is being created.
+	// The flatmap prior state. Nil means the resource is being created.
 	stateAttrs map[string]string
-	// stateName decides whether the resource server is the My Account API.
+	// Decides whether the resource server is the My Account API.
 	stateName string
 	config    map[string]cty.Value
 }

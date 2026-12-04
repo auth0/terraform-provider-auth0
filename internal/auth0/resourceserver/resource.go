@@ -360,17 +360,19 @@ func NewResource() *schema.Resource {
 				},
 			},
 			"authorization_policy": {
-				Type:        schema.TypeList,
-				Optional:    true,
-				Computed:    true,
-				MaxItems:    1,
-				Description: "Authorization policy for the resource server.(EA Only)",
+				Type:     schema.TypeList,
+				Optional: true,
+				Computed: true,
+				MaxItems: 1,
+				Description: "Authorization policy for the resource server. Omit the block to keep the current policy. " +
+					"Declare an empty `authorization_policy {}` block to remove the policy on the API. (EA Only)",
+				DiffSuppressFunc: suppressEmptyAuthorizationPolicyBlockDiff,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
+						// Not Computed, so that an empty block plans the removal.
 						"policy_id": {
 							Type:        schema.TypeString,
 							Optional:    true,
-							Computed:    true,
 							Description: "Identifier of the authorization policy.",
 						},
 					},
@@ -464,6 +466,15 @@ func NewResource() *schema.Resource {
 	}
 }
 
+// suppressEmptyAuthorizationPolicyBlockDiff hides the constant "+ authorization_policy {}" diff of an empty block.
+func suppressEmptyAuthorizationPolicyBlockDiff(k, oldValue, newValue string, data *schema.ResourceData) bool {
+	if k != "authorization_policy.#" || oldValue != "0" || newValue != "1" {
+		return false
+	}
+
+	return isEmptyAuthorizationPolicyBlock(data.GetRawConfig().GetAttr("authorization_policy"))
+}
+
 func createResourceServer(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	api := meta.(*config.Config).GetAPI()
 
@@ -474,6 +485,15 @@ func createResourceServer(ctx context.Context, data *schema.ResourceData, meta i
 	}
 
 	data.SetId(resourceServer.GetID())
+
+	// The create request cannot carry null, so an empty block clears the policy in a follow-up PATCH.
+	if resourceServer.AuthorizationPolicy != nil &&
+		isEmptyAuthorizationPolicyBlock(data.GetRawConfig().GetAttr("authorization_policy")) {
+		nullPolicy := map[string]interface{}{"authorization_policy": nil}
+		if err := api.Request(ctx, http.MethodPatch, api.URI("resource-servers", data.Id()), nullPolicy); err != nil {
+			return diag.FromErr(err)
+		}
+	}
 
 	return readResourceServer(ctx, data, meta)
 }

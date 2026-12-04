@@ -1,7 +1,6 @@
 package resourceserver
 
 import (
-	"github.com/auth0/go-auth0"
 	"github.com/auth0/go-auth0/management"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -28,9 +27,7 @@ func expandResourceServer(data *schema.ResourceData) *management.ResourceServer 
 	resourceServer.AuthorizationPolicy = expandAuthorizationPolicy(data)
 
 	if !resourceServerIsAuth0ManagementAPI(data.GetRawState()) {
-		if resourceServerIsAuth0MyAccountAPI(data.GetRawState()) {
-			resourceServer.Name = auth0.String(auth0MyAccountAPIName)
-		} else {
+		if !resourceServerIsAuth0MyAccountAPI(data.GetRawState()) {
 			resourceServer.Name = value.String(cfg.GetAttr("name"))
 		}
 		resourceServer.SigningAlgorithm = value.String(cfg.GetAttr("signing_alg"))
@@ -94,9 +91,14 @@ func isAuthorizationPolicyNull(data *schema.ResourceData) bool {
 	if !data.IsNewResource() && !data.HasChange("authorization_policy") {
 		return false
 	}
-	return data.GetRawConfig().IsNull() ||
-		data.GetRawConfig().GetAttr("authorization_policy").IsNull() ||
-		data.GetRawConfig().GetAttr("authorization_policy").LengthInt() == 0
+	return isEmptyAuthorizationPolicyBlock(data.GetRawConfig().GetAttr("authorization_policy"))
+}
+
+func isEmptyAuthorizationPolicyBlock(config cty.Value) bool {
+	authPolicyblock := value.FirstBlock(config)
+
+	// An omitted or unknown block is not an empty one: value.Attr returns null for both.
+	return authPolicyblock.IsKnown() && !authPolicyblock.IsNull() && value.Attr(authPolicyblock, "policy_id").IsNull()
 }
 
 func expandResourceServerAccessToken(data *schema.ResourceData) *management.ResourceServerAccessToken {

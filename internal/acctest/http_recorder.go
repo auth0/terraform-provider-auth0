@@ -103,8 +103,59 @@ func redactDomain(i *cassette.Interaction, domain string) {
 
 	domainParts := strings.Split(domain, ".")
 
-	i.Response.Body = strings.ReplaceAll(i.Response.Body, domainParts[0], recordingsTenant)
-	i.Request.Body = strings.ReplaceAll(i.Request.Body, domainParts[0], recordingsTenant)
+	i.Response.Body = replaceTenantName(i.Response.Body, domainParts[0], recordingsTenant)
+	i.Request.Body = replaceTenantName(i.Request.Body, domainParts[0], recordingsTenant)
+}
+
+// replaceTenantName replaces the tenant name in text, and skips the matches that are part of an identifier.
+//
+// Eg: For a tenant named `config` (domain: config.test-aws.auth0c.com), this keeps `jwt_configuration` and `default_config` intact,
+// which a plain replace would corrupt.
+//
+// A match is skipped only when a letter, a digit, or an underscore follows it, or an underscore comes before it.
+// Every other match is replaced, as a plain replace does. This includes matches that follow an escape or an
+// encoded character, such as `\n` or `%2F`, so that the tenant name never stays in a recording.
+func replaceTenantName(text, tenantName, replacement string) string {
+	if tenantName == "" {
+		return text
+	}
+
+	var result strings.Builder
+
+	offset := 0
+	for {
+		index := strings.Index(text[offset:], tenantName)
+		if index < 0 {
+			result.WriteString(text[offset:])
+			return result.String()
+		}
+
+		start := offset + index
+		end := start + len(tenantName)
+
+		result.WriteString(text[offset:start])
+
+		if isPartOfIdentifier(text, start, end) {
+			result.WriteString(tenantName)
+		} else {
+			result.WriteString(replacement)
+		}
+
+		offset = end
+	}
+}
+
+// isPartOfIdentifier reports whether text[start:end] continues into a longer identifier.
+func isPartOfIdentifier(text string, start, end int) bool {
+	return (start > 0 && text[start-1] == '_') ||
+		(end < len(text) && isWordCharacter(text[end]))
+}
+
+func isWordCharacter(character byte) bool {
+	return character == '_' ||
+		(character >= '0' && character <= '9') ||
+		(character >= 'a' && character <= 'z') ||
+		(character >= 'A' && character <= 'Z')
 }
 
 func redactSensitiveDataInClient(t *testing.T, i *cassette.Interaction, domain string) {

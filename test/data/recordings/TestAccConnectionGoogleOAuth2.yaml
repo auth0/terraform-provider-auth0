@@ -19,7 +19,7 @@ interactions:
             Content-Type:
                 - application/json
             User-Agent:
-                - Go-Auth0/1.14.0
+                - Go-Auth0/1.55.0
         url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections
         method: POST
       response:
@@ -28,15 +28,15 @@ interactions:
         proto_minor: 0
         transfer_encoding: []
         trailer: {}
-        content_length: 601
+        content_length: 672
         uncompressed: false
-        body: '{"id":"con_NrzT0EcLaRRxp1zk","options":{"client_id":"","client_secret":"","email":true,"profile":true,"gmail":true,"youtube":true,"set_user_root_attributes":"on_each_login","upstream_params":{"screen_name":{"alias":"login_hint"}},"allowed_audiences":["api.example.com","example.com"],"scope":["email","profile","https://mail.google.com/mail/feed/atom","https://gdata.youtube.com"]},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"enabled_clients":[],"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"client_id":"","client_secret":"","email":true,"profile":true,"gmail":true,"youtube":true,"set_user_root_attributes":"on_each_login","upstream_params":{"screen_name":{"alias":"login_hint"}},"allowed_audiences":["api.example.com","example.com"],"scope":["email","profile","https://mail.google.com/mail/feed/atom","https://gdata.youtube.com"]},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"enabled_clients":[],"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 201 Created
         code: 201
-        duration: 352.207666ms
+        duration: 605.506ms
     - id: 1
       request:
         proto: HTTP/1.1
@@ -51,11 +51,9 @@ interactions:
         body: ""
         form: {}
         headers:
-            Content-Type:
-                - application/json
             User-Agent:
-                - Go-Auth0/1.14.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_NrzT0EcLaRRxp1zk
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
         method: GET
       response:
         proto: HTTP/2.0
@@ -63,15 +61,15 @@ interactions:
         proto_minor: 0
         transfer_encoding: []
         trailer: {}
-        content_length: -1
-        uncompressed: true
-        body: '{"id":"con_NrzT0EcLaRRxp1zk","options":{"email":true,"gmail":true,"scope":["email","profile","https://mail.google.com/mail/feed/atom","https://gdata.youtube.com"],"profile":true,"youtube":true,"client_id":"","client_secret":"","upstream_params":{"screen_name":{"alias":"login_hint"}},"allowed_audiences":["api.example.com","example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"enabled_clients":[],"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        content_length: 651
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"email":true,"gmail":true,"scope":["email","profile","https://mail.google.com/mail/feed/atom","https://gdata.youtube.com"],"profile":true,"youtube":true,"client_id":"","client_secret":"","upstream_params":{"screen_name":{"alias":"login_hint"}},"allowed_audiences":["api.example.com","example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 375.70475ms
+        duration: 562.987ms
     - id: 2
       request:
         proto: HTTP/1.1
@@ -86,11 +84,9 @@ interactions:
         body: ""
         form: {}
         headers:
-            Content-Type:
-                - application/json
             User-Agent:
-                - Go-Auth0/1.14.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_NrzT0EcLaRRxp1zk
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
         method: GET
       response:
         proto: HTTP/2.0
@@ -98,15 +94,15 @@ interactions:
         proto_minor: 0
         transfer_encoding: []
         trailer: {}
-        content_length: -1
-        uncompressed: true
-        body: '{"id":"con_NrzT0EcLaRRxp1zk","options":{"email":true,"gmail":true,"scope":["email","profile","https://mail.google.com/mail/feed/atom","https://gdata.youtube.com"],"profile":true,"youtube":true,"client_id":"","client_secret":"","upstream_params":{"screen_name":{"alias":"login_hint"}},"allowed_audiences":["api.example.com","example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"enabled_clients":[],"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        content_length: 651
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"email":true,"gmail":true,"scope":["email","profile","https://mail.google.com/mail/feed/atom","https://gdata.youtube.com"],"profile":true,"youtube":true,"client_id":"","client_secret":"","upstream_params":{"screen_name":{"alias":"login_hint"}},"allowed_audiences":["api.example.com","example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 345.837584ms
+        duration: 573.421166ms
     - id: 3
       request:
         proto: HTTP/1.1
@@ -121,11 +117,549 @@ interactions:
         body: ""
         form: {}
         headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 651
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"email":true,"gmail":true,"scope":["email","profile","https://mail.google.com/mail/feed/atom","https://gdata.youtube.com"],"profile":true,"youtube":true,"client_id":"","client_secret":"","upstream_params":{"screen_name":{"alias":"login_hint"}},"allowed_audiences":["api.example.com","example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 567.292833ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 315
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"is_domain_connection":false,"options":{"client_id":"","client_secret":"","email":true,"profile":true,"gmail":false,"youtube":false,"drive":true,"set_user_root_attributes":"on_each_login","freeform_scopes":["https://www.googleapis.com/auth/business.manage"],"allowed_audiences":["api.example.com","example.com"]}}
+        form: {}
+        headers:
             Content-Type:
                 - application/json
             User-Agent:
-                - Go-Auth0/1.14.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_NrzT0EcLaRRxp1zk
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: PATCH
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 700
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"gmail":false,"scope":["email","profile","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/business.manage"],"profile":true,"youtube":false,"client_id":"","client_secret":"","freeform_scopes":["https://www.googleapis.com/auth/business.manage"],"allowed_audiences":["api.example.com","example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 564.4525ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 700
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"gmail":false,"scope":["email","profile","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/business.manage"],"profile":true,"youtube":false,"client_id":"","client_secret":"","freeform_scopes":["https://www.googleapis.com/auth/business.manage"],"allowed_audiences":["api.example.com","example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 585.8635ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 700
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"gmail":false,"scope":["email","profile","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/business.manage"],"profile":true,"youtube":false,"client_id":"","client_secret":"","freeform_scopes":["https://www.googleapis.com/auth/business.manage"],"allowed_audiences":["api.example.com","example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 569.744208ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 700
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"gmail":false,"scope":["email","profile","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/business.manage"],"profile":true,"youtube":false,"client_id":"","client_secret":"","freeform_scopes":["https://www.googleapis.com/auth/business.manage"],"allowed_audiences":["api.example.com","example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 557.381542ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 344
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"is_domain_connection":false,"options":{"client_id":"","client_secret":"","email":true,"profile":true,"drive":true,"set_user_root_attributes":"on_each_login","freeform_scopes":["https://www.googleapis.com/auth/business.manage","https://www.googleapis.com/auth/cloud-platform.read-only"],"allowed_audiences":["api.example.com","example.com"]}}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: PATCH
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 788
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"scope":["email","profile","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/business.manage","https://www.googleapis.com/auth/cloud-platform.read-only"],"profile":true,"client_id":"","client_secret":"","freeform_scopes":["https://www.googleapis.com/auth/business.manage","https://www.googleapis.com/auth/cloud-platform.read-only"],"allowed_audiences":["api.example.com","example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 563.361583ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 788
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"scope":["email","profile","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/business.manage","https://www.googleapis.com/auth/cloud-platform.read-only"],"profile":true,"client_id":"","client_secret":"","freeform_scopes":["https://www.googleapis.com/auth/business.manage","https://www.googleapis.com/auth/cloud-platform.read-only"],"allowed_audiences":["api.example.com","example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 551.550167ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 788
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"scope":["email","profile","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/business.manage","https://www.googleapis.com/auth/cloud-platform.read-only"],"profile":true,"client_id":"","client_secret":"","freeform_scopes":["https://www.googleapis.com/auth/business.manage","https://www.googleapis.com/auth/cloud-platform.read-only"],"allowed_audiences":["api.example.com","example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 558.960333ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 788
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"scope":["email","profile","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/business.manage","https://www.googleapis.com/auth/cloud-platform.read-only"],"profile":true,"client_id":"","client_secret":"","freeform_scopes":["https://www.googleapis.com/auth/business.manage","https://www.googleapis.com/auth/cloud-platform.read-only"],"allowed_audiences":["api.example.com","example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 572.518208ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 326
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"is_domain_connection":false,"options":{"client_id":"","client_secret":"","email":true,"profile":true,"drive":true,"set_user_root_attributes":"on_each_login","freeform_scopes":["https://www.googleapis.com/auth/cloud-platform.read-only","https://www.googleapis.com/auth/business.manage"],"allowed_audiences":["example.com"]}}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: PATCH
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 770
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"scope":["email","profile","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/cloud-platform.read-only","https://www.googleapis.com/auth/business.manage"],"profile":true,"client_id":"","client_secret":"","freeform_scopes":["https://www.googleapis.com/auth/cloud-platform.read-only","https://www.googleapis.com/auth/business.manage"],"allowed_audiences":["example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 577.909417ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 770
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"scope":["email","profile","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/cloud-platform.read-only","https://www.googleapis.com/auth/business.manage"],"profile":true,"client_id":"","client_secret":"","freeform_scopes":["https://www.googleapis.com/auth/cloud-platform.read-only","https://www.googleapis.com/auth/business.manage"],"allowed_audiences":["example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 553.830625ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 770
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"scope":["email","profile","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/cloud-platform.read-only","https://www.googleapis.com/auth/business.manage"],"profile":true,"client_id":"","client_secret":"","freeform_scopes":["https://www.googleapis.com/auth/cloud-platform.read-only","https://www.googleapis.com/auth/business.manage"],"allowed_audiences":["example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 611.995916ms
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 770
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"scope":["email","profile","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/cloud-platform.read-only","https://www.googleapis.com/auth/business.manage"],"profile":true,"client_id":"","client_secret":"","freeform_scopes":["https://www.googleapis.com/auth/cloud-platform.read-only","https://www.googleapis.com/auth/business.manage"],"allowed_audiences":["example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 588.182458ms
+    - id: 16
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 218
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"is_domain_connection":false,"options":{"client_id":"","client_secret":"","email":true,"profile":true,"drive":true,"set_user_root_attributes":"on_each_login","freeform_scopes":[],"allowed_audiences":["example.com"]}}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: PATCH
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 553
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"scope":["email","profile","https://www.googleapis.com/auth/drive"],"profile":true,"client_id":"","client_secret":"","freeform_scopes":[],"allowed_audiences":["example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 582.104458ms
+    - id: 17
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 553
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"scope":["email","profile","https://www.googleapis.com/auth/drive"],"profile":true,"client_id":"","client_secret":"","freeform_scopes":[],"allowed_audiences":["example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 602.415834ms
+    - id: 18
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 553
+        uncompressed: false
+        body: '{"id":"con_O59Px9thCPR05tGB","options":{"drive":true,"email":true,"scope":["email","profile","https://www.googleapis.com/auth/drive"],"profile":true,"client_id":"","client_secret":"","freeform_scopes":[],"allowed_audiences":["example.com"],"set_user_root_attributes":"on_each_login"},"strategy":"google-oauth2","name":"Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-Google-OAuth2-TestAccConnectionGoogleOAuth2"]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 602.285667ms
+    - id: 19
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_O59Px9thCPR05tGB
         method: DELETE
       response:
         proto: HTTP/2.0
@@ -135,10 +669,10 @@ interactions:
         trailer: {}
         content_length: 41
         uncompressed: false
-        body: '{"deleted_at":"2025-01-29T05:47:41.252Z"}'
+        body: '{"deleted_at":"2026-12-03T14:03:06.219Z"}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 202 Accepted
         code: 202
-        duration: 332.036875ms
+        duration: 581.264625ms

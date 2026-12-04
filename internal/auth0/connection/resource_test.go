@@ -2675,11 +2675,110 @@ func TestAccConnectionGoogleOAuth2(t *testing.T) {
 					resource.TestCheckTypeSetElemAttr("auth0_connection.google_oauth2", "options.0.scopes.*", "profile"),
 					resource.TestCheckResourceAttr("auth0_connection.google_oauth2", "options.0.set_user_root_attributes", "on_each_login"),
 					resource.TestCheckResourceAttr("auth0_connection.google_oauth2", "options.0.upstream_params", "{\"screen_name\":{\"alias\":\"login_hint\"}}"),
+					resource.TestCheckResourceAttr("auth0_connection.google_oauth2", "options.0.freeform_scopes.#", "0"),
+				),
+			},
+			{
+				Config: acctest.ParseTestName(testAccConnectionGoogleOAuth2ConfigFreeformScopes, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("auth0_connection.google_oauth2", "options.0.scopes.#", "3"),
+					resource.TestCheckTypeSetElemAttr("auth0_connection.google_oauth2", "options.0.scopes.*", "drive"),
+					resource.TestCheckResourceAttr("auth0_connection.google_oauth2", "options.0.freeform_scopes.#", "1"),
+					resource.TestCheckTypeSetElemAttr("auth0_connection.google_oauth2", "options.0.freeform_scopes.*", "https://www.googleapis.com/auth/business.manage"),
+				),
+			},
+			{
+				Config: acctest.ParseTestName(testAccConnectionGoogleOAuth2ConfigFreeformScopesUpdated, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("auth0_connection.google_oauth2", "options.0.freeform_scopes.#", "2"),
+					resource.TestCheckTypeSetElemAttr("auth0_connection.google_oauth2", "options.0.freeform_scopes.*", "https://www.googleapis.com/auth/business.manage"),
+					resource.TestCheckTypeSetElemAttr("auth0_connection.google_oauth2", "options.0.freeform_scopes.*", "https://www.googleapis.com/auth/cloud-platform.read-only"),
+				),
+			},
+			{
+				// Omitting freeform_scopes while another option changes must keep the stored
+				// scopes, because the update replaces options as a whole.
+				Config: acctest.ParseTestName(testAccConnectionGoogleOAuth2ConfigFreeformScopesOmitted, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("auth0_connection.google_oauth2", "options.0.allowed_audiences.#", "1"),
+					resource.TestCheckResourceAttr("auth0_connection.google_oauth2", "options.0.freeform_scopes.#", "2"),
+				),
+			},
+			{
+				Config: acctest.ParseTestName(testAccConnectionGoogleOAuth2ConfigFreeformScopesCleared, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("auth0_connection.google_oauth2", "options.0.freeform_scopes.#", "0"),
 				),
 			},
 		},
 	})
 }
+
+const testAccConnectionGoogleOAuth2ConfigFreeformScopes = `
+resource "auth0_connection" "google_oauth2" {
+	name = "Acceptance-Test-Google-OAuth2-{{.testName}}"
+	is_domain_connection = false
+	strategy = "google-oauth2"
+	options {
+		client_id = ""
+		client_secret = ""
+		allowed_audiences = [ "example.com", "api.example.com" ]
+		scopes = [ "email", "profile", "drive" ]
+		freeform_scopes = [ "https://www.googleapis.com/auth/business.manage" ]
+		set_user_root_attributes = "on_each_login"
+	}
+}
+`
+
+const testAccConnectionGoogleOAuth2ConfigFreeformScopesUpdated = `
+resource "auth0_connection" "google_oauth2" {
+	name = "Acceptance-Test-Google-OAuth2-{{.testName}}"
+	is_domain_connection = false
+	strategy = "google-oauth2"
+	options {
+		client_id = ""
+		client_secret = ""
+		allowed_audiences = [ "example.com", "api.example.com" ]
+		scopes = [ "email", "profile", "drive" ]
+		freeform_scopes = [
+			"https://www.googleapis.com/auth/business.manage",
+			"https://www.googleapis.com/auth/cloud-platform.read-only"
+		]
+		set_user_root_attributes = "on_each_login"
+	}
+}
+`
+
+const testAccConnectionGoogleOAuth2ConfigFreeformScopesOmitted = `
+resource "auth0_connection" "google_oauth2" {
+	name = "Acceptance-Test-Google-OAuth2-{{.testName}}"
+	is_domain_connection = false
+	strategy = "google-oauth2"
+	options {
+		client_id = ""
+		client_secret = ""
+		allowed_audiences = [ "example.com" ]
+		scopes = [ "email", "profile", "drive" ]
+		set_user_root_attributes = "on_each_login"
+	}
+}
+`
+
+const testAccConnectionGoogleOAuth2ConfigFreeformScopesCleared = `
+resource "auth0_connection" "google_oauth2" {
+	name = "Acceptance-Test-Google-OAuth2-{{.testName}}"
+	is_domain_connection = false
+	strategy = "google-oauth2"
+	options {
+		client_id = ""
+		client_secret = ""
+		allowed_audiences = [ "example.com" ]
+		scopes = [ "email", "profile", "drive" ]
+		freeform_scopes = []
+		set_user_root_attributes = "on_each_login"
+	}
+}
+`
 
 const testAccConnectionGoogleOAuth2Config = `
 resource "auth0_connection" "google_oauth2" {

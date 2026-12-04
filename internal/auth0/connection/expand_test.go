@@ -579,6 +579,44 @@ func TestExpandConnectionOptionsScopesWarnings(t *testing.T) {
 			scopes:       []interface{}{"openid", "https://example.com/custom"},
 			expectedSent: []string{"openid", "https://example.com/custom"},
 		},
+		{
+			name:         "sends a space-delimited entry on oauth2 without a warning",
+			strategy:     "oauth2",
+			options:      &management.ConnectionOptionsOAuth2{},
+			scopes:       []interface{}{"openid profile"},
+			expectedSent: []string{"openid", "profile"},
+		},
+		{
+			name:         "sends a space-delimited entry on oidc without a warning",
+			strategy:     "oidc",
+			options:      &management.ConnectionOptionsOIDC{},
+			scopes:       []interface{}{"openid profile", "email"},
+			expectedSent: []string{"openid", "profile", "email"},
+		},
+		{
+			name:         "sends a space-delimited entry on okta without a warning",
+			strategy:     "okta",
+			options:      &management.ConnectionOptionsOkta{},
+			scopes:       []interface{}{"openid profile"},
+			expectedSent: []string{"openid", "profile"},
+		},
+		{
+			name:                 "warns about a space-delimited entry on google-oauth2",
+			strategy:             "google-oauth2",
+			options:              &management.ConnectionOptionsGoogleOAuth2{},
+			scopes:               []interface{}{"email profile"},
+			expectedSent:         []string{},
+			expectedWarningFor:   []string{"email profile"},
+			expectedFreeformHint: true,
+		},
+		{
+			name:               "warns about a space-delimited entry on facebook",
+			strategy:           "facebook",
+			options:            &management.ConnectionOptionsFacebook{},
+			scopes:             []interface{}{"public_profile email"},
+			expectedSent:       []string{},
+			expectedWarningFor: []string{"public_profile email"},
+		},
 	}
 
 	for _, testCase := range testCases {

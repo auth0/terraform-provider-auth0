@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/auth0/go-auth0"
 	"github.com/auth0/go-auth0/management"
@@ -1495,22 +1496,40 @@ func expandConnectionOptionsScopes(data *schema.ResourceData, options scoper) di
 		options.SetScopes(false, scope.(string))
 	}
 
-	scopesList := data.Get("options.0.scopes").(*schema.Set).List()
-	for _, scope := range scopesList {
+	scopesToEnable := data.Get("options.0.scopes").(*schema.Set).List()
+	for _, scope := range scopesToEnable {
 		options.SetScopes(true, scope.(string))
 	}
 
-	setScopes := options.Scopes()
+	scopesEnabled := options.Scopes()
 	strategy := data.Get("strategy").(string)
 
 	var diagnostics diag.Diagnostics
-	for _, scope := range scopesList {
-		if !slices.Contains(setScopes, scope.(string)) {
+	for _, scope := range scopesToEnable {
+		if !isScopeEnabled(scopesEnabled, scope.(string)) {
 			diagnostics = append(diagnostics, unsupportedScopeWarning(strategy, scope.(string)))
 		}
 	}
 
 	return diagnostics
+}
+
+// isScopeEnabled reports whether every scope in a configured entry is in the enabled scopes.
+// The oauth2, oidc and okta strategies store scopes as one space-delimited string, so an
+// entry such as "openid profile" enables two scopes.
+func isScopeEnabled(scopesEnabled []string, entry string) bool {
+	scopes := strings.Fields(entry)
+	if len(scopes) == 0 {
+		return false
+	}
+
+	for _, scope := range scopes {
+		if !slices.Contains(scopesEnabled, scope) {
+			return false
+		}
+	}
+
+	return true
 }
 
 func unsupportedScopeWarning(strategy, scope string) diag.Diagnostic {

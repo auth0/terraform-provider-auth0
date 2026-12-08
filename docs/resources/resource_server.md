@@ -8,8 +8,6 @@ description: |-
 
 With this resource, you can set up APIs that can be consumed from your authorized applications.
 
--> **My Account API:** For the My Account API (identifier `https://<tenant>/me/`), Auth0 sets the `name` to "Auth0 My Account API" and ignores a configured `name`.
-
 ## Example Usage
 
 ```terraform

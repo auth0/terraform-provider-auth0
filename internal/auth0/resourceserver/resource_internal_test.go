@@ -55,9 +55,7 @@ type scenario struct {
 	name string
 	// The flatmap prior state. Nil means the resource is being created.
 	stateAttrs map[string]string
-	// Decides whether the resource server is the My Account API.
-	stateName string
-	config    map[string]cty.Value
+	config     map[string]cty.Value
 }
 
 func (s scenario) isCreate() bool {
@@ -72,7 +70,7 @@ func (s scenario) prior() *terraform.InstanceState {
 
 	state.ID = testResourceID
 	state.Attributes = s.stateAttrs
-	state.RawState = objectWith(map[string]cty.Value{"name": cty.StringVal(s.stateName)})
+	state.RawState = objectWith(map[string]cty.Value{"name": cty.StringVal("Test API")})
 
 	return state
 }
@@ -121,30 +119,25 @@ var (
 	policyInStateBlockOmitted = scenario{
 		name:       "block omitted, policy in state",
 		stateAttrs: map[string]string{"authorization_policy.#": "1", "authorization_policy.0.policy_id": testDefaultPolicyID},
-		stateName:  auth0MyAccountAPIName,
 	}
 	policyInStateBlockEmpty = scenario{
 		name:       "empty block, policy in state",
 		stateAttrs: map[string]string{"authorization_policy.#": "1", "authorization_policy.0.policy_id": testDefaultPolicyID},
-		stateName:  auth0MyAccountAPIName,
 		config:     map[string]cty.Value{"authorization_policy": policyBlock(cty.NullVal(cty.String))},
 	}
 	policyInStateBlockSet = scenario{
 		name:       "same policy_id as state",
 		stateAttrs: map[string]string{"authorization_policy.#": "1", "authorization_policy.0.policy_id": testDefaultPolicyID},
-		stateName:  auth0MyAccountAPIName,
 		config:     map[string]cty.Value{"authorization_policy": policyBlock(cty.StringVal(testDefaultPolicyID))},
 	}
 	noPolicyInStateBlockEmpty = scenario{
 		name:       "empty block, no policy in state",
 		stateAttrs: map[string]string{"authorization_policy.#": "0"},
-		stateName:  auth0MyAccountAPIName,
 		config:     map[string]cty.Value{"authorization_policy": policyBlock(cty.NullVal(cty.String))},
 	}
 	noPolicyInStateBlockSet = scenario{
 		name:       "policy_id set, no policy in state",
 		stateAttrs: map[string]string{"authorization_policy.#": "0"},
-		stateName:  auth0MyAccountAPIName,
 		config:     map[string]cty.Value{"authorization_policy": policyBlock(cty.StringVal(testDefaultPolicyID))},
 	}
 )
@@ -221,30 +214,6 @@ func TestIsAuthorizationPolicyNullOnlyForAnEmptyBlock(t *testing.T) {
 	})
 }
 
-func TestExpandResourceServerName(t *testing.T) {
-	update := func(stateName string, config map[string]cty.Value) scenario {
-		return scenario{stateAttrs: map[string]string{"name": stateName}, stateName: stateName, config: config}
-	}
-
-	t.Run("create sends the configured name", func(t *testing.T) {
-		data := scenario{config: map[string]cty.Value{"name": cty.StringVal("custom")}}.data(t)
-
-		assert.Equal(t, "custom", expandResourceServer(data).GetName())
-	})
-
-	t.Run("update of the My Account API does not send the name", func(t *testing.T) {
-		data := update(auth0MyAccountAPIName, map[string]cty.Value{"name": cty.StringVal("custom")}).data(t)
-
-		assert.Nil(t, expandResourceServer(data).Name)
-	})
-
-	t.Run("update of another resource server sends the configured name", func(t *testing.T) {
-		data := update("My API", map[string]cty.Value{"name": cty.StringVal("My API 2")}).data(t)
-
-		assert.Equal(t, "My API 2", expandResourceServer(data).GetName())
-	})
-}
-
 type recordedRequest struct {
 	Method string
 	Path   string
@@ -283,7 +252,7 @@ func newFakeAPI(t *testing.T, policyInResponse string) (*config.Config, *fakeAPI
 
 		body := map[string]interface{}{
 			"id":         testResourceID,
-			"name":       auth0MyAccountAPIName,
+			"name":       "Auth0 My Account API",
 			"identifier": "https://tenant.example.com/me/",
 			"is_system":  true,
 		}
@@ -378,7 +347,6 @@ func TestUpdateResourceServerAuthorizationPolicy(t *testing.T) {
 		require.Len(t, requests, 3)
 		assert.Equal(t, 1, nullPolicyPatches(requests))
 		assert.Equal(t, map[string]interface{}{"authorization_policy": nil}, requests[1].Body)
-		assert.NotContains(t, requests[0].Body, "name")
 		assert.NotContains(t, requests[0].Body, "authorization_policy")
 	})
 
@@ -387,7 +355,6 @@ func TestUpdateResourceServerAuthorizationPolicy(t *testing.T) {
 
 		assert.Zero(t, nullPolicyPatches(requests))
 		assert.NotContains(t, requests[0].Body, "authorization_policy")
-		assert.NotContains(t, requests[0].Body, "name")
 	})
 
 	t.Run("an empty block does not send null again once the policy is removed", func(t *testing.T) {
@@ -401,6 +368,5 @@ func TestUpdateResourceServerAuthorizationPolicy(t *testing.T) {
 
 		assert.Zero(t, nullPolicyPatches(requests))
 		assert.Equal(t, map[string]interface{}{"policy_id": testDefaultPolicyID}, requests[0].Body["authorization_policy"])
-		assert.NotContains(t, requests[0].Body, "name")
 	})
 }

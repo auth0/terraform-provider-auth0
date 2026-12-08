@@ -65,6 +65,9 @@ func createClientCredentials(ctx context.Context, data *schema.ResourceData, met
 			}
 		}
 	}
+	if err := rotateClientSecret(ctx, api, data); err != nil {
+		return diag.FromErr(err)
+	}
 	if data.GetRawConfig().GetAttr("signed_request_object").LengthInt() > 0 {
 		diagnostics := createSignedRequestObject(ctx, api, data)
 		if diagnostics.HasError() {
@@ -173,6 +176,9 @@ func updateClientCredentials(ctx context.Context, data *schema.ResourceData, met
 		if err := updateTokenEndpointAuthMethod(ctx, api, data); err != nil {
 			return diag.FromErr(err)
 		}
+	}
+	if err := rotateClientSecret(ctx, api, data); err != nil {
+		return diag.FromErr(err)
 	}
 	if data.GetRawConfig().GetAttr("signed_request_object").LengthInt() > 0 {
 		diagnostics := modifySignedRequestObject(ctx, api, data)
@@ -1532,6 +1538,39 @@ func updateSecret(ctx context.Context, api *management.Management, data *schema.
 	return api.Client.Update(ctx, clientID, &management.Client{
 		ClientSecret: &clientSecret,
 	})
+}
+
+// shouldRotateClientSecret reports whether auto_client_secret_version asks for
+// a rotation in this apply: the resource is new with the value set, or the
+// value changed to another positive number. Removing the value does not rotate.
+func shouldRotateClientSecret(data *schema.ResourceData) bool {
+	if data.Get("auto_client_secret_version").(int) <= 0 {
+		return false
+	}
+
+	return data.IsNewResource() || data.HasChange("auto_client_secret_version")
+}
+
+// rotateClientSecret asks Auth0 to generate a new client secret. When the call
+// fails, the previous version is put back so the new one is not saved to state.
+// The SDK saves the planned configuration to state when an update returns an
+// error. Without the revert, the next plan would show no change and the secret
+// would never rotate.
+func rotateClientSecret(ctx context.Context, api *management.Management, data *schema.ResourceData) error {
+	if !shouldRotateClientSecret(data) {
+		return nil
+	}
+
+	if _, err := api.Client.RotateSecret(ctx, data.Get("client_id").(string)); err != nil {
+		previousVersion, _ := data.GetChange("auto_client_secret_version")
+		if setErr := data.Set("auto_client_secret_version", previousVersion); setErr != nil {
+			return multierror.Append(err, setErr)
+		}
+
+		return err
+	}
+
+	return nil
 }
 
 // credentialTypeByAuthenticationMethod is the credential type each authentication

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 )
@@ -102,10 +103,37 @@ func validateTokenVaultPrivilegedAccess(_ context.Context, diff *schema.Resource
 	return nil
 }
 
+// validateAutoClientSecretVersion rejects auto_client_secret_version when the
+// authentication method is known and is not one that has a client secret. The
+// method is Optional and Computed, so it can be unknown at plan time. In that
+// case the check is skipped and the API decides when the secret is rotated.
+func validateAutoClientSecretVersion(_ context.Context, diff *schema.ResourceDiff, _ interface{}) error {
+	if diff.Get("auto_client_secret_version").(int) <= 0 {
+		return nil
+	}
+
+	if !diff.NewValueKnown("authentication_method") {
+		return nil
+	}
+
+	method := diff.Get("authentication_method").(string)
+	if method == "" || method == "client_secret_post" || method == "client_secret_basic" {
+		return nil
+	}
+
+	return fmt.Errorf(
+		"`auto_client_secret_version` requires `authentication_method` to be "+
+			"`client_secret_post` or `client_secret_basic`, but it is %q", method,
+	)
+}
+
 // NewCredentialsResource will return a new auth0_client_credentials resource.
 func NewCredentialsResource() *schema.Resource {
 	return &schema.Resource{
-		CustomizeDiff: validateTokenVaultPrivilegedAccess,
+		CustomizeDiff: customdiff.All(
+			validateTokenVaultPrivilegedAccess,
+			validateAutoClientSecretVersion,
+		),
 		Schema: map[string]*schema.Schema{
 			"client_id": {
 				Type:        schema.TypeString,
@@ -141,6 +169,7 @@ func NewCredentialsResource() *schema.Resource {
 				Sensitive: true,
 				ConflictsWith: []string{
 					"client_secret_wo",
+					"auto_client_secret_version",
 					"private_key_jwt",
 					"tls_client_auth",
 					"self_signed_tls_client_auth",
@@ -158,6 +187,7 @@ func NewCredentialsResource() *schema.Resource {
 				Sensitive: true,
 				ConflictsWith: []string{
 					"client_secret",
+					"auto_client_secret_version",
 					"private_key_jwt",
 					"tls_client_auth",
 					"self_signed_tls_client_auth",
@@ -174,6 +204,23 @@ func NewCredentialsResource() *schema.Resource {
 				ValidateFunc: validation.IntAtLeast(1),
 				Description: "Version counter for `client_secret_wo`. Must be a positive integer (starting at `1`). " +
 					"Increment this value to trigger a client secret change when using `client_secret_wo`.",
+			},
+			"auto_client_secret_version": {
+				Type:         schema.TypeInt,
+				Optional:     true,
+				ValidateFunc: validation.IntAtLeast(1),
+				ConflictsWith: []string{
+					"client_secret",
+					"client_secret_wo",
+					"client_secret_wo_version",
+					"private_key_jwt",
+					"tls_client_auth",
+					"self_signed_tls_client_auth",
+				},
+				Description: "Version counter for rotating the client secret when using `client_secret_post` or " +
+					"`client_secret_basic` authentication method. Must be a positive integer (starting at `1`). " +
+					"The client secret is rotated when the resource is created with this value set, and each time " +
+					"this value changes. Conflicts with `client_secret`, `client_secret_wo` and `client_secret_wo_version`.",
 			},
 			"private_key_jwt": {
 				Type:     schema.TypeList,

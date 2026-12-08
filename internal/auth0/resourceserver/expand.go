@@ -27,7 +27,9 @@ func expandResourceServer(data *schema.ResourceData) *management.ResourceServer 
 	resourceServer.AuthorizationPolicy = expandAuthorizationPolicy(data)
 
 	if !resourceServerIsAuth0ManagementAPI(data.GetRawState()) {
-		if !resourceServerIsAuth0MyAccountAPI(data.GetRawState()) {
+		// System resource servers (e.g. the My Account and My Organization APIs)
+		// have a fixed name, and the API rejects any update payload that includes it.
+		if !resourceServerIsSystem(data.GetRawState()) {
 			resourceServer.Name = value.String(cfg.GetAttr("name"))
 		}
 		resourceServer.SigningAlgorithm = value.String(cfg.GetAttr("signing_alg"))
@@ -531,10 +533,14 @@ func resourceServerIsAuth0ManagementAPI(state cty.Value) bool {
 	return state.GetAttr("name").AsString() == auth0ManagementAPIName
 }
 
-func resourceServerIsAuth0MyAccountAPI(state cty.Value) bool {
+// resourceServerIsSystem reports whether the resource server in state is a
+// special resource server created by Auth0, such as the My Account API.
+func resourceServerIsSystem(state cty.Value) bool {
 	if state.IsNull() {
 		return false
 	}
 
-	return state.GetAttr("name").AsString() == auth0MyAccountAPIName
+	isSystem := state.GetAttr("is_system")
+
+	return !isSystem.IsNull() && isSystem.True()
 }

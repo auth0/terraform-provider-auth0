@@ -22,7 +22,6 @@ import (
 
 const (
 	auth0ManagementAPIName = "Auth0 Management API"
-	auth0MyAccountAPIName  = "Auth0 My Account API"
 
 	typeNotClearedDetail = "The Auth0 API refused to clear the type because the resource server still has " +
 		"`dev.ucp` scopes. Remove those scopes (for example the `auth0_resource_server_scopes` resource) first, " +
@@ -559,11 +558,11 @@ func IsUCPScopesReservedError(err error) bool {
 func validateResourceServer(_ context.Context, diff *schema.ResourceDiff, _ interface{}) error {
 	var result *multierror.Error
 
-	// The "Auth0 My Account API" resource server has a fixed name on the Auth0
-	// side and cannot be renamed. Suppress any planned change to "name" so we
-	// don't produce a perpetual diff when users define a different name in
-	// their configuration.
-	if resourceServerIsAuth0MyAccountAPI(diff.GetRawState()) && diff.HasChange("name") {
+	// System resource servers (e.g. the My Account and My Organization APIs)
+	// have a fixed name on the Auth0 side and cannot be renamed. Suppress any
+	// planned change to "name" so we don't produce a perpetual diff when users
+	// define a different name in their configuration.
+	if resourceServerIsSystem(diff.GetRawState()) && diff.HasChange("name") {
 		if err := diff.Clear("name"); err != nil {
 			return err
 		}

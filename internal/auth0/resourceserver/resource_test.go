@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/auth0/go-auth0/management"
@@ -569,6 +570,74 @@ func TestAccResourceServer_ACR(t *testing.T) {
 					resource.TestCheckResourceAttrSet("auth0_resource_server.my_account_api", "id"),
 					resource.TestCheckResourceAttr("auth0_resource_server.my_account_api", "authorization_policy.#", "1"),
 					resource.TestCheckResourceAttr("auth0_resource_server.my_account_api", "authorization_policy.0.policy_id", "019b76da-a800-73c9-b656-b349ae415c17"),
+				),
+			},
+		},
+	})
+}
+
+const testAccResourceServerSystemAPIsCreate = `
+resource "auth0_resource_server" "my_account" {
+	name       = "Acceptance Test - My Account - {{.testName}}"
+	identifier = "https://{{.domain}}/me/"
+}
+
+resource "auth0_resource_server" "my_org" {
+	name       = "Acceptance Test - My Org - {{.testName}}"
+	identifier = "https://{{.domain}}/my-org/"
+
+	# Create sequentially so the recorded interactions replay deterministically.
+	depends_on = [auth0_resource_server.my_account]
+}
+`
+
+const testAccResourceServerSystemAPIsUpdate = `
+resource "auth0_resource_server" "my_account" {
+	name           = "Acceptance Test - My Account - {{.testName}}"
+	identifier     = "https://{{.domain}}/me/"
+	token_lifetime = 900
+}
+
+resource "auth0_resource_server" "my_org" {
+	name           = "Acceptance Test - My Org - {{.testName}}"
+	identifier     = "https://{{.domain}}/my-org/"
+	token_lifetime = 900
+
+	# Create sequentially so the recorded interactions replay deterministically.
+	depends_on = [auth0_resource_server.my_account]
+}
+`
+
+// TestAccResourceServerSystemAPIs verifies that the My Account and My
+// Organization APIs can be activated and then updated. Both are system
+// resource servers with a fixed name, so a different configured name must not
+// produce a diff, and updates must not send the name to the API.
+func TestAccResourceServerSystemAPIs(t *testing.T) {
+	render := func(tpl string) string {
+		return strings.NewReplacer(
+			"{{.testName}}", t.Name(),
+			"{{.domain}}", os.Getenv("AUTH0_DOMAIN"),
+		).Replace(tpl)
+	}
+
+	acctest.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config: render(testAccResourceServerSystemAPIsCreate),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("auth0_resource_server.my_account", "name", "Auth0 My Account API"),
+					resource.TestCheckResourceAttr("auth0_resource_server.my_account", "is_system", "true"),
+					resource.TestCheckResourceAttr("auth0_resource_server.my_org", "name", "Auth0 My Organization API"),
+					resource.TestCheckResourceAttr("auth0_resource_server.my_org", "is_system", "true"),
+				),
+			},
+			{
+				Config: render(testAccResourceServerSystemAPIsUpdate),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("auth0_resource_server.my_account", "name", "Auth0 My Account API"),
+					resource.TestCheckResourceAttr("auth0_resource_server.my_account", "token_lifetime", "900"),
+					resource.TestCheckResourceAttr("auth0_resource_server.my_org", "name", "Auth0 My Organization API"),
+					resource.TestCheckResourceAttr("auth0_resource_server.my_org", "token_lifetime", "900"),
 				),
 			},
 		},

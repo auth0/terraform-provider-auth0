@@ -56,6 +56,61 @@ better alternative.
 - `debug` (Boolean) Enables HTTP request and response logging when TF_LOG=DEBUG is set. It can also be sourced from the `AUTH0_DEBUG` environment variable.
 - `domain` (String) Your Auth0 domain name. It can also be sourced from the `AUTH0_DOMAIN` environment variable.
 - `dynamic_credentials` (Boolean) Indicates whether credentials will be dynamically passed to the provider from other terraform resources.
+- `rate_limit` (Block List, Max: 1) Paces Management API requests to fit the tenant's rate limits, instead of sending them as fast as possible and retrying after `429 Too Many Requests` responses. Copy the Management API burst and sustained limits for your plan from the [rate limit policy](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy). The limits apply per provider configuration: each provider block, including each alias, paces its own requests. When several Terraform runs or provider blocks use the same tenant at once, split the rate and the burst between them. When this block is not set, the settings can be sourced from the `AUTH0_RATE_LIMIT_REQUESTS_PER_SECOND`, `AUTH0_RATE_LIMIT_BURST` and `AUTH0_RATE_LIMIT_MAX_WAIT` environment variables. When neither is set, requests are not paced. (see [below for nested schema](#nestedblock--rate_limit))
+
+<a id="nestedblock--rate_limit"></a>
+### Nested Schema for `rate_limit`
+
+Required:
+
+- `requests_per_second` (Number) Sustained request rate for the tenant: the Management API "sustained" limit for your plan. For example, `2` on the Free plan.
+
+Optional:
+
+- `burst` (Number) Maximum number of requests sent at once: the Management API "burst" limit for your plan. Defaults to `requests_per_second`, rounded up.
+- `max_wait` (String) How long one request may wait for the rate limit before it fails with an error. Uses Go duration syntax, for example `30s` or `10m`. Defaults to `10m`.
+
+## Rate limiting
+
+By default, the provider sends requests as fast as Terraform asks for them and retries any
+`429 Too Many Requests` response. On tenants with low rate limits, most requests can end up as retries.
+
+Set `rate_limit` to space requests to fit your tenant's limits instead. Copy the Management API burst and
+sustained limits for your plan from the
+[rate limit policy](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy).
+
+```terraform
+provider "auth0" {
+  domain        = "<domain>"
+  client_id     = "<client-id>"
+  client_secret = "<client-secret>"
+
+  # Copy the Management API limits for your plan from
+  # https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy
+  # These are the Free plan's.
+  rate_limit {
+    requests_per_second = 2
+    burst               = 2
+    max_wait            = "10m"
+  }
+}
+```
+
+- The limits apply per provider configuration: everything one provider block sends shares one budget.
+  Each alias has its own.
+- When several Terraform runs, or several provider blocks, use the same tenant at the same time, split the
+  rate and the burst between them. For example, two parallel runs on the Free plan should each use
+  `requests_per_second = 1` and `burst = 1`.
+- Keep `requests_per_second` at or below the sustained limit. The provider doesn't lower a rate that's too high:
+  it waits out each `429 Too Many Requests` response, then carries on at the configured rate.
+- A request that waits longer than `max_wait` fails with an error that names the request.
+- When `burst` equals `requests_per_second`, the provider sends at exactly the tenant's limit, and network delays
+  can occasionally push one extra request into a second. If you see occasional `429 Too Many Requests` responses,
+  set `requests_per_second` slightly lower.
+- The same settings can be sourced from the `AUTH0_RATE_LIMIT_REQUESTS_PER_SECOND`, `AUTH0_RATE_LIMIT_BURST`
+  and `AUTH0_RATE_LIMIT_MAX_WAIT` environment variables. When the `rate_limit` block is set, all three
+  variables are ignored.
+  Setting the burst or max wait variable without the rate is a configuration error.
 
 ## Environment Variables
 

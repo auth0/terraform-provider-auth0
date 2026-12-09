@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"net/url"
 	"os"
@@ -30,6 +31,7 @@ import (
 	"github.com/zalando/go-keyring"
 
 	"github.com/auth0/terraform-provider-auth0/internal/mutex"
+	"github.com/auth0/terraform-provider-auth0/internal/ratelimit"
 )
 
 const providerName = "Terraform-Provider-Auth0"    // #nosec G101
@@ -108,6 +110,7 @@ type ProviderConfig struct {
 	ClientAssertionPrivateKey string
 	ClientAssertionSigningAlg string
 	CustomDomainHeader        string
+	RateLimit                 ratelimit.Config
 }
 
 // ParseResourceConfigData parses the *schema.ResourceData.
@@ -123,6 +126,12 @@ func ParseResourceConfigData(data *schema.ResourceData) (ProviderConfig, diag.Di
 		ClientAssertionSigningAlg: data.Get("client_assertion_signing_alg").(string),
 		CustomDomainHeader:        data.Get("custom_domain_header").(string),
 	}
+
+	rateLimit, d := parseRateLimit(data)
+	if d != nil {
+		return ProviderConfig{}, d
+	}
+	cfg.RateLimit = rateLimit
 
 	dynamicCredentials := data.Get("dynamic_credentials").(bool)
 	cliLogin := data.Get("cli_login").(bool)
@@ -199,22 +208,105 @@ func ParseResourceConfigData(data *schema.ResourceData) (ProviderConfig, diag.Di
 	return cfg, nil
 }
 
+// Env vars for pacing, used when the rate_limit block isn't set.
+const (
+	envRateLimitRequestsPerSecond = "AUTH0_RATE_LIMIT_REQUESTS_PER_SECOND"
+	envRateLimitBurst             = "AUTH0_RATE_LIMIT_BURST"
+	envRateLimitMaxWait           = "AUTH0_RATE_LIMIT_MAX_WAIT"
+)
+
+// parseRateLimit reads the rate_limit block, or the AUTH0_RATE_LIMIT_* env vars
+// when the block isn't set. With neither, pacing is off.
+func parseRateLimit(data *schema.ResourceData) (ratelimit.Config, diag.Diagnostics) {
+	if blocks, ok := data.Get("rate_limit").([]interface{}); ok && len(blocks) > 0 && blocks[0] != nil {
+		block := blocks[0].(map[string]interface{})
+		cfg := ratelimit.Config{
+			RequestsPerSecond: block["requests_per_second"].(float64),
+			Burst:             block["burst"].(int),
+		}
+		if v, _ := block["max_wait"].(string); v != "" {
+			d, err := time.ParseDuration(v)
+			if err != nil {
+				return ratelimit.Config{}, rateLimitError("rate_limit.max_wait", v, err)
+			}
+			cfg.MaxWait = d
+		}
+		return cfg.Normalized(), nil
+	}
+
+	rps := os.Getenv(envRateLimitRequestsPerSecond)
+	if rps == "" {
+		for _, name := range []string{envRateLimitBurst, envRateLimitMaxWait} {
+			if v := os.Getenv(name); v != "" {
+				return ratelimit.Config{}, rateLimitError(name, v,
+					fmt.Errorf("needs %s too, or pacing stays off", envRateLimitRequestsPerSecond))
+			}
+		}
+		return ratelimit.Config{}, nil
+	}
+
+	var cfg ratelimit.Config
+	v, err := strconv.ParseFloat(rps, 64)
+	if err != nil || math.IsNaN(v) || v < ratelimit.MinRequestsPerSecond || v > ratelimit.MaxRequestsPerSecond {
+		return ratelimit.Config{}, rateLimitError(envRateLimitRequestsPerSecond, rps,
+			fmt.Errorf("must be a number from %g to %g", ratelimit.MinRequestsPerSecond, float64(ratelimit.MaxRequestsPerSecond)))
+	}
+	cfg.RequestsPerSecond = v
+
+	if burst := os.Getenv(envRateLimitBurst); burst != "" {
+		b, err := strconv.Atoi(burst)
+		if err != nil || b < 1 || b > ratelimit.MaxBurst {
+			return ratelimit.Config{}, rateLimitError(envRateLimitBurst, burst, fmt.Errorf("must be a whole number from 1 to %d", ratelimit.MaxBurst))
+		}
+		cfg.Burst = b
+	}
+
+	if maxWait := os.Getenv(envRateLimitMaxWait); maxWait != "" {
+		d, err := time.ParseDuration(maxWait)
+		if err != nil || d <= 0 {
+			return ratelimit.Config{}, rateLimitError(envRateLimitMaxWait, maxWait, fmt.Errorf("must be a duration greater than zero, such as 30s or 10m"))
+		}
+		cfg.MaxWait = d
+	}
+
+	return cfg.Normalized(), nil
+}
+
+func rateLimitError(setting, value string, err error) diag.Diagnostics {
+	return diag.Diagnostics{{
+		Severity: diag.Error,
+		Summary:  "Invalid rate limit configuration",
+		Detail:   fmt.Sprintf("%s = %q: %s.", setting, value, strings.TrimSuffix(err.Error(), ".")),
+	}}
+}
+
 // ConfigureProvider will configure the *schema.Provider so that
 // *management.Management client and *mutex.KeyValue is stored
 // and passed into the subsequent resources as the meta parameter.
 func ConfigureProvider(terraformVersion *string) schema.ConfigureContextFunc {
-	return func(_ context.Context, data *schema.ResourceData) (interface{}, diag.Diagnostics) {
+	return func(ctx context.Context, data *schema.ResourceData) (interface{}, diag.Diagnostics) {
 		config, d := ParseResourceConfigData(data)
 		if d != nil {
 			return nil, d
 		}
+
+		if config.RateLimit.Enabled() {
+			tflog.Info(ctx, "Pacing Auth0 Management API requests", map[string]interface{}{
+				"requests_per_second": config.RateLimit.RequestsPerSecond,
+				"burst":               config.RateLimit.Burst,
+				"max_wait":            config.RateLimit.MaxWait.String(),
+			})
+		}
+
+		// One HTTP client for both SDK clients, so they share one rate-limit budget.
+		httpClient := customClientWithRetries(config.RateLimit)
 
 		apiClient, err := management.New(config.Domain,
 			authenticationOption(config),
 			management.WithUserAgent(userAgent(terraformVersion)),
 			management.WithAuth0ClientEnvEntry(providerName, version),
 			management.WithNoRetries(),
-			management.WithClient(customClientWithRetries()),
+			management.WithClient(httpClient),
 			management.WithCustomDomainHeader(config.CustomDomainHeader),
 			management.WithDebug(config.Debug))
 
@@ -222,7 +314,7 @@ func ConfigureProvider(terraformVersion *string) schema.ConfigureContextFunc {
 			return nil, diag.FromErr(err)
 		}
 
-		apiClientV3, err := newManagementV3(config, terraformVersion, customClientWithRetries())
+		apiClientV3, err := newManagementV3(config, terraformVersion, httpClient)
 		if err != nil {
 			return nil, diag.FromErr(err)
 		}
@@ -621,7 +713,25 @@ func newRateLimitLoggingTransport(tripper http.RoundTripper, metrics *rateLimitM
 	}
 }
 
-func customClientWithRetries() *http.Client {
+// customClientWithRetries builds the HTTP client both SDK clients share.
+//
+// With rate_limit set, the pacer takes the place of the retry-forever 429
+// transport: it spaces requests to fit the tenant's limits and retries 429s
+// itself, up to max_wait. It sits inside the server-error retries, so every
+// attempt, retries included, waits for its turn. Without rate_limit, the chain
+// is exactly as before.
+func customClientWithRetries(rateLimit ratelimit.Config) *http.Client {
+	if rateLimit.Enabled() {
+		return &http.Client{
+			Transport: newRateLimitLoggingTransport(
+				retryableErrorTransport(
+					ratelimit.New(http.DefaultTransport, rateLimit),
+				),
+				globalMetrics,
+			),
+		}
+	}
+
 	client := &http.Client{
 		Transport: newRateLimitLoggingTransport(
 			rateLimitTransport(
@@ -684,6 +794,12 @@ func retryableErrorTransport(tripper http.RoundTripper) http.RoundTripper {
 
 func retryableErrorRetryFunc(err error) bool {
 	if err == nil {
+		return false
+	}
+
+	// Waiting longer than rate_limit.max_wait, or a cancelled request, is final.
+	var maxWaitErr *ratelimit.MaxWaitError
+	if errors.As(err, &maxWaitErr) || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 		return false
 	}
 

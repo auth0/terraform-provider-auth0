@@ -114,8 +114,9 @@ func NewResource() *schema.Resource {
 					"node16",
 					"node18",
 					"node22",
+					"node26",
 				}, false),
-				Description: "The Node runtime. Possible values are: `node12`, `node16` (not recommended), `node18`, `node22`",
+				Description: "The Node runtime. Possible values are: `node12`, `node16` (not recommended), `node18`, `node22`, `node26`",
 			},
 			"secrets": {
 				Type:          schema.TypeSet,

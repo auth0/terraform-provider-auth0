@@ -206,6 +206,80 @@ resource "auth0_action" "my_action" {
 }
 `
 
+const testAccActionConfigNode26Create = `
+resource "auth0_action" "my_action" {
+	name    = "Test Action {{.testName}}"
+	runtime = "node26"
+	code    = "exports.onExecutePostLogin = async (event, api) => {};"
+
+	supported_triggers {
+		id      = "post-login"
+		version = "v3"
+	}
+}
+`
+
+const testAccActionConfigNode26Deploy = `
+resource "auth0_action" "my_action" {
+	name    = "Test Action {{.testName}}"
+	runtime = "node26"
+	deploy  = true
+	code    = "exports.onContinuePostLogin = async (event, api) => {};"
+
+	supported_triggers {
+		id      = "post-login"
+		version = "v3"
+	}
+
+	dependencies {
+		name    = "auth0"
+		version = "4.0.0"
+	}
+
+	secrets {
+		name  = "foo"
+		value = "111111"
+	}
+}
+`
+
+const testAccActionConfigNode26DataSource = testAccActionConfigNode26Deploy + `
+data "auth0_action" "my_action" {
+	id = auth0_action.my_action.id
+}
+`
+
+func TestAccActionNode26(t *testing.T) {
+	acctest.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config: acctest.ParseTestName(testAccActionConfigNode26Create, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("auth0_action.my_action", "name", fmt.Sprintf("Test Action %s", t.Name())),
+					resource.TestCheckResourceAttr("auth0_action.my_action", "runtime", "node26"),
+					resource.TestCheckResourceAttr("auth0_action.my_action", "deploy", "false"),
+				),
+			},
+			{
+				Config: acctest.ParseTestName(testAccActionConfigNode26Deploy, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("auth0_action.my_action", "runtime", "node26"),
+					resource.TestCheckResourceAttr("auth0_action.my_action", "deploy", "true"),
+					resource.TestCheckResourceAttrSet("auth0_action.my_action", "version_id"),
+					resource.TestCheckResourceAttr("auth0_action.my_action", "dependencies.#", "1"),
+					resource.TestCheckResourceAttr("auth0_action.my_action", "secrets.#", "1"),
+				),
+			},
+			{
+				Config: acctest.ParseTestName(testAccActionConfigNode26DataSource, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("data.auth0_action.my_action", "runtime", "node26"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccAction(t *testing.T) {
 	acctest.Test(t, resource.TestCase{
 		Steps: []resource.TestStep{

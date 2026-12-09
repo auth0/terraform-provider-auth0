@@ -169,38 +169,35 @@ func New() *schema.Provider {
 				Type:     schema.TypeList,
 				Optional: true,
 				MaxItems: 1,
-				Description: "Paces Management API requests to fit the tenant's rate limits, instead of sending them " +
-					"as fast as possible and retrying after `429 Too Many Requests` responses. " +
-					"Copy the Management API burst and sustained limits for your plan from the " +
-					"[rate limit policy](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy). " +
-					"The limits apply per provider configuration: each provider block, including each alias, paces its own requests. " +
-					"When several Terraform runs or provider blocks use the same tenant at once, split the rate and the burst between them. " +
-					"When this block is not set, the settings can be sourced from the `AUTH0_RATE_LIMIT_REQUESTS_PER_SECOND`, " +
-					"`AUTH0_RATE_LIMIT_BURST` and `AUTH0_RATE_LIMIT_MAX_WAIT` environment variables. " +
-					"When neither is set, requests are not paced.",
+				Description: "Spaces Management API requests to stay within your plan's " +
+					"[rate limits](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy), " +
+					"instead of retrying after `429 Too Many Requests` responses. " +
+					"The limits apply to each provider block, including each alias. " +
+					"If several runs or provider blocks share a tenant, split the rate and burst between them. " +
+					"Can also be set with the `AUTH0_RATE_LIMIT_REQUESTS_PER_SECOND`, `AUTH0_RATE_LIMIT_BURST` and " +
+					"`AUTH0_RATE_LIMIT_MAX_WAIT` environment variables, which are ignored when this block is set. " +
+					"Without either, requests are not paced.",
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"requests_per_second": {
 							Type:         schema.TypeFloat,
 							Required:     true,
 							ValidateFunc: validation.FloatBetween(ratelimit.MinRequestsPerSecond, ratelimit.MaxRequestsPerSecond),
-							Description: "Sustained request rate for the tenant: the Management API " +
-								"\"sustained\" limit for your plan. For example, `2` on the Free plan.",
+							Description:  "Your plan's Management API sustained limit. For example, `2` on the Free plan.",
 						},
 						"burst": {
 							Type:         schema.TypeInt,
 							Optional:     true,
 							ValidateFunc: validation.IntBetween(1, ratelimit.MaxBurst),
-							Description: "Maximum number of requests sent at once: the Management API \"burst\" limit " +
-								"for your plan. Defaults to `requests_per_second`, rounded up.",
+							Description:  "Your plan's Management API burst limit. Defaults to `requests_per_second`, rounded up.",
 						},
 						"max_wait": {
 							Type:         schema.TypeString,
 							Optional:     true,
 							Default:      "10m",
 							ValidateFunc: internalValidation.IsPositiveDuration,
-							Description: "How long one request may wait for the rate limit before it fails with an error. " +
-								"Uses Go duration syntax, for example `30s` or `10m`. Defaults to `10m`.",
+							Description: "Longest one request may wait for the rate limit before it fails, " +
+								"for example `30s` or `10m`. Defaults to `10m`.",
 						},
 					},
 				},

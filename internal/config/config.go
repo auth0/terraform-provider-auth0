@@ -715,11 +715,10 @@ func newRateLimitLoggingTransport(tripper http.RoundTripper, metrics *rateLimitM
 
 // customClientWithRetries builds the HTTP client both SDK clients share.
 //
-// With rate_limit set, the pacer takes the place of the retry-forever 429
-// transport: it spaces requests to fit the tenant's limits and retries 429s
-// itself, up to max_wait. It sits inside the server-error retries, so every
-// attempt, retries included, waits for its turn. Without rate_limit, the chain
-// is exactly as before.
+// With rate_limit set, the pacer replaces the retry-forever 429 transport: it
+// spaces requests to fit the tenant's limits and retries 429s itself, up to
+// max_wait. It sits inside the server-error retries, so those retries wait for
+// a turn too. Without rate_limit, nothing changes.
 func customClientWithRetries(rateLimit ratelimit.Config) *http.Client {
 	if rateLimit.Enabled() {
 		return &http.Client{

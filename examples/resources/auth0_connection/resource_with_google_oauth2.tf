@@ -9,6 +9,7 @@ resource "auth0_connection" "google_oauth2" {
     client_secret            = "<client-secret>"
     allowed_audiences        = ["example.com", "api.example.com"]
     scopes                   = ["email", "profile", "gmail", "youtube"]
+    freeform_scopes          = ["https://www.googleapis.com/auth/business.manage"]
     set_user_root_attributes = "on_each_login"
     non_persistent_attrs     = ["ethnicity", "gender"]
   }

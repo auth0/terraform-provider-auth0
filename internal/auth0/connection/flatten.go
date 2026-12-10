@@ -728,6 +728,7 @@ func flattenConnectionOptionsGoogleOAuth2(
 		"client_secret":            options.GetClientSecret(),
 		"allowed_audiences":        options.GetAllowedAudiences(),
 		"scopes":                   options.Scopes(),
+		"freeform_scopes":          options.GetFreeformScopes(),
 		"set_user_root_attributes": options.GetSetUserAttributes(),
 		"non_persistent_attrs":     options.GetNonPersistentAttrs(),
 		"upstream_params":          upstreamParams,

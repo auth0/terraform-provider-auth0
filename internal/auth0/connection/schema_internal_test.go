@@ -1,10 +1,13 @@
 package connection
 
 import (
+	"context"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/structure"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // discoveryDoc is the minimum document the API accepts on an oidc or okta connection.
@@ -191,4 +194,89 @@ func carriesFalseServerDefault(t *testing.T, document string) bool {
 	}
 
 	return false
+}
+
+// TestSuppressPasswordPolicyNoneDiff runs the full plan diff, because the suppression also
+// depends on the resource ID and the stored password_options, not only on the two values.
+func TestSuppressPasswordPolicyNoneDiff(t *testing.T) {
+	const connectionID = "con_testConnection123"
+
+	stateWith := func(passwordPolicy, passwordOptionsCount string) map[string]string {
+		return map[string]string{
+			"id":                           connectionID,
+			"name":                         "my-connection",
+			"strategy":                     "auth0",
+			"options.#":                    "1",
+			"options.0.password_policy":    passwordPolicy,
+			"options.0.password_options.#": passwordOptionsCount,
+		}
+	}
+
+	configWith := func(passwordPolicy string) map[string]interface{} {
+		return map[string]interface{}{
+			"name":     "my-connection",
+			"strategy": "auth0",
+			"options": []interface{}{
+				map[string]interface{}{"password_policy": passwordPolicy},
+			},
+		}
+	}
+
+	testCases := []struct {
+		name           string
+		state          map[string]string
+		config         map[string]interface{}
+		expectedInDiff bool
+	}{
+		{
+			name:           "shows none on create",
+			state:          nil,
+			config:         configWith("none"),
+			expectedInDiff: true,
+		},
+		{
+			name:           "suppresses none read back as empty",
+			state:          stateWith("", "0"),
+			config:         configWith("none"),
+			expectedInDiff: false,
+		},
+		{
+			name:           "shows none when the connection uses password_options",
+			state:          stateWith("", "1"),
+			config:         configWith("none"),
+			expectedInDiff: true,
+		},
+		{
+			name:           "shows a change from good to none",
+			state:          stateWith("good", "0"),
+			config:         configWith("none"),
+			expectedInDiff: true,
+		},
+		{
+			name:           "shows a change from empty to low",
+			state:          stateWith("", "0"),
+			config:         configWith("low"),
+			expectedInDiff: true,
+		},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			var instanceState *terraform.InstanceState
+			if testCase.state != nil {
+				instanceState = &terraform.InstanceState{ID: connectionID, Attributes: testCase.state}
+			}
+
+			diff, err := NewResource().Diff(
+				context.Background(),
+				instanceState,
+				terraform.NewResourceConfigRaw(testCase.config),
+				nil,
+			)
+			require.NoError(t, err)
+
+			inDiff := diff != nil && diff.Attributes["options.0.password_policy"] != nil
+			assert.Equal(t, testCase.expectedInDiff, inDiff)
+		})
+	}
 }

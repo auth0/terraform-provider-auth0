@@ -621,3 +621,28 @@ func TestFlattenConnectionOptionsSAMLCrossAppAccessRequestingApp(t *testing.T) {
 		}
 	})
 }
+
+func TestFlattenConnectionOptionsGoogleOAuth2FreeformScopes(t *testing.T) {
+	const businessManage = "https://www.googleapis.com/auth/business.manage"
+
+	testCases := []struct {
+		name           string
+		freeformScopes *[]string
+		expected       []string
+	}{
+		{name: "absent", freeformScopes: nil, expected: nil},
+		{name: "empty", freeformScopes: &[]string{}, expected: []string{}},
+		{name: "set", freeformScopes: &[]string{businessManage}, expected: []string{businessManage}},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			options, diags := flattenConnectionOptionsGoogleOAuth2(
+				nil,
+				&management.ConnectionOptionsGoogleOAuth2{FreeformScopes: testCase.freeformScopes},
+			)
+			assert.False(t, diags.HasError())
+			assert.Equal(t, testCase.expected, options.(map[string]interface{})["freeform_scopes"])
+		})
+	}
+}

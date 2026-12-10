@@ -56,6 +56,56 @@ better alternative.
 - `debug` (Boolean) Enables HTTP request and response logging when TF_LOG=DEBUG is set. It can also be sourced from the `AUTH0_DEBUG` environment variable.
 - `domain` (String) Your Auth0 domain name. It can also be sourced from the `AUTH0_DOMAIN` environment variable.
 - `dynamic_credentials` (Boolean) Indicates whether credentials will be dynamically passed to the provider from other terraform resources.
+- `rate_limit` (Block List, Max: 1) Spaces Management API requests to stay within your plan's [rate limits](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy), instead of retrying after `429 Too Many Requests` responses. The limits apply to each provider block, including each alias. If several runs or provider blocks share a tenant, split the rate and burst between them. Can also be set with the `AUTH0_RATE_LIMIT_REQUESTS_PER_SECOND`, `AUTH0_RATE_LIMIT_BURST` and `AUTH0_RATE_LIMIT_MAX_WAIT` environment variables, which are ignored when this block is set. Without either, requests are not paced. (see [below for nested schema](#nestedblock--rate_limit))
+
+<a id="nestedblock--rate_limit"></a>
+### Nested Schema for `rate_limit`
+
+Required:
+
+- `requests_per_second` (Number) Your plan's Management API sustained limit. For example, `2` on the Free plan.
+
+Optional:
+
+- `burst` (Number) Your plan's Management API burst limit. Defaults to `requests_per_second`, rounded up.
+- `max_wait` (String) Longest one request may wait for the rate limit before it fails, for example `30s` or `10m`. Defaults to `10m`.
+
+## Rate limiting
+
+By default, the provider sends requests as fast as Terraform asks and retries every `429 Too Many Requests`
+response. On tenants with low limits, most requests end up as retries.
+
+Set `rate_limit` to your plan's
+[Management API limits](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy)
+and the provider spaces its requests to stay within them.
+
+```terraform
+provider "auth0" {
+  domain        = "<domain>"
+  client_id     = "<client-id>"
+  client_secret = "<client-secret>"
+
+  # Your plan's limits: https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy
+  # These are the Free plan's.
+  rate_limit {
+    requests_per_second = 2
+    burst               = 2
+    max_wait            = "10m"
+  }
+}
+```
+
+- The limits apply to each provider block, including each alias.
+- If several runs or provider blocks share a tenant, split the rate and burst between them. Two parallel runs on
+  the Free plan can each use `requests_per_second = 1` and `burst = 1`.
+- Keep `requests_per_second` at or below the sustained limit. A higher value isn't lowered: the provider waits out
+  each `429` and carries on at the configured rate.
+- A request that waits longer than `max_wait` fails with an error naming the request.
+- If `burst` equals `requests_per_second`, network delay can occasionally cause a `429`. Set the rate slightly
+  lower if it does.
+- The `AUTH0_RATE_LIMIT_REQUESTS_PER_SECOND`, `AUTH0_RATE_LIMIT_BURST` and `AUTH0_RATE_LIMIT_MAX_WAIT`
+  environment variables work too. They are ignored when the block is set. Setting the burst or max wait without
+  the rate is an error.
 
 ## Environment Variables
 

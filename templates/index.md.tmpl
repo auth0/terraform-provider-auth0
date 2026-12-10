@@ -27,6 +27,29 @@ better alternative.
 
 {{ .SchemaMarkdown | trimspace }}
 
+## Rate limiting
+
+By default, the provider sends requests as fast as Terraform asks and retries every `429 Too Many Requests`
+response. On tenants with low limits, most requests end up as retries.
+
+Set `rate_limit` to your plan's
+[Management API limits](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy)
+and the provider spaces its requests to stay within them.
+
+{{ tffile "examples/provider/provider_with_rate_limit.tf" }}
+
+- The limits apply to each provider block, including each alias.
+- If several runs or provider blocks share a tenant, split the rate and burst between them. Two parallel runs on
+  the Free plan can each use `requests_per_second = 1` and `burst = 1`.
+- Keep `requests_per_second` at or below the sustained limit. A higher value isn't lowered: the provider waits out
+  each `429` and carries on at the configured rate.
+- A request that waits longer than `max_wait` fails with an error naming the request.
+- If `burst` equals `requests_per_second`, network delay can occasionally cause a `429`. Set the rate slightly
+  lower if it does.
+- The `AUTH0_RATE_LIMIT_REQUESTS_PER_SECOND`, `AUTH0_RATE_LIMIT_BURST` and `AUTH0_RATE_LIMIT_MAX_WAIT`
+  environment variables work too. They are ignored when the block is set. Setting the burst or max wait without
+  the rate is an error.
+
 ## Environment Variables
 
 You can provide your credentials via the `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID` and `AUTH0_CLIENT_SECRET` or `AUTH0_API_TOKEN`

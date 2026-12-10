@@ -3,6 +3,11 @@ package provider
 import (
 	"os"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+
+	"github.com/auth0/terraform-provider-auth0/internal/ratelimit"
+	internalValidation "github.com/auth0/terraform-provider-auth0/internal/validation"
+
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/eventstream"
 	userattributeprofile "github.com/auth0/terraform-provider-auth0/internal/auth0/user_attribute_profile"
 	"github.com/auth0/terraform-provider-auth0/internal/config"
@@ -159,6 +164,43 @@ func New() *schema.Provider {
 				DefaultFunc: schema.EnvDefaultFunc("AUTH0_CUSTOM_DOMAIN_HEADER", nil),
 				Description: "When specified, this header is added to requests targeting a set of pre-defined whitelisted URLs " +
 					"Global setting overrides all resource specific `custom_domain_header` value",
+			},
+			"rate_limit": {
+				Type:     schema.TypeList,
+				Optional: true,
+				MaxItems: 1,
+				Description: "Spaces Management API requests to stay within your plan's " +
+					"[rate limits](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy), " +
+					"instead of retrying after `429 Too Many Requests` responses. " +
+					"The limits apply to each provider block, including each alias. " +
+					"If several runs or provider blocks share a tenant, split the rate and burst between them. " +
+					"Can also be set with the `AUTH0_RATE_LIMIT_REQUESTS_PER_SECOND`, `AUTH0_RATE_LIMIT_BURST` and " +
+					"`AUTH0_RATE_LIMIT_MAX_WAIT` environment variables, which are ignored when this block is set. " +
+					"Without either, requests are not paced.",
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"requests_per_second": {
+							Type:         schema.TypeFloat,
+							Required:     true,
+							ValidateFunc: validation.FloatBetween(ratelimit.MinRequestsPerSecond, ratelimit.MaxRequestsPerSecond),
+							Description:  "Your plan's Management API sustained limit. For example, `2` on the Free plan.",
+						},
+						"burst": {
+							Type:         schema.TypeInt,
+							Optional:     true,
+							ValidateFunc: validation.IntBetween(1, ratelimit.MaxBurst),
+							Description:  "Your plan's Management API burst limit. Defaults to `requests_per_second`, rounded up.",
+						},
+						"max_wait": {
+							Type:         schema.TypeString,
+							Optional:     true,
+							Default:      "10m",
+							ValidateFunc: internalValidation.IsPositiveDuration,
+							Description: "Longest one request may wait for the rate limit before it fails, " +
+								"for example `30s` or `10m`. Defaults to `10m`.",
+						},
+					},
+				},
 			},
 		},
 		ResourcesMap: map[string]*schema.Resource{

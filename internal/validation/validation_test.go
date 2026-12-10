@@ -230,3 +230,16 @@ func TestIsAgentID(t *testing.T) {
 	_, errs = IsAgentID(1, "agent_id")
 	assert.NotEmpty(t, errs)
 }
+
+func TestIsPositiveDuration(t *testing.T) {
+	for _, valid := range []string{"30s", "10m", "1h30m", "500ms"} {
+		_, errs := IsPositiveDuration(valid, "max_wait")
+		assert.Empty(t, errs, valid)
+	}
+	for _, invalid := range []string{"", "soon", "10", "0s", "-1m"} {
+		_, errs := IsPositiveDuration(invalid, "max_wait")
+		assert.NotEmpty(t, errs, invalid)
+	}
+	_, errs := IsPositiveDuration(10, "max_wait")
+	assert.NotEmpty(t, errs, "non-string")
+}

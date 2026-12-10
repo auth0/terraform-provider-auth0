@@ -126,7 +126,7 @@ func flattenConnection(data *schema.ResourceData, connection *management.Connect
 
 // blankClientSecretInOptions empties options[0].client_secret in a flattened options list.
 func blankClientSecretInOptions(connectionOptions []interface{}) {
-	if len(connectionOptions) == 0 {
+	if len(connectionOptions) < 1 {
 		return
 	}
 

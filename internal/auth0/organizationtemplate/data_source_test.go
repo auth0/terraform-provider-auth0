@@ -4,18 +4,26 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestDataSourceSchema(t *testing.T) {
 	dataSourceSchema := dataSourceSchema()
 
-	templateID, ok := dataSourceSchema["template_id"]
-	assert.True(t, ok)
-	assert.True(t, templateID.Required)
-	assert.False(t, templateID.Computed)
+	// The template is found either by its ID or by the organization that uses it.
+	for _, name := range []string{"template_id", "organization_id"} {
+		attribute, ok := dataSourceSchema[name]
+		require.True(t, ok, name)
+		assert.True(t, attribute.Optional, "%s must be optional", name)
+		assert.False(t, attribute.Required, "%s must not be required", name)
+		assert.ElementsMatch(t, []string{"template_id", "organization_id"}, attribute.ExactlyOneOf)
+	}
+
+	assert.True(t, dataSourceSchema["template_id"].Computed)
+	assert.False(t, dataSourceSchema["organization_id"].Computed)
 
 	for name, attribute := range dataSourceSchema {
-		if name == "template_id" {
+		if name == "template_id" || name == "organization_id" {
 			continue
 		}
 

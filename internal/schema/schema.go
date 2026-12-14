@@ -87,3 +87,14 @@ func ToStrSlice[T ~string](values ...T) []string {
 
 	return result
 }
+
+// ToEnumSlice converts strings into a slice of a string-like type (e.g. an SDK enum).
+// It is the reverse of ToStrSlice and always returns a non-nil slice.
+func ToEnumSlice[T ~string](values ...string) []T {
+	result := make([]T, len(values))
+	for i, v := range values {
+		result[i] = T(v)
+	}
+
+	return result
+}

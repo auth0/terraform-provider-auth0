@@ -1,0 +1,755 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 195
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"name":"Acceptance Test TestAccOrganizationTemplateAssignmentMultiple r4","organization_deletion_behavior":"allow","enforce_permission_ceiling":false,"enforce_self_assignment_restriction":false}'
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organization-templates
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 648
+        uncompressed: false
+        body: '{"id":"ort_1cH1JrNuR6arnzbmePJuer","name":"Acceptance Test TestAccOrganizationTemplateAssignmentMultiple r4","is_default":false,"organization_deletion_behavior":"allow","connection_deletion_behavior":"allow","enforce_permission_ceiling":false,"enforce_self_assignment_restriction":false,"allowed_strategies":[],"admin_roles_assignment":[],"use_for_organization_discovery":{"default_value":false,"allowed_values":[false]},"third_party_client_access":{"default_value":"block","allowed_values":["block"]},"role_visibility_policy":{"overrides":[],"default_value":"write"},"created_at":"2026-12-14T13:55:24.847Z","updated_at":"2026-12-14T13:55:24.847Z"}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 201 Created
+        code: 201
+        duration: 287.002166ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 107
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"name":"test-assign-multi-acme","display_name":"Acme Inc. TestAccOrganizationTemplateAssignmentMultiple"}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 204
+        uncompressed: false
+        body: '{"id":"org_jhMsUwZEU6Tb3fpG","display_name":"Acme Inc. TestAccOrganizationTemplateAssignmentMultiple","name":"test-assign-multi-acme","third_party_client_access":"block","is_app_entitlement_active":false}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 201 Created
+        code: 201
+        duration: 308.811125ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organization-templates/ort_1cH1JrNuR6arnzbmePJuer
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"ort_1cH1JrNuR6arnzbmePJuer","name":"Acceptance Test TestAccOrganizationTemplateAssignmentMultiple r4","is_default":false,"organization_deletion_behavior":"allow","connection_deletion_behavior":"allow","enforce_permission_ceiling":false,"enforce_self_assignment_restriction":false,"allowed_strategies":[],"admin_roles_assignment":[],"use_for_organization_discovery":{"default_value":false,"allowed_values":[false]},"third_party_client_access":{"default_value":"block","allowed_values":["block"]},"role_visibility_policy":{"overrides":[],"default_value":"write"},"created_at":"2026-12-14T13:55:24.847Z","updated_at":"2026-12-14T13:55:24.847Z"}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 293.825458ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_jhMsUwZEU6Tb3fpG
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"org_jhMsUwZEU6Tb3fpG","name":"test-assign-multi-acme","display_name":"Acme Inc. TestAccOrganizationTemplateAssignmentMultiple","third_party_client_access":"block","is_app_entitlement_active":false}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 290.336416ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 112
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"name":"test-assign-multi-globex","display_name":"Globex Corp. TestAccOrganizationTemplateAssignmentMultiple"}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 209
+        uncompressed: false
+        body: '{"id":"org_ynpKySsbyKn2PYdk","display_name":"Globex Corp. TestAccOrganizationTemplateAssignmentMultiple","name":"test-assign-multi-globex","third_party_client_access":"block","is_app_entitlement_active":false}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 201 Created
+        code: 201
+        duration: 296.716584ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_jhMsUwZEU6Tb3fpG/organization-templates/ort_1cH1JrNuR6arnzbmePJuer
+        method: PUT
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 301.3505ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_jhMsUwZEU6Tb3fpG/organization-templates
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"ort_1cH1JrNuR6arnzbmePJuer","name":"Acceptance Test TestAccOrganizationTemplateAssignmentMultiple r4","is_default":false,"organization_deletion_behavior":"allow","connection_deletion_behavior":"allow","enforce_permission_ceiling":false,"enforce_self_assignment_restriction":false,"allowed_strategies":[],"admin_roles_assignment":[],"use_for_organization_discovery":{"default_value":false,"allowed_values":[false]},"third_party_client_access":{"default_value":"block","allowed_values":["block"]},"role_visibility_policy":{"overrides":[],"default_value":"write"},"created_at":"2026-12-14T13:55:24.847Z","updated_at":"2026-12-14T13:55:24.847Z"}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 275.508375ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_ynpKySsbyKn2PYdk
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"org_ynpKySsbyKn2PYdk","name":"test-assign-multi-globex","display_name":"Globex Corp. TestAccOrganizationTemplateAssignmentMultiple","third_party_client_access":"block","is_app_entitlement_active":false}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 290.143417ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_ynpKySsbyKn2PYdk/organization-templates/ort_1cH1JrNuR6arnzbmePJuer
+        method: PUT
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 290.575292ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_ynpKySsbyKn2PYdk/organization-templates
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"ort_1cH1JrNuR6arnzbmePJuer","name":"Acceptance Test TestAccOrganizationTemplateAssignmentMultiple r4","is_default":false,"organization_deletion_behavior":"allow","connection_deletion_behavior":"allow","enforce_permission_ceiling":false,"enforce_self_assignment_restriction":false,"allowed_strategies":[],"admin_roles_assignment":[],"use_for_organization_discovery":{"default_value":false,"allowed_values":[false]},"third_party_client_access":{"default_value":"block","allowed_values":["block"]},"role_visibility_policy":{"overrides":[],"default_value":"write"},"created_at":"2026-12-14T13:55:24.847Z","updated_at":"2026-12-14T13:55:24.847Z"}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 284.524917ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organization-templates/ort_1cH1JrNuR6arnzbmePJuer/organizations?take=10
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"organizations":[{"id":"org_jhMsUwZEU6Tb3fpG"},{"id":"org_ynpKySsbyKn2PYdk"}]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 284.885792ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organization-templates/ort_1cH1JrNuR6arnzbmePJuer/organizations?take=10
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"organizations":[{"id":"org_jhMsUwZEU6Tb3fpG"},{"id":"org_ynpKySsbyKn2PYdk"}]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 283.370583ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organization-templates/ort_1cH1JrNuR6arnzbmePJuer
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"ort_1cH1JrNuR6arnzbmePJuer","name":"Acceptance Test TestAccOrganizationTemplateAssignmentMultiple r4","is_default":false,"organization_deletion_behavior":"allow","connection_deletion_behavior":"allow","enforce_permission_ceiling":false,"enforce_self_assignment_restriction":false,"allowed_strategies":[],"admin_roles_assignment":[],"use_for_organization_discovery":{"default_value":false,"allowed_values":[false]},"third_party_client_access":{"default_value":"block","allowed_values":["block"]},"role_visibility_policy":{"overrides":[],"default_value":"write"},"created_at":"2026-12-14T13:55:24.847Z","updated_at":"2026-12-14T13:55:24.847Z"}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 288.588583ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_jhMsUwZEU6Tb3fpG
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"org_jhMsUwZEU6Tb3fpG","name":"test-assign-multi-acme","display_name":"Acme Inc. TestAccOrganizationTemplateAssignmentMultiple","third_party_client_access":"block","is_app_entitlement_active":false}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 288.885916ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_jhMsUwZEU6Tb3fpG/organization-templates
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"ort_1cH1JrNuR6arnzbmePJuer","name":"Acceptance Test TestAccOrganizationTemplateAssignmentMultiple r4","is_default":false,"organization_deletion_behavior":"allow","connection_deletion_behavior":"allow","enforce_permission_ceiling":false,"enforce_self_assignment_restriction":false,"allowed_strategies":[],"admin_roles_assignment":[],"use_for_organization_discovery":{"default_value":false,"allowed_values":[false]},"third_party_client_access":{"default_value":"block","allowed_values":["block"]},"role_visibility_policy":{"overrides":[],"default_value":"write"},"created_at":"2026-12-14T13:55:24.847Z","updated_at":"2026-12-14T13:55:24.847Z"}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 293.225083ms
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_ynpKySsbyKn2PYdk
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"org_ynpKySsbyKn2PYdk","name":"test-assign-multi-globex","display_name":"Globex Corp. TestAccOrganizationTemplateAssignmentMultiple","third_party_client_access":"block","is_app_entitlement_active":false}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 327.158041ms
+    - id: 16
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_ynpKySsbyKn2PYdk/organization-templates
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"ort_1cH1JrNuR6arnzbmePJuer","name":"Acceptance Test TestAccOrganizationTemplateAssignmentMultiple r4","is_default":false,"organization_deletion_behavior":"allow","connection_deletion_behavior":"allow","enforce_permission_ceiling":false,"enforce_self_assignment_restriction":false,"allowed_strategies":[],"admin_roles_assignment":[],"use_for_organization_discovery":{"default_value":false,"allowed_values":[false]},"third_party_client_access":{"default_value":"block","allowed_values":["block"]},"role_visibility_policy":{"overrides":[],"default_value":"write"},"created_at":"2026-12-14T13:55:24.847Z","updated_at":"2026-12-14T13:55:24.847Z"}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 327.070125ms
+    - id: 17
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organization-templates/ort_1cH1JrNuR6arnzbmePJuer/organizations?take=10
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"organizations":[{"id":"org_jhMsUwZEU6Tb3fpG"},{"id":"org_ynpKySsbyKn2PYdk"}]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 280.541833ms
+    - id: 18
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_ynpKySsbyKn2PYdk/organization-templates/ort_1cH1JrNuR6arnzbmePJuer
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 294.796041ms
+    - id: 19
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_jhMsUwZEU6Tb3fpG/organization-templates/ort_1cH1JrNuR6arnzbmePJuer
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 295.689167ms
+    - id: 20
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_ynpKySsbyKn2PYdk
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 204 No Content
+        code: 204
+        duration: 297.297083ms
+    - id: 21
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_jhMsUwZEU6Tb3fpG
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 204 No Content
+        code: 204
+        duration: 287.162ms

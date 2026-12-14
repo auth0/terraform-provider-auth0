@@ -133,6 +133,11 @@ func expandOrganizationTemplateUpdate(data *schema.ResourceData) *management.Upd
 func expandUseForOrganizationDiscovery(config cty.Value) *management.OrganizationTemplateUseForOrganizationDiscovery {
 	var discovery *management.OrganizationTemplateUseForOrganizationDiscovery
 
+	// An optional block that is not set is null, and a null value has no elements.
+	if config.IsNull() {
+		return nil
+	}
+
 	config.ForEachElement(func(_ cty.Value, block cty.Value) (stop bool) {
 		discovery = &management.OrganizationTemplateUseForOrganizationDiscovery{
 			DefaultValue: block.GetAttr("default_value").True(),
@@ -150,6 +155,11 @@ func expandUseForOrganizationDiscovery(config cty.Value) *management.Organizatio
 
 func expandThirdPartyClientAccess(config cty.Value) *management.OrganizationTemplateThirdPartyClientAccess {
 	var access *management.OrganizationTemplateThirdPartyClientAccess
+
+	// An optional block that is not set is null, and a null value has no elements.
+	if config.IsNull() {
+		return nil
+	}
 
 	config.ForEachElement(func(_ cty.Value, block cty.Value) (stop bool) {
 		access = &management.OrganizationTemplateThirdPartyClientAccess{

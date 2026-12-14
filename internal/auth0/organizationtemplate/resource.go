@@ -8,7 +8,6 @@ import (
 
 	"github.com/auth0/go-auth0/v3/management"
 	managementv3client "github.com/auth0/go-auth0/v3/management/client"
-	"github.com/auth0/go-auth0/v3/management/core"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -324,27 +323,12 @@ func findOrganizationTemplateByName(
 		return nil, err
 	}
 
-	for {
-		for _, template := range page.Results {
-			if template.GetName() == name {
-				return template, nil
-			}
-		}
-
-		if page.RawResponse.Done {
-			return nil, nil
-		}
-
-		page, err = page.GetNextPage(ctx)
-		if page == nil && err == nil {
-			return nil, nil
-		}
-		if err != nil {
-			if errors.Is(err, core.ErrNoPages) {
-				return nil, nil
-			}
-
-			return nil, err
+	iterator := page.Iterator()
+	for iterator.Next(ctx) {
+		if template := iterator.Current(); template.GetName() == name {
+			return template, nil
 		}
 	}
+
+	return nil, iterator.Err()
 }

@@ -3,6 +3,8 @@ package connection
 import (
 	"context"
 	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/auth0/go-auth0"
 	"github.com/auth0/go-auth0/management"
@@ -294,12 +296,12 @@ func expandConnectionOptionsGitHub(data *schema.ResourceData, config cty.Value) 
 		NonPersistentAttrs: value.Strings(config.GetAttr("non_persistent_attrs")),
 	}
 
-	expandConnectionOptionsScopes(data, options)
+	diagnostics := expandConnectionOptionsScopes(data, options)
 
 	var err error
 	options.UpstreamParams, err = value.MapFromJSON(config.GetAttr("upstream_params"))
 
-	return options, diag.FromErr(err)
+	return options, append(diagnostics, diag.FromErr(err)...)
 }
 
 func expandConnectionOptionsAuthenticationMethods(config cty.Value) *management.AuthenticationMethods {
@@ -825,14 +827,36 @@ func expandConnectionOptionsGoogleOAuth2(data *schema.ResourceData, config cty.V
 		AllowedAudiences:   value.Strings(config.GetAttr("allowed_audiences")),
 		SetUserAttributes:  value.String(config.GetAttr("set_user_root_attributes")),
 		NonPersistentAttrs: value.Strings(config.GetAttr("non_persistent_attrs")),
+		FreeformScopes:     expandConnectionOptionsFreeformScopes(data, config),
 	}
 
-	expandConnectionOptionsScopes(data, options)
+	diagnostics := expandConnectionOptionsScopes(data, options)
 
 	var err error
 	options.UpstreamParams, err = value.MapFromJSON(config.GetAttr("upstream_params"))
 
-	return options, diag.FromErr(err)
+	return options, append(diagnostics, diag.FromErr(err)...)
+}
+
+// expandConnectionOptionsFreeformScopes sends the configured value, including an empty
+// list that clears the scopes. When the configuration omits the attribute, the stored
+// value is sent back, because the PATCH replaces options as a whole and would erase it.
+func expandConnectionOptionsFreeformScopes(data *schema.ResourceData, config cty.Value) *[]string {
+	if rawFreeformScopes := config.GetAttr("freeform_scopes"); !rawFreeformScopes.IsNull() {
+		return value.Strings(rawFreeformScopes)
+	}
+
+	storedFreeformScopes := data.Get("options.0.freeform_scopes").(*schema.Set).List()
+	if len(storedFreeformScopes) == 0 {
+		return nil
+	}
+
+	freeformScopes := make([]string, 0, len(storedFreeformScopes))
+	for _, scope := range storedFreeformScopes {
+		freeformScopes = append(freeformScopes, scope.(string))
+	}
+
+	return &freeformScopes
 }
 
 func expandConnectionOptionsGoogleApps(data *schema.ResourceData, config cty.Value) (interface{}, diag.Diagnostics) {
@@ -857,12 +881,12 @@ func expandConnectionOptionsGoogleApps(data *schema.ResourceData, config cty.Val
 		options.SetUserAttributes = nil // This needs to be omitted to have the toggle enabled in the UI.
 	}
 
-	expandConnectionOptionsScopes(data, options)
+	diagnostics := expandConnectionOptionsScopes(data, options)
 
 	var err error
 	options.UpstreamParams, err = value.MapFromJSON(config.GetAttr("upstream_params"))
 
-	return options, diag.FromErr(err)
+	return options, append(diagnostics, diag.FromErr(err)...)
 }
 
 func expandConnectionOptionsOAuth2(data *schema.ResourceData, config cty.Value) (interface{}, diag.Diagnostics) {
@@ -898,12 +922,12 @@ func expandConnectionOptionsOAuth2(data *schema.ResourceData, config cty.Value) 
 		}
 	}
 
-	expandConnectionOptionsScopes(data, options)
+	diagnostics := expandConnectionOptionsScopes(data, options)
 
 	var err error
 	options.UpstreamParams, err = value.MapFromJSON(config.GetAttr("upstream_params"))
 
-	return options, diag.FromErr(err)
+	return options, append(diagnostics, diag.FromErr(err)...)
 }
 
 func expandConnectionOptionsFacebook(data *schema.ResourceData, config cty.Value) (interface{}, diag.Diagnostics) {
@@ -914,12 +938,12 @@ func expandConnectionOptionsFacebook(data *schema.ResourceData, config cty.Value
 		NonPersistentAttrs: value.Strings(config.GetAttr("non_persistent_attrs")),
 	}
 
-	expandConnectionOptionsScopes(data, options)
+	diagnostics := expandConnectionOptionsScopes(data, options)
 
 	var err error
 	options.UpstreamParams, err = value.MapFromJSON(config.GetAttr("upstream_params"))
 
-	return options, diag.FromErr(err)
+	return options, append(diagnostics, diag.FromErr(err)...)
 }
 
 func expandConnectionOptionsApple(data *schema.ResourceData, config cty.Value) (interface{}, diag.Diagnostics) {
@@ -932,12 +956,12 @@ func expandConnectionOptionsApple(data *schema.ResourceData, config cty.Value) (
 		NonPersistentAttrs: value.Strings(config.GetAttr("non_persistent_attrs")),
 	}
 
-	expandConnectionOptionsScopes(data, options)
+	diagnostics := expandConnectionOptionsScopes(data, options)
 
 	var err error
 	options.UpstreamParams, err = value.MapFromJSON(config.GetAttr("upstream_params"))
 
-	return options, diag.FromErr(err)
+	return options, append(diagnostics, diag.FromErr(err)...)
 }
 
 func expandConnectionOptionsLinkedin(data *schema.ResourceData, config cty.Value) (interface{}, diag.Diagnostics) {
@@ -949,12 +973,12 @@ func expandConnectionOptionsLinkedin(data *schema.ResourceData, config cty.Value
 		NonPersistentAttrs: value.Strings(config.GetAttr("non_persistent_attrs")),
 	}
 
-	expandConnectionOptionsScopes(data, options)
+	diagnostics := expandConnectionOptionsScopes(data, options)
 
 	var err error
 	options.UpstreamParams, err = value.MapFromJSON(config.GetAttr("upstream_params"))
 
-	return options, diag.FromErr(err)
+	return options, append(diagnostics, diag.FromErr(err)...)
 }
 
 func expandConnectionOptionsSalesforce(data *schema.ResourceData, config cty.Value) (interface{}, diag.Diagnostics) {
@@ -966,12 +990,12 @@ func expandConnectionOptionsSalesforce(data *schema.ResourceData, config cty.Val
 		NonPersistentAttrs: value.Strings(config.GetAttr("non_persistent_attrs")),
 	}
 
-	expandConnectionOptionsScopes(data, options)
+	diagnostics := expandConnectionOptionsScopes(data, options)
 
 	var err error
 	options.UpstreamParams, err = value.MapFromJSON(config.GetAttr("upstream_params"))
 
-	return options, diag.FromErr(err)
+	return options, append(diagnostics, diag.FromErr(err)...)
 }
 
 func expandConnectionOptionsWindowsLive(data *schema.ResourceData, config cty.Value) (interface{}, diag.Diagnostics) {
@@ -983,12 +1007,12 @@ func expandConnectionOptionsWindowsLive(data *schema.ResourceData, config cty.Va
 		NonPersistentAttrs: value.Strings(config.GetAttr("non_persistent_attrs")),
 	}
 
-	expandConnectionOptionsScopes(data, options)
+	diagnostics := expandConnectionOptionsScopes(data, options)
 
 	var err error
 	options.UpstreamParams, err = value.MapFromJSON(config.GetAttr("upstream_params"))
 
-	return options, diag.FromErr(err)
+	return options, append(diagnostics, diag.FromErr(err)...)
 }
 
 func expandConnectionOptionsSMS(_ *schema.ResourceData, config cty.Value) (interface{}, diag.Diagnostics) {
@@ -1120,12 +1144,12 @@ func expandConnectionOptionsAzureAD(data *schema.ResourceData, config cty.Value)
 		options.SetUserAttributes = nil // This needs to be omitted to have the toggle enabled in the UI.
 	}
 
-	expandConnectionOptionsScopes(data, options)
+	diagnostics := expandConnectionOptionsScopes(data, options)
 
 	var err error
 	options.UpstreamParams, err = value.MapFromJSON(config.GetAttr("upstream_params"))
 
-	return options, diag.FromErr(err)
+	return options, append(diagnostics, diag.FromErr(err)...)
 }
 
 func expandConnectionOptionsOIDC(data *schema.ResourceData, config cty.Value) (interface{}, diag.Diagnostics) {
@@ -1184,10 +1208,10 @@ func expandConnectionOptionsOIDC(data *schema.ResourceData, config cty.Value) (i
 		return nil, diag.FromErr(err)
 	}
 
-	expandConnectionOptionsScopes(data, options)
+	diagnostics := expandConnectionOptionsScopes(data, options)
 
 	options.UpstreamParams, err = value.MapFromJSON(config.GetAttr("upstream_params"))
-	diagnostics := diag.FromErr(err)
+	diagnostics = append(diagnostics, diag.FromErr(err)...)
 
 	options.OIDCMetadata, err = value.MapFromJSON(config.GetAttr("oidc_metadata"))
 	diagnostics = append(diagnostics, diag.FromErr(err)...)
@@ -1246,10 +1270,10 @@ func expandConnectionOptionsOkta(data *schema.ResourceData, config cty.Value) (i
 		return nil, diag.FromErr(fmt.Errorf("the scopes option is required for connection strategy %s", management.ConnectionStrategyOkta))
 	}
 
-	expandConnectionOptionsScopes(data, options)
+	diagnostics := expandConnectionOptionsScopes(data, options)
 
 	options.UpstreamParams, err = value.MapFromJSON(config.GetAttr("upstream_params"))
-	diagnostics := diag.FromErr(err)
+	diagnostics = append(diagnostics, diag.FromErr(err)...)
 
 	options.OIDCMetadata, err = value.MapFromJSON(config.GetAttr("oidc_metadata"))
 	diagnostics = append(diagnostics, diag.FromErr(err)...)
@@ -1464,15 +1488,65 @@ func expandConnectionOptionsOAuth1(_ *schema.ResourceData, config cty.Value) (in
 	return options, nil
 }
 
-func expandConnectionOptionsScopes(data *schema.ResourceData, options scoper) {
+// expandConnectionOptionsScopes returns a warning for each configured scope that the options
+// type cannot set. Such a scope is not sent, so every plan shows it as a change.
+func expandConnectionOptionsScopes(data *schema.ResourceData, options scoper) diag.Diagnostics {
 	_, scopesToDisable := value.Difference(data, "options.0.scopes")
 	for _, scope := range scopesToDisable {
 		options.SetScopes(false, scope.(string))
 	}
 
-	scopesList := data.Get("options.0.scopes").(*schema.Set).List()
-	for _, scope := range scopesList {
+	scopesToEnable := data.Get("options.0.scopes").(*schema.Set).List()
+	for _, scope := range scopesToEnable {
 		options.SetScopes(true, scope.(string))
+	}
+
+	scopesEnabled := options.Scopes()
+	strategy := data.Get("strategy").(string)
+
+	var diagnostics diag.Diagnostics
+	for _, scope := range scopesToEnable {
+		if !isScopeEnabled(scopesEnabled, scope.(string)) {
+			diagnostics = append(diagnostics, unsupportedScopeWarning(strategy, scope.(string)))
+		}
+	}
+
+	return diagnostics
+}
+
+// isScopeEnabled reports whether every scope in a configured entry is in the enabled scopes.
+// The oauth2, oidc and okta strategies store scopes as one space-delimited string, so an
+// entry such as "openid profile" enables two scopes.
+func isScopeEnabled(scopesEnabled []string, entry string) bool {
+	scopes := strings.Fields(entry)
+	if len(scopes) == 0 {
+		return false
+	}
+
+	for _, scope := range scopes {
+		if !slices.Contains(scopesEnabled, scope) {
+			return false
+		}
+	}
+
+	return true
+}
+
+func unsupportedScopeWarning(strategy, scope string) diag.Diagnostic {
+	detail := fmt.Sprintf(
+		"%q is not a permission that can be set in options.scopes for strategy %q. "+
+			"It is not sent to Auth0, so every plan shows it as a change.",
+		scope, strategy,
+	)
+	if strategy == management.ConnectionStrategyGoogleOAuth2 {
+		detail += " To request a custom Google scope, set it in options.freeform_scopes."
+	}
+
+	return diag.Diagnostic{
+		Severity:      diag.Warning,
+		Summary:       "Unsupported connection scope",
+		Detail:        detail,
+		AttributePath: cty.GetAttrPath("options").IndexInt(0).GetAttr("scopes"),
 	}
 }
 

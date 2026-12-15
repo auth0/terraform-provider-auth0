@@ -4,6 +4,8 @@ import (
 	"github.com/auth0/go-auth0/v3/management"
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+
+	internalSchema "github.com/auth0/terraform-provider-auth0/internal/schema"
 )
 
 func flattenConnectionProfile(data *schema.ResourceData, profile *management.GetConnectionProfileResponseContent) error {
@@ -68,6 +70,8 @@ func flattenConnectionProfile(data *schema.ResourceData, profile *management.Get
 	}
 
 	result = multierror.Append(result, data.Set("cross_app_access_resource_app", flattenConnectionProfileCrossAppAccessResourceApp(profile)))
+	result = multierror.Append(result, data.Set("provisioning", flattenConnectionProfileProvisioning(profile.Provisioning)))
+	result = multierror.Append(result, data.Set("domain_aliases_config", flattenConnectionProfileDomainAliasesConfig(profile.DomainAliasesConfig)))
 
 	return result.ErrorOrNil()
 }
@@ -119,11 +123,72 @@ func flattenStrategyOverride(override management.ConnectionProfileStrategyOverri
 		result["connection_config"] = []interface{}{map[string]interface{}{}}
 	}
 
+	if override.Provisioning != nil {
+		result["provisioning"] = flattenStrategyOverrideProvisioning(override.Provisioning)
+	}
+
 	return result
 }
 
 func isEmptyStrategyOverride(override management.ConnectionProfileStrategyOverride) bool {
 	features := override.GetEnabledFeatures()
 	config := override.GetConnectionConfig()
-	return len(features) == 0 && len(config.GetExtraProperties()) == 0
+	return len(features) == 0 && len(config.GetExtraProperties()) == 0 && override.Provisioning == nil
+}
+
+func flattenConnectionProfileProvisioning(provisioning *management.ConnectionProfileProvisioning) []interface{} {
+	if provisioning == nil {
+		return []interface{}{}
+	}
+
+	return flattenProvisioningParts(provisioning.SCIM, provisioning.GoogleWorkspace)
+}
+
+func flattenStrategyOverrideProvisioning(provisioning *management.ConnectionProfileStrategyOverridesProvisioning) []interface{} {
+	if provisioning == nil {
+		return []interface{}{}
+	}
+
+	return flattenProvisioningParts(provisioning.SCIM, provisioning.GoogleWorkspace)
+}
+
+// flattenProvisioningParts returns the provisioning block of the state. It returns a block even when
+// both parts are nil, because the API can store an empty provisioning object.
+func flattenProvisioningParts(
+	scim *management.ConnectionProfileProvisioningSCIM,
+	googleWorkspace *management.ConnectionProfileProvisioningGoogleWorkspace,
+) []interface{} {
+	block := map[string]interface{}{}
+
+	if scim != nil {
+		tokens := scim.Tokens
+
+		tokensBlock := map[string]interface{}{
+			"scopes": internalSchema.ToStrSlice(tokens.GetScopes()...),
+		}
+		if defaultExpiry := tokens.GetDefaultExpiry(); defaultExpiry != nil {
+			tokensBlock["default_expiry"] = *defaultExpiry
+		}
+		if maxAllowedExpiry := tokens.GetMaxAllowedExpiry(); maxAllowedExpiry != nil {
+			tokensBlock["max_allowed_expiry"] = *maxAllowedExpiry
+		}
+
+		block["scim"] = []interface{}{map[string]interface{}{"tokens": []interface{}{tokensBlock}}}
+	}
+
+	if googleWorkspace != nil {
+		block["google_workspace"] = []interface{}{map[string]interface{}{"sync_users": googleWorkspace.SyncUsers}}
+	}
+
+	return []interface{}{block}
+}
+
+func flattenConnectionProfileDomainAliasesConfig(config *management.ConnectionProfileDomainAliasesConfig) []interface{} {
+	if config == nil {
+		return []interface{}{}
+	}
+
+	return []interface{}{
+		map[string]interface{}{"domain_verification": string(config.GetDomainVerification())},
+	}
 }

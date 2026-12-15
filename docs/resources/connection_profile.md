@@ -48,8 +48,10 @@ resource "auth0_connection_profile" "my_profile" {
 - `connection_config` (Block List, Max: 1) Connection configuration for the profile. (see [below for nested schema](#nestedblock--connection_config))
 - `connection_name_prefix_template` (String) Template for generating connection names from the profile.
 - `cross_app_access_resource_app` (Block List, Max: 1) Configures the connection profile as a Cross-App Access (XAA) resource application, controlling whether organization admins may enable XAA on their identity providers. Requires the `my_orgs_cross_app_access_resource_app` tenant flag to be enabled (EA only). Note: this is distinct from, and unrelated to, `cross_app_access_resource_app` on `auth0_connection`, which uses a flat `status` string rather than this nested `status` block. (see [below for nested schema](#nestedblock--cross_app_access_resource_app))
-- `enabled_features` (List of String) List of enabled features for the connection profile.
+- `domain_aliases_config` (Block List, Max: 1) The domain aliases settings of the connection profile. (EA only) (see [below for nested schema](#nestedblock--domain_aliases_config))
+- `enabled_features` (List of String) List of enabled features for the connection profile. Possible values: `scim`, `universal_logout`, `directory_sync`.
 - `organization` (Block List, Max: 1) Organization associated with the connection profile. (see [below for nested schema](#nestedblock--organization))
+- `provisioning` (Block List, Max: 1) The provisioning settings of the connection profile. (see [below for nested schema](#nestedblock--provisioning))
 - `strategy_overrides` (Block List, Max: 1) Strategy overrides for the connection profile. (see [below for nested schema](#nestedblock--strategy_overrides))
 
 ### Read-Only
@@ -80,6 +82,14 @@ Optional:
 
 
 
+<a id="nestedblock--domain_aliases_config"></a>
+### Nested Schema for `domain_aliases_config`
+
+Required:
+
+- `domain_verification` (String) How the domains of the aliases are verified. Possible values: `none`, `optional`, `required`.
+
+
 <a id="nestedblock--organization"></a>
 ### Nested Schema for `organization`
 
@@ -87,6 +97,44 @@ Optional:
 
 - `assign_membership_on_login` (String) Whether to assign membership on login.
 - `show_as_button` (String) Whether to show organization as a button.
+
+
+<a id="nestedblock--provisioning"></a>
+### Nested Schema for `provisioning`
+
+Optional:
+
+- `google_workspace` (Block List, Max: 1) The Google Workspace provisioning settings. (see [below for nested schema](#nestedblock--provisioning--google_workspace))
+- `scim` (Block List, Max: 1) The SCIM provisioning settings. (see [below for nested schema](#nestedblock--provisioning--scim))
+
+<a id="nestedblock--provisioning--google_workspace"></a>
+### Nested Schema for `provisioning.google_workspace`
+
+Required:
+
+- `sync_users` (Boolean) Whether to sync the users of Google Workspace.
+
+
+<a id="nestedblock--provisioning--scim"></a>
+### Nested Schema for `provisioning.scim`
+
+Required:
+
+- `tokens` (Block List, Min: 1, Max: 1) The settings of the SCIM tokens. (see [below for nested schema](#nestedblock--provisioning--scim--tokens))
+
+<a id="nestedblock--provisioning--scim--tokens"></a>
+### Nested Schema for `provisioning.scim.tokens`
+
+Required:
+
+- `scopes` (Set of String) The scopes that the SCIM tokens get. Possible values: `get:users`, `post:users`, `patch:users`, `delete:users`, `put:users`.
+
+Optional:
+
+- `default_expiry` (Number) The default expiry of the SCIM tokens, in seconds. The minimum is 900.
+- `max_allowed_expiry` (Number) The maximum expiry of the SCIM tokens, in seconds. The minimum is 900.
+
+
 
 
 <a id="nestedblock--strategy_overrides"></a>
@@ -109,10 +157,49 @@ Optional:
 Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--ad--connection_config))
-- `enabled_features` (List of String) Enabled features for the strategy override.
+- `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--ad--provisioning))
 
 <a id="nestedblock--strategy_overrides--ad--connection_config"></a>
 ### Nested Schema for `strategy_overrides.ad.connection_config`
+
+
+<a id="nestedblock--strategy_overrides--ad--provisioning"></a>
+### Nested Schema for `strategy_overrides.ad.provisioning`
+
+Optional:
+
+- `google_workspace` (Block List, Max: 1) The Google Workspace provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--ad--provisioning--google_workspace))
+- `scim` (Block List, Max: 1) The SCIM provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--ad--provisioning--scim))
+
+<a id="nestedblock--strategy_overrides--ad--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.ad.provisioning.google_workspace`
+
+Required:
+
+- `sync_users` (Boolean) Whether to sync the users of Google Workspace.
+
+
+<a id="nestedblock--strategy_overrides--ad--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.ad.provisioning.scim`
+
+Required:
+
+- `tokens` (Block List, Min: 1, Max: 1) The settings of the SCIM tokens. (see [below for nested schema](#nestedblock--strategy_overrides--ad--provisioning--scim--tokens))
+
+<a id="nestedblock--strategy_overrides--ad--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.ad.provisioning.scim.tokens`
+
+Required:
+
+- `scopes` (Set of String) The scopes that the SCIM tokens get. Possible values: `get:users`, `post:users`, `patch:users`, `delete:users`, `put:users`.
+
+Optional:
+
+- `default_expiry` (Number) The default expiry of the SCIM tokens, in seconds. The minimum is 900.
+- `max_allowed_expiry` (Number) The maximum expiry of the SCIM tokens, in seconds. The minimum is 900.
+
+
 
 
 
@@ -122,10 +209,49 @@ Optional:
 Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--adfs--connection_config))
-- `enabled_features` (List of String) Enabled features for the strategy override.
+- `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--adfs--provisioning))
 
 <a id="nestedblock--strategy_overrides--adfs--connection_config"></a>
 ### Nested Schema for `strategy_overrides.adfs.connection_config`
+
+
+<a id="nestedblock--strategy_overrides--adfs--provisioning"></a>
+### Nested Schema for `strategy_overrides.adfs.provisioning`
+
+Optional:
+
+- `google_workspace` (Block List, Max: 1) The Google Workspace provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--adfs--provisioning--google_workspace))
+- `scim` (Block List, Max: 1) The SCIM provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--adfs--provisioning--scim))
+
+<a id="nestedblock--strategy_overrides--adfs--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.adfs.provisioning.google_workspace`
+
+Required:
+
+- `sync_users` (Boolean) Whether to sync the users of Google Workspace.
+
+
+<a id="nestedblock--strategy_overrides--adfs--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.adfs.provisioning.scim`
+
+Required:
+
+- `tokens` (Block List, Min: 1, Max: 1) The settings of the SCIM tokens. (see [below for nested schema](#nestedblock--strategy_overrides--adfs--provisioning--scim--tokens))
+
+<a id="nestedblock--strategy_overrides--adfs--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.adfs.provisioning.scim.tokens`
+
+Required:
+
+- `scopes` (Set of String) The scopes that the SCIM tokens get. Possible values: `get:users`, `post:users`, `patch:users`, `delete:users`, `put:users`.
+
+Optional:
+
+- `default_expiry` (Number) The default expiry of the SCIM tokens, in seconds. The minimum is 900.
+- `max_allowed_expiry` (Number) The maximum expiry of the SCIM tokens, in seconds. The minimum is 900.
+
+
 
 
 
@@ -135,10 +261,49 @@ Optional:
 Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--google_apps--connection_config))
-- `enabled_features` (List of String) Enabled features for the strategy override.
+- `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--google_apps--provisioning))
 
 <a id="nestedblock--strategy_overrides--google_apps--connection_config"></a>
 ### Nested Schema for `strategy_overrides.google_apps.connection_config`
+
+
+<a id="nestedblock--strategy_overrides--google_apps--provisioning"></a>
+### Nested Schema for `strategy_overrides.google_apps.provisioning`
+
+Optional:
+
+- `google_workspace` (Block List, Max: 1) The Google Workspace provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--google_apps--provisioning--google_workspace))
+- `scim` (Block List, Max: 1) The SCIM provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--google_apps--provisioning--scim))
+
+<a id="nestedblock--strategy_overrides--google_apps--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.google_apps.provisioning.google_workspace`
+
+Required:
+
+- `sync_users` (Boolean) Whether to sync the users of Google Workspace.
+
+
+<a id="nestedblock--strategy_overrides--google_apps--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.google_apps.provisioning.scim`
+
+Required:
+
+- `tokens` (Block List, Min: 1, Max: 1) The settings of the SCIM tokens. (see [below for nested schema](#nestedblock--strategy_overrides--google_apps--provisioning--scim--tokens))
+
+<a id="nestedblock--strategy_overrides--google_apps--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.google_apps.provisioning.scim.tokens`
+
+Required:
+
+- `scopes` (Set of String) The scopes that the SCIM tokens get. Possible values: `get:users`, `post:users`, `patch:users`, `delete:users`, `put:users`.
+
+Optional:
+
+- `default_expiry` (Number) The default expiry of the SCIM tokens, in seconds. The minimum is 900.
+- `max_allowed_expiry` (Number) The maximum expiry of the SCIM tokens, in seconds. The minimum is 900.
+
+
 
 
 
@@ -148,10 +313,49 @@ Optional:
 Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--oidc--connection_config))
-- `enabled_features` (List of String) Enabled features for the strategy override.
+- `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--oidc--provisioning))
 
 <a id="nestedblock--strategy_overrides--oidc--connection_config"></a>
 ### Nested Schema for `strategy_overrides.oidc.connection_config`
+
+
+<a id="nestedblock--strategy_overrides--oidc--provisioning"></a>
+### Nested Schema for `strategy_overrides.oidc.provisioning`
+
+Optional:
+
+- `google_workspace` (Block List, Max: 1) The Google Workspace provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--oidc--provisioning--google_workspace))
+- `scim` (Block List, Max: 1) The SCIM provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--oidc--provisioning--scim))
+
+<a id="nestedblock--strategy_overrides--oidc--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.oidc.provisioning.google_workspace`
+
+Required:
+
+- `sync_users` (Boolean) Whether to sync the users of Google Workspace.
+
+
+<a id="nestedblock--strategy_overrides--oidc--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.oidc.provisioning.scim`
+
+Required:
+
+- `tokens` (Block List, Min: 1, Max: 1) The settings of the SCIM tokens. (see [below for nested schema](#nestedblock--strategy_overrides--oidc--provisioning--scim--tokens))
+
+<a id="nestedblock--strategy_overrides--oidc--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.oidc.provisioning.scim.tokens`
+
+Required:
+
+- `scopes` (Set of String) The scopes that the SCIM tokens get. Possible values: `get:users`, `post:users`, `patch:users`, `delete:users`, `put:users`.
+
+Optional:
+
+- `default_expiry` (Number) The default expiry of the SCIM tokens, in seconds. The minimum is 900.
+- `max_allowed_expiry` (Number) The maximum expiry of the SCIM tokens, in seconds. The minimum is 900.
+
+
 
 
 
@@ -161,10 +365,49 @@ Optional:
 Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--okta--connection_config))
-- `enabled_features` (List of String) Enabled features for the strategy override.
+- `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--okta--provisioning))
 
 <a id="nestedblock--strategy_overrides--okta--connection_config"></a>
 ### Nested Schema for `strategy_overrides.okta.connection_config`
+
+
+<a id="nestedblock--strategy_overrides--okta--provisioning"></a>
+### Nested Schema for `strategy_overrides.okta.provisioning`
+
+Optional:
+
+- `google_workspace` (Block List, Max: 1) The Google Workspace provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--okta--provisioning--google_workspace))
+- `scim` (Block List, Max: 1) The SCIM provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--okta--provisioning--scim))
+
+<a id="nestedblock--strategy_overrides--okta--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.okta.provisioning.google_workspace`
+
+Required:
+
+- `sync_users` (Boolean) Whether to sync the users of Google Workspace.
+
+
+<a id="nestedblock--strategy_overrides--okta--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.okta.provisioning.scim`
+
+Required:
+
+- `tokens` (Block List, Min: 1, Max: 1) The settings of the SCIM tokens. (see [below for nested schema](#nestedblock--strategy_overrides--okta--provisioning--scim--tokens))
+
+<a id="nestedblock--strategy_overrides--okta--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.okta.provisioning.scim.tokens`
+
+Required:
+
+- `scopes` (Set of String) The scopes that the SCIM tokens get. Possible values: `get:users`, `post:users`, `patch:users`, `delete:users`, `put:users`.
+
+Optional:
+
+- `default_expiry` (Number) The default expiry of the SCIM tokens, in seconds. The minimum is 900.
+- `max_allowed_expiry` (Number) The maximum expiry of the SCIM tokens, in seconds. The minimum is 900.
+
+
 
 
 
@@ -174,10 +417,49 @@ Optional:
 Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--pingfederate--connection_config))
-- `enabled_features` (List of String) Enabled features for the strategy override.
+- `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--pingfederate--provisioning))
 
 <a id="nestedblock--strategy_overrides--pingfederate--connection_config"></a>
 ### Nested Schema for `strategy_overrides.pingfederate.connection_config`
+
+
+<a id="nestedblock--strategy_overrides--pingfederate--provisioning"></a>
+### Nested Schema for `strategy_overrides.pingfederate.provisioning`
+
+Optional:
+
+- `google_workspace` (Block List, Max: 1) The Google Workspace provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--pingfederate--provisioning--google_workspace))
+- `scim` (Block List, Max: 1) The SCIM provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--pingfederate--provisioning--scim))
+
+<a id="nestedblock--strategy_overrides--pingfederate--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.pingfederate.provisioning.google_workspace`
+
+Required:
+
+- `sync_users` (Boolean) Whether to sync the users of Google Workspace.
+
+
+<a id="nestedblock--strategy_overrides--pingfederate--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.pingfederate.provisioning.scim`
+
+Required:
+
+- `tokens` (Block List, Min: 1, Max: 1) The settings of the SCIM tokens. (see [below for nested schema](#nestedblock--strategy_overrides--pingfederate--provisioning--scim--tokens))
+
+<a id="nestedblock--strategy_overrides--pingfederate--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.pingfederate.provisioning.scim.tokens`
+
+Required:
+
+- `scopes` (Set of String) The scopes that the SCIM tokens get. Possible values: `get:users`, `post:users`, `patch:users`, `delete:users`, `put:users`.
+
+Optional:
+
+- `default_expiry` (Number) The default expiry of the SCIM tokens, in seconds. The minimum is 900.
+- `max_allowed_expiry` (Number) The maximum expiry of the SCIM tokens, in seconds. The minimum is 900.
+
+
 
 
 
@@ -187,10 +469,49 @@ Optional:
 Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--samlp--connection_config))
-- `enabled_features` (List of String) Enabled features for the strategy override.
+- `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--samlp--provisioning))
 
 <a id="nestedblock--strategy_overrides--samlp--connection_config"></a>
 ### Nested Schema for `strategy_overrides.samlp.connection_config`
+
+
+<a id="nestedblock--strategy_overrides--samlp--provisioning"></a>
+### Nested Schema for `strategy_overrides.samlp.provisioning`
+
+Optional:
+
+- `google_workspace` (Block List, Max: 1) The Google Workspace provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--samlp--provisioning--google_workspace))
+- `scim` (Block List, Max: 1) The SCIM provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--samlp--provisioning--scim))
+
+<a id="nestedblock--strategy_overrides--samlp--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.samlp.provisioning.google_workspace`
+
+Required:
+
+- `sync_users` (Boolean) Whether to sync the users of Google Workspace.
+
+
+<a id="nestedblock--strategy_overrides--samlp--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.samlp.provisioning.scim`
+
+Required:
+
+- `tokens` (Block List, Min: 1, Max: 1) The settings of the SCIM tokens. (see [below for nested schema](#nestedblock--strategy_overrides--samlp--provisioning--scim--tokens))
+
+<a id="nestedblock--strategy_overrides--samlp--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.samlp.provisioning.scim.tokens`
+
+Required:
+
+- `scopes` (Set of String) The scopes that the SCIM tokens get. Possible values: `get:users`, `post:users`, `patch:users`, `delete:users`, `put:users`.
+
+Optional:
+
+- `default_expiry` (Number) The default expiry of the SCIM tokens, in seconds. The minimum is 900.
+- `max_allowed_expiry` (Number) The maximum expiry of the SCIM tokens, in seconds. The minimum is 900.
+
+
 
 
 
@@ -200,10 +521,47 @@ Optional:
 Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--waad--connection_config))
-- `enabled_features` (List of String) Enabled features for the strategy override.
+- `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--waad--provisioning))
 
 <a id="nestedblock--strategy_overrides--waad--connection_config"></a>
 ### Nested Schema for `strategy_overrides.waad.connection_config`
+
+
+<a id="nestedblock--strategy_overrides--waad--provisioning"></a>
+### Nested Schema for `strategy_overrides.waad.provisioning`
+
+Optional:
+
+- `google_workspace` (Block List, Max: 1) The Google Workspace provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--waad--provisioning--google_workspace))
+- `scim` (Block List, Max: 1) The SCIM provisioning settings. (see [below for nested schema](#nestedblock--strategy_overrides--waad--provisioning--scim))
+
+<a id="nestedblock--strategy_overrides--waad--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.waad.provisioning.google_workspace`
+
+Required:
+
+- `sync_users` (Boolean) Whether to sync the users of Google Workspace.
+
+
+<a id="nestedblock--strategy_overrides--waad--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.waad.provisioning.scim`
+
+Required:
+
+- `tokens` (Block List, Min: 1, Max: 1) The settings of the SCIM tokens. (see [below for nested schema](#nestedblock--strategy_overrides--waad--provisioning--scim--tokens))
+
+<a id="nestedblock--strategy_overrides--waad--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.waad.provisioning.scim.tokens`
+
+Required:
+
+- `scopes` (Set of String) The scopes that the SCIM tokens get. Possible values: `get:users`, `post:users`, `patch:users`, `delete:users`, `put:users`.
+
+Optional:
+
+- `default_expiry` (Number) The default expiry of the SCIM tokens, in seconds. The minimum is 900.
+- `max_allowed_expiry` (Number) The maximum expiry of the SCIM tokens, in seconds. The minimum is 900.
 
 ## Import
 

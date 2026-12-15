@@ -1,6 +1,8 @@
 package schema
 
 import (
+	"strings"
+
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
@@ -97,4 +99,14 @@ func ToEnumSlice[T ~string](values ...string) []T {
 	}
 
 	return result
+}
+
+// PossibleValues returns the sentence that lists the values an enum argument accepts, for the end of a
+// description. It starts with a space and is empty when there are no values.
+func PossibleValues(values []string) string {
+	if len(values) == 0 {
+		return ""
+	}
+
+	return " Possible values: `" + strings.Join(values, "`, `") + "`."
 }

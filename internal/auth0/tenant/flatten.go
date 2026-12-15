@@ -160,14 +160,17 @@ func flattenTenantSessionsAnonymous(anonymous *management.TenantSessionsAnonymou
 }
 
 func flattenTenantOidcLogout(oidcLogout *management.TenantOIDCLogout) []interface{} {
-	m := make(map[string]interface{})
-	if oidcLogout != nil && oidcLogout.OIDCResourceProviderLogoutEndSessionEndpointDiscovery != nil {
-		m["rp_logout_end_session_endpoint_discovery"] = *oidcLogout.OIDCResourceProviderLogoutEndSessionEndpointDiscovery
-	} else {
-		m["rp_logout_end_session_endpoint_discovery"] = rpLogoutEndSessionEndpointDiscoveryDefault
+	// The effective value depends on the tenant when the API doesn't return one, so it
+	// can't be defaulted here: that would hide the diff and the value would never be sent.
+	if oidcLogout == nil || oidcLogout.OIDCResourceProviderLogoutEndSessionEndpointDiscovery == nil {
+		return nil
 	}
 
-	return []interface{}{m}
+	return []interface{}{
+		map[string]interface{}{
+			"rp_logout_end_session_endpoint_discovery": *oidcLogout.OIDCResourceProviderLogoutEndSessionEndpointDiscovery,
+		},
+	}
 }
 
 func flattenMTLSConfiguration(mtls *management.TenantMTLSConfiguration) []interface{} {

@@ -167,6 +167,7 @@ var optionsSchema = &schema.Schema{
 				ValidateFunc: validation.StringInSlice([]string{
 					"none", "low", "fair", "good", "excellent",
 				}, false),
+				DiffSuppressFunc: suppressPasswordPolicyNoneDiff,
 				Description: "Indicates level of password strength to enforce during authentication. " +
 					"A strong password policy will make it difficult, if not improbable, for someone " +
 					"to guess a password through either manual or automated means. " +
@@ -801,7 +802,16 @@ var optionsSchema = &schema.Schema{
 				Elem:     &schema.Schema{Type: schema.TypeString},
 				Description: "Permissions to grant to the connection. Within the Auth0 dashboard these appear " +
 					"under the \"Attributes\" and \"Extended Attributes\" sections. Some examples: " +
-					"`basic_profile`, `ext_profile`, `ext_nested_groups`, etc.",
+					"`basic_profile`, `ext_profile`, `ext_nested_groups`, etc. " +
+					"For strategy=google-oauth2, set custom scope URLs in `freeform_scopes` instead.",
+			},
+			"freeform_scopes": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     &schema.Schema{Type: schema.TypeString},
+				Description: "Custom OAuth 2.0 scopes to request from Google, in addition to the permissions " +
+					"in `scopes`. Only applicable when strategy=google-oauth2. Set to an empty list to remove all of them.",
 			},
 			"use_oauth_spec_scope": {
 				Type:        schema.TypeBool,
@@ -1145,7 +1155,8 @@ var optionsSchema = &schema.Schema{
 				Computed: true,
 				Optional: true,
 				Description: "OpenID Connect and Okta Workforce connections can automatically map claims received " +
-					"from the identity provider (IdP). You can configure this mapping through a library template " +
+					"from the identity provider (IdP). Only applicable when strategy=oidc or okta. " +
+					"You can configure this mapping through a library template " +
 					"provided by Auth0 or by entering your own template directly. Click [here](https://auth0.com/docs/authenticate/identity-providers/enterprise-identity-providers/configure-pkce-claim-mapping-for-oidc#map-claims-for-oidc-connections) for more info.",
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
@@ -1880,4 +1891,19 @@ func suppressOIDCMetadataDiff(_, oldValue, newValue string, _ *schema.ResourceDa
 	dropFalseOIDCMetadataServerDefaults(configDoc)
 
 	return reflect.DeepEqual(stateDoc, configDoc)
+}
+
+// suppressPasswordPolicyNoneDiff hides the difference between a configured "none" and the
+// empty value read back for it, because the API stores "none" as null. A connection that
+// uses password_options also reads back empty, so the difference stays visible there. On
+// create the value also stays visible; expand sends it from the raw configuration either way.
+func suppressPasswordPolicyNoneDiff(_, oldValue, newValue string, data *schema.ResourceData) bool {
+	if data.Id() == "" || oldValue != "" || newValue != "none" {
+		return false
+	}
+
+	storedPasswordOptions, _ := data.GetChange("options.0.password_options")
+	passwordOptions, ok := storedPasswordOptions.([]interface{})
+
+	return !ok || len(passwordOptions) == 0
 }

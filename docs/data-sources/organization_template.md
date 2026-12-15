@@ -33,8 +33,8 @@ data "auth0_organization_template" "by_organization" {
 ### Read-Only
 
 - `admin_roles_assignment` (Set of String) The IDs of the tenant roles assigned to the user who creates an organization with this template. It accepts up to 10 roles. Defaults to an empty set.
-- `allowed_strategies` (Set of String) The enterprise connection strategies that can be used. Defaults to an empty set. Possible values: adfs, google-apps, oidc, okta, pingfederate, samlp, waad
-- `connection_deletion_behavior` (String) Whether connections can be deleted. Defaults to `allow`. Possible values: allow, allow_if_empty
+- `allowed_strategies` (Set of String) The enterprise connection strategies that can be used. Defaults to an empty set. Possible values: `adfs`, `google-apps`, `oidc`, `okta`, `pingfederate`, `samlp`, `waad`.
+- `connection_deletion_behavior` (String) Whether connections can be deleted. Defaults to `allow`. Possible values: `allow`, `allow_if_empty`.
 - `connection_profile_id` (String) The ID of the connection profile to apply.
 - `created_at` (String) The date and time when the template was created.
 - `enforce_permission_ceiling` (Boolean) Whether to enforce the permission ceiling for organizations that use this template.
@@ -43,7 +43,7 @@ data "auth0_organization_template" "by_organization" {
 - `invitation_landing_client_id` (String) The ID of the client used for the invitation landing page.
 - `is_default` (Boolean) Whether this template is the default template of the tenant. Only one template can be the default. Defaults to `false`.
 - `name` (String) The name of the organization template. It must be 1 to 100 characters long.
-- `organization_deletion_behavior` (String) Whether organizations that use this template can be deleted. Possible values: allow, allow_if_empty
+- `organization_deletion_behavior` (String) Whether organizations that use this template can be deleted. Possible values: `allow`, `allow_if_empty`.
 - `third_party_client_access` (List of Object) The settings for the access of third-party clients. Defaults to `default_value: block` and `allowed_values: [block]`. (see [below for nested schema](#nestedatt--third_party_client_access))
 - `updated_at` (String) The date and time when the template was last updated.
 - `use_for_organization_discovery` (List of Object) The settings for the use of organization discovery. Defaults to `default_value: false` and `allowed_values: [false]`. (see [below for nested schema](#nestedatt--use_for_organization_discovery))

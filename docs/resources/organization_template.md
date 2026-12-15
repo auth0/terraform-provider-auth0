@@ -62,13 +62,13 @@ resource "auth0_organization_template" "my_template" {
 - `enforce_permission_ceiling` (Boolean) Whether to enforce the permission ceiling for organizations that use this template.
 - `enforce_self_assignment_restriction` (Boolean) Whether to enforce the self-assignment restriction for organizations that use this template.
 - `name` (String) The name of the organization template. It must be 1 to 100 characters long.
-- `organization_deletion_behavior` (String) Whether organizations that use this template can be deleted. Possible values: allow, allow_if_empty
+- `organization_deletion_behavior` (String) Whether organizations that use this template can be deleted. Possible values: `allow`, `allow_if_empty`.
 
 ### Optional
 
 - `admin_roles_assignment` (Set of String) The IDs of the tenant roles assigned to the user who creates an organization with this template. It accepts up to 10 roles. Defaults to an empty set.
-- `allowed_strategies` (Set of String) The enterprise connection strategies that can be used. Defaults to an empty set. Possible values: adfs, google-apps, oidc, okta, pingfederate, samlp, waad
-- `connection_deletion_behavior` (String) Whether connections can be deleted. Defaults to `allow`. Possible values: allow, allow_if_empty
+- `allowed_strategies` (Set of String) The enterprise connection strategies that can be used. Defaults to an empty set. Possible values: `adfs`, `google-apps`, `oidc`, `okta`, `pingfederate`, `samlp`, `waad`.
+- `connection_deletion_behavior` (String) Whether connections can be deleted. Defaults to `allow`. Possible values: `allow`, `allow_if_empty`.
 - `connection_profile_id` (String) The ID of the connection profile to apply.
 - `invitation_landing_client_id` (String) The ID of the client used for the invitation landing page.
 - `is_default` (Boolean) Whether this template is the default template of the tenant. Only one template can be the default. Defaults to `false`.
@@ -87,8 +87,8 @@ resource "auth0_organization_template" "my_template" {
 
 Required:
 
-- `allowed_values` (Set of String) The values that can be chosen. Possible values: allow, block
-- `default_value` (String) The default value. Possible value: block
+- `allowed_values` (Set of String) The values that can be chosen. Possible values: `allow`, `block`.
+- `default_value` (String) The default value. Possible values: `block`.
 
 
 <a id="nestedblock--use_for_organization_discovery"></a>

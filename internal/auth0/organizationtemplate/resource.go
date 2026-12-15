@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 
 	"github.com/auth0/go-auth0/v3/management"
 	managementv3client "github.com/auth0/go-auth0/v3/management/client"
@@ -81,16 +80,16 @@ func NewResource() *schema.Resource {
 				Type:         schema.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringInSlice(organizationDeletionBehaviors, false),
-				Description: "Whether organizations that use this template can be deleted. " +
-					"Possible values: " + strings.Join(organizationDeletionBehaviors, ", "),
+				Description: "Whether organizations that use this template can be deleted." +
+					internalSchema.PossibleValues(organizationDeletionBehaviors),
 			},
 			"connection_deletion_behavior": {
 				Type:         schema.TypeString,
 				Optional:     true,
 				Computed:     true,
 				ValidateFunc: validation.StringInSlice(connectionDeletionBehaviors, false),
-				Description: "Whether connections can be deleted. Defaults to `allow`. " +
-					"Possible values: " + strings.Join(connectionDeletionBehaviors, ", "),
+				Description: "Whether connections can be deleted. Defaults to `allow`." +
+					internalSchema.PossibleValues(connectionDeletionBehaviors),
 			},
 			"enforce_permission_ceiling": {
 				Type:     schema.TypeBool,
@@ -126,8 +125,8 @@ func NewResource() *schema.Resource {
 					Type:         schema.TypeString,
 					ValidateFunc: validation.StringInSlice(allowedStrategies, false),
 				},
-				Description: "The enterprise connection strategies that can be used. Defaults to an empty set. " +
-					"Possible values: " + strings.Join(allowedStrategies, ", "),
+				Description: "The enterprise connection strategies that can be used. Defaults to an empty set." +
+					internalSchema.PossibleValues(allowedStrategies),
 			},
 			"admin_roles_assignment": {
 				Type:     schema.TypeSet,
@@ -174,7 +173,7 @@ func NewResource() *schema.Resource {
 							Type:         schema.TypeString,
 							Required:     true,
 							ValidateFunc: validation.StringInSlice(thirdPartyClientAccessDefaultValues, false),
-							Description:  "The default value. Possible value: " + strings.Join(thirdPartyClientAccessDefaultValues, ", "),
+							Description:  "The default value." + internalSchema.PossibleValues(thirdPartyClientAccessDefaultValues),
 						},
 						"allowed_values": {
 							Type:     schema.TypeSet,
@@ -184,7 +183,7 @@ func NewResource() *schema.Resource {
 								Type:         schema.TypeString,
 								ValidateFunc: validation.StringInSlice(thirdPartyClientAccessValues, false),
 							},
-							Description: "The values that can be chosen. Possible values: " + strings.Join(thirdPartyClientAccessValues, ", "),
+							Description: "The values that can be chosen." + internalSchema.PossibleValues(thirdPartyClientAccessValues),
 						},
 					},
 				},

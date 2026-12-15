@@ -114,7 +114,11 @@ func redactDomain(i *cassette.Interaction, domain string) {
 //
 // A match is skipped only when a letter, a digit, or an underscore follows it, or an underscore comes before it.
 // Every other match is replaced, as a plain replace does. This includes matches that follow an escape or an
-// encoded character, such as `\n` or `%2F`, so that the tenant name never stays in a recording.
+// encoded character, such as `\n` or `%2F`, and full host names, because a `.` after the tenant name does not
+// continue an identifier.
+//
+// Trade-off: a tenant name that is joined to other text by an underscore, or that is followed by a letter or a digit
+// (Eg: `acme_corp`, `acme2`), stays in the recording. Review new recordings for the tenant name before you commit them.
 func replaceTenantName(text, tenantName, replacement string) string {
 	if tenantName == "" {
 		return text

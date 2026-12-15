@@ -151,6 +151,7 @@ resource "auth0_connection" "google_oauth2" {
     client_secret            = "<client-secret>"
     allowed_audiences        = ["example.com", "api.example.com"]
     scopes                   = ["email", "profile", "gmail", "youtube"]
+    freeform_scopes          = ["https://www.googleapis.com/auth/business.manage"]
     set_user_root_attributes = "on_each_login"
     non_persistent_attrs     = ["ethnicity", "gender"]
   }
@@ -824,7 +825,7 @@ Optional:
 - `api_enable_users` (Boolean) Enable API Access to users.
 - `app_id` (String) App ID.
 - `assertion_decryption_settings` (Block List, Max: 1) Settings for SAML assertion decryption. Only applicable when strategy=samlp or pingfederate. (see [below for nested schema](#nestedblock--options--assertion_decryption_settings))
-- `attribute_map` (Block List, Max: 1) OpenID Connect and Okta Workforce connections can automatically map claims received from the identity provider (IdP). You can configure this mapping through a library template provided by Auth0 or by entering your own template directly. Click [here](https://auth0.com/docs/authenticate/identity-providers/enterprise-identity-providers/configure-pkce-claim-mapping-for-oidc#map-claims-for-oidc-connections) for more info. (see [below for nested schema](#nestedblock--options--attribute_map))
+- `attribute_map` (Block List, Max: 1) OpenID Connect and Okta Workforce connections can automatically map claims received from the identity provider (IdP). Only applicable when strategy=oidc or okta. You can configure this mapping through a library template provided by Auth0 or by entering your own template directly. Click [here](https://auth0.com/docs/authenticate/identity-providers/enterprise-identity-providers/configure-pkce-claim-mapping-for-oidc#map-claims-for-oidc-connections) for more info. (see [below for nested schema](#nestedblock--options--attribute_map))
 - `attributes` (Block List) Order of attributes for precedence in identification.Valid values: email, phone_number, username. If Precedence is set, it must contain all values (email, phone_number, username) in specific order (see [below for nested schema](#nestedblock--options--attributes))
 - `auth_params` (Map of String) Query string parameters to be included as part of the generated passwordless email link.
 - `authentication_methods` (Block List) Specifies the authentication methods and their configuration (enabled or disabled) (see [below for nested schema](#nestedblock--options--authentication_methods))
@@ -836,7 +837,7 @@ Optional:
 - `configuration` (Map of String, Sensitive) A case-sensitive map of key value pairs used as configuration variables for the `custom_script`.
 - `connection_settings` (Block List, Max: 1) Proof Key for Code Exchange (PKCE) configuration settings for an OIDC or Okta Workforce connection. (see [below for nested schema](#nestedblock--options--connection_settings))
 - `consumer_key` (String) Identifies the client to the service provider
-- `consumer_secret` (String) Secret used to establish ownership of the consumer key.
+- `consumer_secret` (String, Sensitive) Secret used to establish ownership of the consumer key.
 - `custom_headers` (Block Set) Configure extra headers to the Token endpoint of an OAuth 2.0 provider (see [below for nested schema](#nestedblock--options--custom_headers))
 - `custom_password_hash` (Block List, Max: 1) Configure custom password hashing within a connection. (EA only) (see [below for nested schema](#nestedblock--options--custom_password_hash))
 - `custom_scripts` (Map of String) A map of scripts used to integrate with a custom database.
@@ -860,6 +861,7 @@ Optional:
 - `federated_connections_access_tokens` (Block List, Max: 1) Configuration for collecting access tokens and refresh tokens from federated connections. Only applicable for OIDC connections. (see [below for nested schema](#nestedblock--options--federated_connections_access_tokens))
 - `fields_map` (String) If you're configuring a SAML enterprise connection for a non-standard PingFederate Server, you must update the attribute mappings.
 - `forward_request_info` (Boolean) Specifies whether or not request info should be forwarded to sms gateway.
+- `freeform_scopes` (Set of String) Custom OAuth 2.0 scopes to request from Google, in addition to the permissions in `scopes`. Only applicable when strategy=google-oauth2. Set to an empty list to remove all of them.
 - `from` (String) Address to use as the sender.
 - `gateway_authentication` (Block List, Max: 1) Defines the parameters used to generate the auth token for the custom gateway. (see [below for nested schema](#nestedblock--options--gateway_authentication))
 - `gateway_url` (String) Defines a custom sms gateway to use instead of Twilio.
@@ -902,10 +904,10 @@ Optional:
 - `request_template` (String) Template that formats the SAML request.
 - `request_token_url` (String) URL used to obtain an unauthorized request token.
 - `requires_username` (Boolean) Indicates whether the user is required to provide a username in addition to an email address.
-- `scopes` (Set of String) Permissions to grant to the connection. Within the Auth0 dashboard these appear under the "Attributes" and "Extended Attributes" sections. Some examples: `basic_profile`, `ext_profile`, `ext_nested_groups`, etc.
+- `scopes` (Set of String) Permissions to grant to the connection. Within the Auth0 dashboard these appear under the "Attributes" and "Extended Attributes" sections. Some examples: `basic_profile`, `ext_profile`, `ext_nested_groups`, etc. For strategy=google-oauth2, set custom scope URLs in `freeform_scopes` instead.
 - `scripts` (Map of String) A map of scripts used for an OAuth connection. Only accepts a `fetchUserProfile` script.
 - `send_back_channel_nonce` (Boolean) When true and `type` is 'back_channel', includes a cryptographic nonce in authorization requests to prevent replay attacks. The identity provider must include this nonce in the ID token for validation.
-- `session_key` (String) Session Key for storing the request token.
+- `session_key` (String, Sensitive) Session Key for storing the request token.
 - `set_user_root_attributes` (String) Determines whether to sync user profile attributes (`name`, `given_name`, `family_name`, `nickname`, `picture`) at each login or only on the first login. Options include: `on_each_login`, `on_first_login`, `never_on_login`. Default value: `on_each_login`.
 - `should_trust_email_verified_connection` (String) Choose how Auth0 sets the email_verified field in the user profile.
 - `sign_in_endpoint` (String) SAML single login URL for the connection.
@@ -1174,7 +1176,7 @@ Required:
 Required:
 
 - `cert` (String)
-- `key` (String)
+- `key` (String, Sensitive)
 
 
 <a id="nestedblock--options--federated_connections_access_tokens"></a>
@@ -1346,7 +1348,7 @@ Optional:
 Required:
 
 - `cert` (String)
-- `key` (String)
+- `key` (String, Sensitive)
 
 
 <a id="nestedblock--options--totp"></a>

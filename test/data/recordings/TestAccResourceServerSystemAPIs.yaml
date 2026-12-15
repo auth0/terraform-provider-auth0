@@ -1,0 +1,543 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 132
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"name":"Acceptance Test - My Account - TestAccResourceServerSystemAPIs","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/"}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 788
+        uncompressed: false
+        body: '{"id":"6b125f57c705acd12af498ea","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 201 Created
+        code: 201
+        duration: 349.331833ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b125f57c705acd12af498ea
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b125f57c705acd12af498ea","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 330.898292ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 132
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"name":"Acceptance Test - My Org - TestAccResourceServerSystemAPIs","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/my-org/"}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 645
+        uncompressed: false
+        body: '{"id":"6b125f5736ecbb67e86bf628","name":"Auth0 My Organization API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/my-org/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"require_client_grant"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"read:my_org:configuration","description":"Read organization configuration for a client"}],"is_system":true,"enforce_policies":true,"token_dialect":"rfc9068_profile","proof_of_possession":{"mechanism":"dpop","required":false}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 201 Created
+        code: 201
+        duration: 346.949458ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b125f5736ecbb67e86bf628
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b125f5736ecbb67e86bf628","name":"Auth0 My Organization API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/my-org/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"require_client_grant"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"read:my_org:configuration","description":"Read organization configuration for a client"},{"value":"read:my_org:details","description":"Read organization details for a client"},{"value":"update:my_org:details","description":"Update organization details for a client"},{"value":"create:my_org:identity_providers","description":"Create identity provider for organization"},{"value":"read:my_org:identity_providers","description":"Read identity providers for organization"},{"value":"update:my_org:identity_providers","description":"Update identity provider for organization"},{"value":"delete:my_org:identity_providers","description":"Delete identity provider for organization"},{"value":"update:my_org:identity_providers_detach","description":"Detach identity provider from organization"},{"value":"create:my_org:identity_providers_domains","description":"Associate organization domain with identity provider"},{"value":"delete:my_org:identity_providers_domains","description":"Remove organization domain from identity provider"},{"value":"read:my_org:identity_providers_scim_tokens","description":"List the Provisioning SCIM tokens for this identity provider"},{"value":"create:my_org:identity_providers_scim_tokens","description":"Create a Provisioning SCIM token for this identity provider"},{"value":"delete:my_org:identity_providers_scim_tokens","description":"Delete a Provisioning SCIM configuration for an identity provider"},{"value":"create:my_org:identity_providers_provisioning","description":"Create Provisioning configuration for identity provider"},{"value":"read:my_org:identity_providers_provisioning","description":"Read Provisioning configuration for identity provider"},{"value":"update:my_org:identity_providers_provisioning","description":"Update Provisioning configuration for identity provider"},{"value":"delete:my_org:identity_providers_provisioning","description":"Delete Provisioning configuration for identity provider"},{"value":"read:my_org:domains","description":"Read domains for organization"},{"value":"delete:my_org:domains","description":"Delete domain for organization"},{"value":"create:my_org:domains","description":"Create domain for organization"},{"value":"update:my_org:domains","description":"Update domain for organization"},{"value":"read:my_org:member_invitations","description":"Read member invitations for organization"},{"value":"create:my_org:member_invitations","description":"Create member invitations for organization"},{"value":"delete:my_org:member_invitations","description":"Delete member invitations for organization"},{"value":"read:my_org:member_roles","description":"List roles assigned to an organization member"},{"value":"delete:my_org:member_roles","description":"Unassign roles from an organization member"},{"value":"create:my_org:member_roles","description":"Assign roles to an organization member"},{"value":"read:my_org:members","description":"List members in an organization"},{"value":"delete:my_org:memberships","description":"Remove a member (delete membership) from an organization without deleting the underlying user"},{"value":"read:my_org:user_stores","description":"Read user stores for an organization"}],"is_system":true,"enforce_policies":true,"token_dialect":"rfc9068_profile","proof_of_possession":{"mechanism":"dpop","required":false}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 299.067792ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b125f57c705acd12af498ea
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b125f57c705acd12af498ea","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 293.651875ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b125f5736ecbb67e86bf628
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b125f5736ecbb67e86bf628","name":"Auth0 My Organization API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/my-org/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"require_client_grant"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"read:my_org:configuration","description":"Read organization configuration for a client"},{"value":"read:my_org:details","description":"Read organization details for a client"},{"value":"update:my_org:details","description":"Update organization details for a client"},{"value":"create:my_org:identity_providers","description":"Create identity provider for organization"},{"value":"read:my_org:identity_providers","description":"Read identity providers for organization"},{"value":"update:my_org:identity_providers","description":"Update identity provider for organization"},{"value":"delete:my_org:identity_providers","description":"Delete identity provider for organization"},{"value":"update:my_org:identity_providers_detach","description":"Detach identity provider from organization"},{"value":"create:my_org:identity_providers_domains","description":"Associate organization domain with identity provider"},{"value":"delete:my_org:identity_providers_domains","description":"Remove organization domain from identity provider"},{"value":"read:my_org:identity_providers_scim_tokens","description":"List the Provisioning SCIM tokens for this identity provider"},{"value":"create:my_org:identity_providers_scim_tokens","description":"Create a Provisioning SCIM token for this identity provider"},{"value":"delete:my_org:identity_providers_scim_tokens","description":"Delete a Provisioning SCIM configuration for an identity provider"},{"value":"create:my_org:identity_providers_provisioning","description":"Create Provisioning configuration for identity provider"},{"value":"read:my_org:identity_providers_provisioning","description":"Read Provisioning configuration for identity provider"},{"value":"update:my_org:identity_providers_provisioning","description":"Update Provisioning configuration for identity provider"},{"value":"delete:my_org:identity_providers_provisioning","description":"Delete Provisioning configuration for identity provider"},{"value":"read:my_org:domains","description":"Read domains for organization"},{"value":"delete:my_org:domains","description":"Delete domain for organization"},{"value":"create:my_org:domains","description":"Create domain for organization"},{"value":"update:my_org:domains","description":"Update domain for organization"},{"value":"read:my_org:member_invitations","description":"Read member invitations for organization"},{"value":"create:my_org:member_invitations","description":"Create member invitations for organization"},{"value":"delete:my_org:member_invitations","description":"Delete member invitations for organization"},{"value":"read:my_org:member_roles","description":"List roles assigned to an organization member"},{"value":"delete:my_org:member_roles","description":"Unassign roles from an organization member"},{"value":"create:my_org:member_roles","description":"Assign roles to an organization member"},{"value":"read:my_org:members","description":"List members in an organization"},{"value":"delete:my_org:memberships","description":"Remove a member (delete membership) from an organization without deleting the underlying user"},{"value":"read:my_org:user_stores","description":"Read user stores for an organization"}],"is_system":true,"enforce_policies":true,"token_dialect":"rfc9068_profile","proof_of_possession":{"mechanism":"dpop","required":false}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 323.637542ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b125f57c705acd12af498ea
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b125f57c705acd12af498ea","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 301.162167ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b125f5736ecbb67e86bf628
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b125f5736ecbb67e86bf628","name":"Auth0 My Organization API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/my-org/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"require_client_grant"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"read:my_org:configuration","description":"Read organization configuration for a client"},{"value":"read:my_org:details","description":"Read organization details for a client"},{"value":"update:my_org:details","description":"Update organization details for a client"},{"value":"create:my_org:identity_providers","description":"Create identity provider for organization"},{"value":"read:my_org:identity_providers","description":"Read identity providers for organization"},{"value":"update:my_org:identity_providers","description":"Update identity provider for organization"},{"value":"delete:my_org:identity_providers","description":"Delete identity provider for organization"},{"value":"update:my_org:identity_providers_detach","description":"Detach identity provider from organization"},{"value":"create:my_org:identity_providers_domains","description":"Associate organization domain with identity provider"},{"value":"delete:my_org:identity_providers_domains","description":"Remove organization domain from identity provider"},{"value":"read:my_org:identity_providers_scim_tokens","description":"List the Provisioning SCIM tokens for this identity provider"},{"value":"create:my_org:identity_providers_scim_tokens","description":"Create a Provisioning SCIM token for this identity provider"},{"value":"delete:my_org:identity_providers_scim_tokens","description":"Delete a Provisioning SCIM configuration for an identity provider"},{"value":"create:my_org:identity_providers_provisioning","description":"Create Provisioning configuration for identity provider"},{"value":"read:my_org:identity_providers_provisioning","description":"Read Provisioning configuration for identity provider"},{"value":"update:my_org:identity_providers_provisioning","description":"Update Provisioning configuration for identity provider"},{"value":"delete:my_org:identity_providers_provisioning","description":"Delete Provisioning configuration for identity provider"},{"value":"read:my_org:domains","description":"Read domains for organization"},{"value":"delete:my_org:domains","description":"Delete domain for organization"},{"value":"create:my_org:domains","description":"Create domain for organization"},{"value":"update:my_org:domains","description":"Update domain for organization"},{"value":"read:my_org:member_invitations","description":"Read member invitations for organization"},{"value":"create:my_org:member_invitations","description":"Create member invitations for organization"},{"value":"delete:my_org:member_invitations","description":"Delete member invitations for organization"},{"value":"read:my_org:member_roles","description":"List roles assigned to an organization member"},{"value":"delete:my_org:member_roles","description":"Unassign roles from an organization member"},{"value":"create:my_org:member_roles","description":"Assign roles to an organization member"},{"value":"read:my_org:members","description":"List members in an organization"},{"value":"delete:my_org:memberships","description":"Remove a member (delete membership) from an organization without deleting the underlying user"},{"value":"read:my_org:user_stores","description":"Read user stores for an organization"}],"is_system":true,"enforce_policies":true,"token_dialect":"rfc9068_profile","proof_of_possession":{"mechanism":"dpop","required":false}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 320.538208ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 23
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"token_lifetime":900}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b125f57c705acd12af498ea
+        method: PATCH
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b125f57c705acd12af498ea","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":900,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 358.201375ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b125f57c705acd12af498ea
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b125f57c705acd12af498ea","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":900,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 296.79525ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 23
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"token_lifetime":900}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b125f5736ecbb67e86bf628
+        method: PATCH
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b125f5736ecbb67e86bf628","name":"Auth0 My Organization API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/my-org/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"require_client_grant"},"user":{"policy":"require_client_grant"}},"token_lifetime":900,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"read:my_org:configuration","description":"Read organization configuration for a client"},{"value":"read:my_org:details","description":"Read organization details for a client"},{"value":"update:my_org:details","description":"Update organization details for a client"},{"value":"create:my_org:identity_providers","description":"Create identity provider for organization"},{"value":"read:my_org:identity_providers","description":"Read identity providers for organization"},{"value":"update:my_org:identity_providers","description":"Update identity provider for organization"},{"value":"delete:my_org:identity_providers","description":"Delete identity provider for organization"},{"value":"update:my_org:identity_providers_detach","description":"Detach identity provider from organization"},{"value":"create:my_org:identity_providers_domains","description":"Associate organization domain with identity provider"},{"value":"delete:my_org:identity_providers_domains","description":"Remove organization domain from identity provider"},{"value":"read:my_org:identity_providers_scim_tokens","description":"List the Provisioning SCIM tokens for this identity provider"},{"value":"create:my_org:identity_providers_scim_tokens","description":"Create a Provisioning SCIM token for this identity provider"},{"value":"delete:my_org:identity_providers_scim_tokens","description":"Delete a Provisioning SCIM configuration for an identity provider"},{"value":"create:my_org:identity_providers_provisioning","description":"Create Provisioning configuration for identity provider"},{"value":"read:my_org:identity_providers_provisioning","description":"Read Provisioning configuration for identity provider"},{"value":"update:my_org:identity_providers_provisioning","description":"Update Provisioning configuration for identity provider"},{"value":"delete:my_org:identity_providers_provisioning","description":"Delete Provisioning configuration for identity provider"},{"value":"read:my_org:domains","description":"Read domains for organization"},{"value":"delete:my_org:domains","description":"Delete domain for organization"},{"value":"create:my_org:domains","description":"Create domain for organization"},{"value":"update:my_org:domains","description":"Update domain for organization"},{"value":"read:my_org:member_invitations","description":"Read member invitations for organization"},{"value":"create:my_org:member_invitations","description":"Create member invitations for organization"},{"value":"delete:my_org:member_invitations","description":"Delete member invitations for organization"},{"value":"read:my_org:member_roles","description":"List roles assigned to an organization member"},{"value":"delete:my_org:member_roles","description":"Unassign roles from an organization member"},{"value":"create:my_org:member_roles","description":"Assign roles to an organization member"},{"value":"read:my_org:members","description":"List members in an organization"},{"value":"delete:my_org:memberships","description":"Remove a member (delete membership) from an organization without deleting the underlying user"},{"value":"read:my_org:user_stores","description":"Read user stores for an organization"}],"is_system":true,"enforce_policies":true,"token_dialect":"rfc9068_profile","proof_of_possession":{"mechanism":"dpop","required":false}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 307.55525ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b125f5736ecbb67e86bf628
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b125f5736ecbb67e86bf628","name":"Auth0 My Organization API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/my-org/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"require_client_grant"},"user":{"policy":"require_client_grant"}},"token_lifetime":900,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"read:my_org:configuration","description":"Read organization configuration for a client"},{"value":"read:my_org:details","description":"Read organization details for a client"},{"value":"update:my_org:details","description":"Update organization details for a client"},{"value":"create:my_org:identity_providers","description":"Create identity provider for organization"},{"value":"read:my_org:identity_providers","description":"Read identity providers for organization"},{"value":"update:my_org:identity_providers","description":"Update identity provider for organization"},{"value":"delete:my_org:identity_providers","description":"Delete identity provider for organization"},{"value":"update:my_org:identity_providers_detach","description":"Detach identity provider from organization"},{"value":"create:my_org:identity_providers_domains","description":"Associate organization domain with identity provider"},{"value":"delete:my_org:identity_providers_domains","description":"Remove organization domain from identity provider"},{"value":"read:my_org:identity_providers_scim_tokens","description":"List the Provisioning SCIM tokens for this identity provider"},{"value":"create:my_org:identity_providers_scim_tokens","description":"Create a Provisioning SCIM token for this identity provider"},{"value":"delete:my_org:identity_providers_scim_tokens","description":"Delete a Provisioning SCIM configuration for an identity provider"},{"value":"create:my_org:identity_providers_provisioning","description":"Create Provisioning configuration for identity provider"},{"value":"read:my_org:identity_providers_provisioning","description":"Read Provisioning configuration for identity provider"},{"value":"update:my_org:identity_providers_provisioning","description":"Update Provisioning configuration for identity provider"},{"value":"delete:my_org:identity_providers_provisioning","description":"Delete Provisioning configuration for identity provider"},{"value":"read:my_org:domains","description":"Read domains for organization"},{"value":"delete:my_org:domains","description":"Delete domain for organization"},{"value":"create:my_org:domains","description":"Create domain for organization"},{"value":"update:my_org:domains","description":"Update domain for organization"},{"value":"read:my_org:member_invitations","description":"Read member invitations for organization"},{"value":"create:my_org:member_invitations","description":"Create member invitations for organization"},{"value":"delete:my_org:member_invitations","description":"Delete member invitations for organization"},{"value":"read:my_org:member_roles","description":"List roles assigned to an organization member"},{"value":"delete:my_org:member_roles","description":"Unassign roles from an organization member"},{"value":"create:my_org:member_roles","description":"Assign roles to an organization member"},{"value":"read:my_org:members","description":"List members in an organization"},{"value":"delete:my_org:memberships","description":"Remove a member (delete membership) from an organization without deleting the underlying user"},{"value":"read:my_org:user_stores","description":"Read user stores for an organization"}],"is_system":true,"enforce_policies":true,"token_dialect":"rfc9068_profile","proof_of_possession":{"mechanism":"dpop","required":false}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 298.661125ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b125f57c705acd12af498ea
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b125f57c705acd12af498ea","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":900,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 297.452542ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b125f5736ecbb67e86bf628
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b125f5736ecbb67e86bf628","name":"Auth0 My Organization API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/my-org/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"require_client_grant"},"user":{"policy":"require_client_grant"}},"token_lifetime":900,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"read:my_org:configuration","description":"Read organization configuration for a client"},{"value":"read:my_org:details","description":"Read organization details for a client"},{"value":"update:my_org:details","description":"Update organization details for a client"},{"value":"create:my_org:identity_providers","description":"Create identity provider for organization"},{"value":"read:my_org:identity_providers","description":"Read identity providers for organization"},{"value":"update:my_org:identity_providers","description":"Update identity provider for organization"},{"value":"delete:my_org:identity_providers","description":"Delete identity provider for organization"},{"value":"update:my_org:identity_providers_detach","description":"Detach identity provider from organization"},{"value":"create:my_org:identity_providers_domains","description":"Associate organization domain with identity provider"},{"value":"delete:my_org:identity_providers_domains","description":"Remove organization domain from identity provider"},{"value":"read:my_org:identity_providers_scim_tokens","description":"List the Provisioning SCIM tokens for this identity provider"},{"value":"create:my_org:identity_providers_scim_tokens","description":"Create a Provisioning SCIM token for this identity provider"},{"value":"delete:my_org:identity_providers_scim_tokens","description":"Delete a Provisioning SCIM configuration for an identity provider"},{"value":"create:my_org:identity_providers_provisioning","description":"Create Provisioning configuration for identity provider"},{"value":"read:my_org:identity_providers_provisioning","description":"Read Provisioning configuration for identity provider"},{"value":"update:my_org:identity_providers_provisioning","description":"Update Provisioning configuration for identity provider"},{"value":"delete:my_org:identity_providers_provisioning","description":"Delete Provisioning configuration for identity provider"},{"value":"read:my_org:domains","description":"Read domains for organization"},{"value":"delete:my_org:domains","description":"Delete domain for organization"},{"value":"create:my_org:domains","description":"Create domain for organization"},{"value":"update:my_org:domains","description":"Update domain for organization"},{"value":"read:my_org:member_invitations","description":"Read member invitations for organization"},{"value":"create:my_org:member_invitations","description":"Create member invitations for organization"},{"value":"delete:my_org:member_invitations","description":"Delete member invitations for organization"},{"value":"read:my_org:member_roles","description":"List roles assigned to an organization member"},{"value":"delete:my_org:member_roles","description":"Unassign roles from an organization member"},{"value":"create:my_org:member_roles","description":"Assign roles to an organization member"},{"value":"read:my_org:members","description":"List members in an organization"},{"value":"delete:my_org:memberships","description":"Remove a member (delete membership) from an organization without deleting the underlying user"},{"value":"read:my_org:user_stores","description":"Read user stores for an organization"}],"is_system":true,"enforce_policies":true,"token_dialect":"rfc9068_profile","proof_of_possession":{"mechanism":"dpop","required":false}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 312.207208ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b125f5736ecbb67e86bf628
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 204 No Content
+        code: 204
+        duration: 305.83375ms
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b125f57c705acd12af498ea
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 204 No Content
+        code: 204
+        duration: 312.603875ms

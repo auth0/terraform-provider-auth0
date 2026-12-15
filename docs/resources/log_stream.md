@@ -82,7 +82,7 @@ resource "auth0_log_stream" "datadog_secure" {
 
 ### Optional
 
-- `filters` (List of Map of String) Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. Filters available: `auth.ancillary.fail`, `auth.ancillary.success`, `auth.login.fail`, `auth.login.notification`, `auth.login.success`, `auth.logout.fail`, `auth.logout.success`, `auth.signup.fail`, `auth.signup.success`, `auth.silent_auth.fail`, `auth.silent_auth.success`, `auth.token_exchange.fail`, `auth.token_exchange.success`, `management.fail`, `management.success`, `system.notification`, `user.fail`, `user.notification`, `user.success`, `other`.
+- `filters` (List of Map of String) Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. Filters available: `auth.login.fail`, `auth.login.notification`, `auth.login.success`, `auth.logout.fail`, `auth.logout.success`, `auth.signup.fail`, `auth.signup.success`, `auth.silent_auth.fail`, `auth.silent_auth.success`, `auth.token_exchange.fail`, `auth.token_exchange.success`, `management.fail`, `management.success`, `scim.event`, `system.notification`, `user.fail`, `user.notification`, `user.success`, `actions`, `agent_gateway.authentication.fail`, `agent_gateway.operation.fail`, `agent_gateway.operation.success`, `other`.
 - `is_priority` (Boolean) Set True for priority log streams, False for non-priority
 - `pii_config` (Block List, Max: 1) Configuration for PII (Personally Identifiable Information) handling. (see [below for nested schema](#nestedblock--pii_config))
 - `start_from` (String) The optional datetime (ISO 8601) to start streaming logs from.

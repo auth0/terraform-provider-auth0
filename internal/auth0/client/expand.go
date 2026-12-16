@@ -69,6 +69,7 @@ func expandClient(data *schema.ResourceData) (*management.Client, error) {
 		ExpressConfiguration:                           expandExpressConfiguration(data),
 		MyOrganizationConfiguration:                    expandMyOrganizationConfiguration(data),
 		B2BIntegrationConfiguration:                    expandClientB2BIntegrationConfiguration(data),
+		ClientAuthenticationMethods:                    expandClientAuthenticationMethods(data),
 	}
 
 	if data.IsNewResource() || data.HasChange("require_pushed_authorization_requests") {
@@ -90,7 +91,10 @@ func expandClient(data *schema.ResourceData) (*management.Client, error) {
 		}
 	}
 
-	if data.IsNewResource() && client.IsTokenEndpointIPHeaderTrusted != nil {
+	// Auth0 rejects token_endpoint_auth_method together with client_authentication_methods.
+	usesAuthenticationMethods := client.ClientAuthenticationMethods != nil
+
+	if data.IsNewResource() && client.IsTokenEndpointIPHeaderTrusted != nil && !usesAuthenticationMethods {
 		client.TokenEndpointAuthMethod = auth0.String("client_secret_post")
 	}
 
@@ -105,7 +109,9 @@ func expandClient(data *schema.ResourceData) (*management.Client, error) {
 		case "native", "spa":
 			client.TokenEndpointAuthMethod = auth0.String("none")
 		case "regular_web", "non_interactive":
-			client.TokenEndpointAuthMethod = auth0.String("client_secret_post")
+			if !usesAuthenticationMethods {
+				client.TokenEndpointAuthMethod = auth0.String("client_secret_post")
+			}
 		case "resource_server":
 			client.ResourceServerIdentifier = value.String(config.GetAttr("resource_server_identifier"))
 		}
@@ -193,6 +199,52 @@ func expandClientB2BIntegrationConfiguration(data *schema.ResourceData) *managem
 	})
 
 	return &b2b
+}
+
+// expandClientAuthenticationMethods returns the client authentication methods that Auth0 sets only on create.
+// They are sent on create and when the block changes.
+func expandClientAuthenticationMethods(data *schema.ResourceData) *management.ClientAuthenticationMethods {
+	if !data.IsNewResource() && !data.HasChange("client_authentication_methods") {
+		return nil
+	}
+
+	config := data.GetRawConfig().GetAttr("client_authentication_methods")
+	if config.IsNull() || config.LengthInt() == 0 {
+		return nil
+	}
+
+	var authMethods management.ClientAuthenticationMethods
+	config.ForEachElement(func(_ cty.Value, methods cty.Value) (stop bool) {
+		authMethods.WorkloadFederation = expandWorkloadFederation(methods.GetAttr("workload_federation"))
+		return stop
+	})
+
+	return &authMethods
+}
+
+func expandWorkloadFederation(config cty.Value) *management.WorkloadFederation {
+	if config.IsNull() || config.LengthInt() == 0 {
+		return nil
+	}
+
+	var workloadFederation management.WorkloadFederation
+	config.ForEachElement(func(_ cty.Value, cfg cty.Value) (stop bool) {
+		workloadFederation.IssuerID = value.String(cfg.GetAttr("issuer_id"))
+
+		rules := make([]management.WorkloadFederationRule, 0)
+		cfg.GetAttr("rules").ForEachElement(func(_ cty.Value, rule cty.Value) (stop bool) {
+			rules = append(rules, management.WorkloadFederationRule{
+				Claim:   value.String(rule.GetAttr("claim")),
+				Pattern: value.String(rule.GetAttr("pattern")),
+			})
+			return stop
+		})
+		workloadFederation.Rules = &rules
+
+		return stop
+	})
+
+	return &workloadFederation
 }
 
 // TODO(major): Replace OIDCBackchannelLogout with OIDCLogout when releasing v2.

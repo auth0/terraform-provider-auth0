@@ -32,9 +32,14 @@ func createClientCredentials(ctx context.Context, data *schema.ResourceData, met
 
 	clientID := data.Get("client_id").(string)
 
-	// Check that client exists.
-	if _, err := api.Client.Read(ctx, clientID, management.IncludeFields("client_id")); err != nil {
+	// Check that client exists, and that it does not use Workload Federation.
+	client, err := api.Client.Read(ctx, clientID, management.IncludeFields("client_id", "client_authentication_methods"))
+	if err != nil {
 		return diag.FromErr(err)
+	}
+
+	if usesWorkloadFederation(client) {
+		return diag.FromErr(errWorkloadFederationClient(clientID))
 	}
 
 	data.SetId(clientID)
@@ -83,15 +88,35 @@ func readClientCredentials(ctx context.Context, data *schema.ResourceData, meta 
 		return internalError.HandleReadAPIError("auth0_client_credentials", data, err)
 	}
 
+	if err := checkImportedClient(data, client); err != nil {
+		return diag.FromErr(err)
+	}
+
 	return diag.FromErr(flattenClientCredentials(ctx, api, data, client))
+}
+
+// checkImportedClient rejects the import of a Workload Federation client.
+// An import sets only the ID, so an empty client_id means that this read follows an import.
+// Existing state stays readable, so that refresh and destroy still work.
+func checkImportedClient(data *schema.ResourceData, client *management.Client) error {
+	if data.Get("client_id").(string) != "" || !usesWorkloadFederation(client) {
+		return nil
+	}
+
+	return errWorkloadFederationClient(data.Id())
 }
 
 func updateClientCredentials(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	api := meta.(*config.Config).GetAPI()
 
-	// Check that client exists.
-	if _, err := api.Client.Read(ctx, data.Id(), management.IncludeFields("client_id")); err != nil {
+	// Check that client exists, and that it does not use Workload Federation.
+	client, err := api.Client.Read(ctx, data.Id(), management.IncludeFields("client_id", "client_authentication_methods"))
+	if err != nil {
 		return diag.FromErr(internalError.HandleAPIError(data, err))
+	}
+
+	if usesWorkloadFederation(client) {
+		return diag.FromErr(errWorkloadFederationClient(data.Id()))
 	}
 
 	// When switching away from a credential-based auth method, detach and
@@ -164,6 +189,21 @@ func updateClientCredentials(ctx context.Context, data *schema.ResourceData, met
 	return readClientCredentials(ctx, data, meta)
 }
 
+// usesWorkloadFederation reports whether the client authenticates with Workload Federation.
+// Auth0 allows one authentication method per client, and it refuses credentials and
+// token_endpoint_auth_method changes for these clients.
+func usesWorkloadFederation(client *management.Client) bool {
+	return client.GetClientAuthenticationMethods().GetWorkloadFederation() != nil
+}
+
+func errWorkloadFederationClient(clientID string) error {
+	return fmt.Errorf(
+		"client %q uses `workload_federation`, so `auth0_client_credentials` cannot manage it. "+
+			"Use the `auth0_client` resource to manage its authentication method",
+		clientID,
+	)
+}
+
 func defaultTokenEndpointAuthMethod(appType string) string {
 	switch appType {
 	case "native", "spa":
@@ -178,9 +218,15 @@ func defaultTokenEndpointAuthMethod(appType string) string {
 func deleteClientCredentials(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	api := meta.(*config.Config).GetAPI()
 
-	client, err := api.Client.Read(ctx, data.Id(), management.IncludeFields("client_id", "app_type"))
+	client, err := api.Client.Read(ctx, data.Id(), management.IncludeFields("client_id", "app_type", "client_authentication_methods"))
 	if err != nil {
 		return diag.FromErr(internalError.HandleAPIError(data, err))
+	}
+
+	// Auth0 refuses the credential and token_endpoint_auth_method changes for
+	// Workload Federation clients, hence there is nothing of this resource to reset on them.
+	if usesWorkloadFederation(client) {
+		return nil
 	}
 
 	tokenEndpointAuthMethod := defaultTokenEndpointAuthMethod(client.GetAppType())
@@ -1404,7 +1450,7 @@ func detachClientCredentials(ctx context.Context, api *management.Management, cl
 }
 
 func updateClientInternal(ctx context.Context, api *management.Management, clientID string, client interface{}) error {
-	c, err := api.Client.Read(ctx, clientID, management.IncludeFields("client_id", "app_type"))
+	c, err := api.Client.Read(ctx, clientID, management.IncludeFields("client_id", "app_type", "client_authentication_methods"))
 	if err != nil {
 		return err
 	}

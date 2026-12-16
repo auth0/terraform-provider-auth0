@@ -1562,3 +1562,68 @@ func TestValidateTokenVaultPrivilegedAccess_NoBlockIsAccepted(t *testing.T) {
 
 	require.NoError(t, err)
 }
+
+func TestUsesWorkloadFederation(t *testing.T) {
+	t.Run("it is false when the client has no authentication methods", func(t *testing.T) {
+		assert.False(t, usesWorkloadFederation(&management.Client{}))
+		assert.False(t, usesWorkloadFederation(nil))
+	})
+
+	t.Run("it is false for the other authentication methods", func(t *testing.T) {
+		client := &management.Client{
+			ClientAuthenticationMethods: &management.ClientAuthenticationMethods{
+				PrivateKeyJWT: &management.PrivateKeyJWT{},
+			},
+		}
+
+		assert.False(t, usesWorkloadFederation(client))
+	})
+
+	t.Run("it is true when the client uses workload federation", func(t *testing.T) {
+		client := &management.Client{
+			ClientAuthenticationMethods: &management.ClientAuthenticationMethods{
+				WorkloadFederation: &management.WorkloadFederation{IssuerID: auth0.String("wii_123")},
+			},
+		}
+
+		assert.True(t, usesWorkloadFederation(client))
+	})
+}
+
+func TestErrWorkloadFederationClient(t *testing.T) {
+	err := errWorkloadFederationClient("client-id")
+
+	assert.ErrorContains(t, err, `client "client-id" uses `+"`workload_federation`")
+	assert.ErrorContains(t, err, "Use the `auth0_client` resource to manage its authentication method")
+}
+
+func TestCheckImportedClient(t *testing.T) {
+	workloadFederationClient := &management.Client{
+		ClientAuthenticationMethods: &management.ClientAuthenticationMethods{
+			WorkloadFederation: &management.WorkloadFederation{IssuerID: auth0.String("wii_123")},
+		},
+	}
+	newData := func(clientID string) *schema.ResourceData {
+		data := NewCredentialsResource().TestResourceData()
+		data.SetId("client-id")
+		if clientID != "" {
+			require.NoError(t, data.Set("client_id", clientID))
+		}
+
+		return data
+	}
+
+	t.Run("it rejects an import of a workload federation client", func(t *testing.T) {
+		err := checkImportedClient(newData(""), workloadFederationClient)
+
+		assert.ErrorContains(t, err, `client "client-id" uses `+"`workload_federation`")
+	})
+
+	t.Run("it keeps existing state of a workload federation client readable", func(t *testing.T) {
+		assert.NoError(t, checkImportedClient(newData("client-id"), workloadFederationClient))
+	})
+
+	t.Run("it accepts an import of any other client", func(t *testing.T) {
+		assert.NoError(t, checkImportedClient(newData(""), &management.Client{}))
+	})
+}

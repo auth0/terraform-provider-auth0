@@ -1,5 +1,22 @@
 ## Unreleased
 
+## v1.65.0
+
+FEATURES:
+- `resource/auth0_workload_identity_issuer` - Add resource to manage workload identity issuers for workload federation (EA only) ([#1811](https://github.com/auth0/terraform-provider-auth0/pull/1811))
+- `data-source/auth0_workload_identity_issuer` - Add data source to look up a workload identity issuer by `issuer_id` or `issuer` (EA only) ([#1811](https://github.com/auth0/terraform-provider-auth0/pull/1811))
+- `resource/auth0_client` - Add `client_authentication_methods.workload_federation` block with `issuer_id` and `rules` to authenticate a client with a workload identity issuer; adding or removing the block replaces the client (EA only) ([#1811](https://github.com/auth0/terraform-provider-auth0/pull/1811))
+- `data-source/auth0_client` - Expose `client_authentication_methods.workload_federation` (EA only) ([#1811](https://github.com/auth0/terraform-provider-auth0/pull/1811))
+- `resource/auth0_action` / `data-source/auth0_action` - Add `node26` as a supported `runtime` value ([#1822](https://github.com/auth0/terraform-provider-auth0/pull/1822))
+- `resource/auth0_connection` - Add `options.freeform_scopes` to request custom OAuth 2.0 scopes on `google-oauth2` connections, and add 35 Google permission flags to `options.scopes` ([#1816](https://github.com/auth0/terraform-provider-auth0/pull/1816))
+
+BUG FIXES:
+- `resource/auth0_connection` - Fix the perpetual diff when `password_policy = "none"` is set, because the API stores `none` as `null` ([#1816](https://github.com/auth0/terraform-provider-auth0/pull/1816))
+- `resource/auth0_connection` / `resource/auth0_resource_server` - Mark `signing_key.key`, `decryption_key.key`, `consumer_secret`, `session_key` and `signing_secret` as sensitive so Terraform hides them in plan, apply and show output; outputs and `for_each` keys that use these values now need `sensitive = true` or a non-secret key ([#1808](https://github.com/auth0/terraform-provider-auth0/pull/1808))
+- `resource/auth0_resource_server` - Skip `name` on update and suppress `name` diffs for system resource servers such as the My Account API and the My Organization API, so later updates no longer fail ([#1817](https://github.com/auth0/terraform-provider-auth0/pull/1817))
+- `resource/auth0_resource_server` - Remove the default `authorization_policy` of the My Account API when an empty `authorization_policy {}` block is set; an omitted block still keeps it (EA only) ([#1819](https://github.com/auth0/terraform-provider-auth0/pull/1819))
+- `resource/auth0_log_stream` - Update the documented `filters` categories to match the Management API: remove `auth.ancillary.fail` and `auth.ancillary.success`, and add `scim.event`, `actions`, `agent_gateway.authentication.fail`, `agent_gateway.operation.fail` and `agent_gateway.operation.success` ([#1820](https://github.com/auth0/terraform-provider-auth0/pull/1820))
+
 ## v1.64.0
 
 FEATURES:

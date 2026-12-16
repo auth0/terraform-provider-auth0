@@ -93,9 +93,14 @@ func isAuthorizationPolicyNull(data *schema.ResourceData) bool {
 	if !data.IsNewResource() && !data.HasChange("authorization_policy") {
 		return false
 	}
-	return data.GetRawConfig().IsNull() ||
-		data.GetRawConfig().GetAttr("authorization_policy").IsNull() ||
-		data.GetRawConfig().GetAttr("authorization_policy").LengthInt() == 0
+	return isEmptyAuthorizationPolicyBlock(data.GetRawConfig().GetAttr("authorization_policy"))
+}
+
+func isEmptyAuthorizationPolicyBlock(config cty.Value) bool {
+	authPolicyblock := value.FirstBlock(config)
+
+	// An omitted or unknown block is not an empty one: value.Attr returns null for both.
+	return authPolicyblock.IsKnown() && !authPolicyblock.IsNull() && value.Attr(authPolicyblock, "policy_id").IsNull()
 }
 
 func expandResourceServerAccessToken(data *schema.ResourceData) *management.ResourceServerAccessToken {

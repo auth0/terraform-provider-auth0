@@ -6,20 +6,20 @@ interactions:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 162
+        content_length: 94
         transfer_encoding: []
         trailer: {}
         host: terraform-provider-auth0-dev.eu.auth0.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"name":"Test-ResourceServer-Name","identifier":"https://terraform-provider-auth0-dev.us.auth0.com/me/","authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}
+            {"identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","token_lifetime":600}
         form: {}
         headers:
             Content-Type:
                 - application/json
             User-Agent:
-                - Go-Auth0/1.38.0
+                - Go-Auth0/1.55.0
         url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers
         method: POST
       response:
@@ -28,15 +28,15 @@ interactions:
         proto_minor: 0
         transfer_encoding: []
         trailer: {}
-        content_length: 780
+        content_length: 801
         uncompressed: false
-        body: '{"id":"69f2dc6f1fe9298c44d9b9f3","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.us.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 201 Created
         code: 201
-        duration: 556.285041ms
+        duration: 681.800125ms
     - id: 1
       request:
         proto: HTTP/1.1
@@ -52,8 +52,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.38.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/69f2dc6f1fe9298c44d9b9f3
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
         method: GET
       response:
         proto: HTTP/2.0
@@ -63,13 +63,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"id":"69f2dc6f1fe9298c44d9b9f3","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.us.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 363.678458ms
+        duration: 579.695417ms
     - id: 2
       request:
         proto: HTTP/1.1
@@ -85,8 +85,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.38.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/69f2dc6f1fe9298c44d9b9f3
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
         method: GET
       response:
         proto: HTTP/2.0
@@ -96,13 +96,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"id":"69f2dc6f1fe9298c44d9b9f3","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.us.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 365.112375ms
+        duration: 571.074792ms
     - id: 3
       request:
         proto: HTTP/1.1
@@ -118,8 +118,449 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.38.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/69f2dc6f1fe9298c44d9b9f3
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 568.152125ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 23
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"token_lifetime":700}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
+        method: PATCH
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":700,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 597.103167ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":700,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 742.73325ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":700,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 625.194333ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":700,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 572.393542ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 23
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"token_lifetime":700}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
+        method: PATCH
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":700,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 588.458291ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 30
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"authorization_policy":null}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
+        method: PATCH
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":700,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 579.350208ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":700,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 574.150625ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":700,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 569.673667ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":700,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 595.346459ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 99
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"token_lifetime":700,"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
+        method: PATCH
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":700,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 580.322667ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":700,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 568.692084ms
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b12c779f94bfea4d09a8c67","name":"Auth0 My Account API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/me/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"deny_all"},"user":{"policy":"require_client_grant"}},"token_lifetime":700,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"create:me:connected_accounts","description":"Create Connected Accounts"},{"value":"read:me:connected_accounts","description":"Read Connected Accounts"},{"value":"delete:me:connected_accounts","description":"Delete Connected Accounts"},{"value":"read:me:authentication_methods","description":"Read Authentication Methods"},{"value":"delete:me:authentication_methods","description":"Delete Authentication Methods"},{"value":"update:me:authentication_methods","description":"Update Authentication Methods"},{"value":"read:me:factors","description":"Read Factors"},{"value":"create:me:authentication_methods","description":"Create Authentication Methods"}],"is_system":true,"proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 575.813708ms
+    - id: 16
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b12c779f94bfea4d09a8c67
         method: DELETE
       response:
         proto: HTTP/2.0
@@ -135,4 +576,4 @@ interactions:
                 - application/json; charset=utf-8
         status: 204 No Content
         code: 204
-        duration: 346.094917ms
+        duration: 584.536167ms

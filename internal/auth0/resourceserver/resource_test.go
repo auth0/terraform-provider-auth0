@@ -542,34 +542,79 @@ func TestAccResourceServerAuth0APIManagementImport(t *testing.T) {
 
 const testAccResourceServerACR = `
 resource "auth0_resource_server" "my_account_api" {
-	name       = "Test-ResourceServer-Name"
-	identifier = "https://%s/me/"
-
-	authorization_policy {
-		policy_id = "019b76da-a800-73c9-b656-b349ae415c17"
-	}
+	identifier     = "https://%s/me/"
+	token_lifetime = %d
+%s
 }
 `
 
-// TestAccResourceServer_ACR verifies that creating a resource server with the
-// My Account API identifier (https://<tenant>/me/) correctly handles the
-// authorization_policy attribute. Note: the API ignores any user-provided name
-// for this special resource server and always returns "Auth0 My Account API",
-// so the configured name is retained in state to avoid perpetual drift.
+const (
+	testAccDefaultPolicyID = "019b76da-a800-73c9-b656-b349ae415c17"
+
+	testAccAuthorizationPolicyEmpty = `
+	authorization_policy {}
+`
+
+	testAccAuthorizationPolicySet = `
+	authorization_policy {
+		policy_id = "019b76da-a800-73c9-b656-b349ae415c17"
+	}
+`
+)
+
+func testAccResourceServerACRConfig(domain string, tokenLifetime int, policyBlock string) string {
+	return fmt.Sprintf(testAccResourceServerACR, domain, tokenLifetime, policyBlock)
+}
+
+// TestAccResourceServer_ACR needs a tenant with the `acr` and `my_account_resource_server` flags.
 func TestAccResourceServer_ACR(t *testing.T) {
-	t.Skip()
+	domain := os.Getenv("AUTH0_DOMAIN")
+	const address = "auth0_resource_server.my_account_api"
+
+	acctest.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config: testAccResourceServerACRConfig(domain, 600, ""),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(address, "name", "Auth0 My Account API"),
+					resource.TestCheckResourceAttr(address, "identifier", fmt.Sprintf("https://%s/me/", domain)),
+					resource.TestCheckResourceAttr(address, "authorization_policy.#", "1"),
+					resource.TestCheckResourceAttr(address, "authorization_policy.0.policy_id", testAccDefaultPolicyID),
+				),
+			},
+			{
+				Config: testAccResourceServerACRConfig(domain, 700, ""),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(address, "token_lifetime", "700"),
+					resource.TestCheckResourceAttr(address, "authorization_policy.#", "1"),
+					resource.TestCheckResourceAttr(address, "authorization_policy.0.policy_id", testAccDefaultPolicyID),
+				),
+			},
+			{
+				Config: testAccResourceServerACRConfig(domain, 700, testAccAuthorizationPolicyEmpty),
+				Check:  resource.TestCheckResourceAttr(address, "authorization_policy.#", "0"),
+			},
+			{
+				Config: testAccResourceServerACRConfig(domain, 700, testAccAuthorizationPolicySet),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(address, "authorization_policy.#", "1"),
+					resource.TestCheckResourceAttr(address, "authorization_policy.0.policy_id", testAccDefaultPolicyID),
+				),
+			},
+		},
+	})
+}
+
+func TestAccResourceServer_ACREmptyBlockOnCreate(t *testing.T) {
 	domain := os.Getenv("AUTH0_DOMAIN")
 
 	acctest.Test(t, resource.TestCase{
 		Steps: []resource.TestStep{
 			{
-				Config: fmt.Sprintf(acctest.ParseTestName(testAccResourceServerACR, t.Name()), domain),
+				Config: testAccResourceServerACRConfig(domain, 600, testAccAuthorizationPolicyEmpty),
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("auth0_resource_server.my_account_api", "name", "Auth0 My Account API"),
 					resource.TestCheckResourceAttr("auth0_resource_server.my_account_api", "identifier", fmt.Sprintf("https://%s/me/", domain)),
-					resource.TestCheckResourceAttrSet("auth0_resource_server.my_account_api", "id"),
-					resource.TestCheckResourceAttr("auth0_resource_server.my_account_api", "authorization_policy.#", "1"),
-					resource.TestCheckResourceAttr("auth0_resource_server.my_account_api", "authorization_policy.0.policy_id", "019b76da-a800-73c9-b656-b349ae415c17"),
+					resource.TestCheckResourceAttr("auth0_resource_server.my_account_api", "authorization_policy.#", "0"),
 				),
 			},
 		},

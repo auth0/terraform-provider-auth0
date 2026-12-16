@@ -130,7 +130,7 @@ func blankClientSecretInOptions(connectionOptions []interface{}) {
 		return
 	}
 
-	options, ok := connectionOptions[0].(map[string]interface{}) //nolint:gosec // G602: The length check above guarantees an element.
+	options, ok := connectionOptions[0].(map[string]interface{}) //nolint:gosec // G602: The length is checked above.
 	if !ok {
 		return
 	}
@@ -728,6 +728,7 @@ func flattenConnectionOptionsGoogleOAuth2(
 		"client_secret":            options.GetClientSecret(),
 		"allowed_audiences":        options.GetAllowedAudiences(),
 		"scopes":                   options.Scopes(),
+		"freeform_scopes":          options.GetFreeformScopes(),
 		"set_user_root_attributes": options.GetSetUserAttributes(),
 		"non_persistent_attrs":     options.GetNonPersistentAttrs(),
 		"upstream_params":          upstreamParams,

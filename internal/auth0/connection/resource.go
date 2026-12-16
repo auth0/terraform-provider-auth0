@@ -82,7 +82,7 @@ func createConnection(ctx context.Context, data *schema.ResourceData, meta inter
 
 	data.SetId(connection.GetID())
 
-	return readConnection(ctx, data, meta)
+	return append(diagnostics, readConnection(ctx, data, meta)...)
 }
 
 func readConnection(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -116,7 +116,7 @@ func updateConnection(ctx context.Context, data *schema.ResourceData, meta inter
 		return diag.FromErr(internalError.HandleAPIError(data, err))
 	}
 
-	return readConnection(ctx, data, meta)
+	return append(diagnostics, readConnection(ctx, data, meta)...)
 }
 
 func deleteConnection(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {

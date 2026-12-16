@@ -128,6 +128,7 @@ Read-Only:
 - `federated_connections_access_tokens` (List of Object) (see [below for nested schema](#nestedobjatt--options--federated_connections_access_tokens))
 - `fields_map` (String)
 - `forward_request_info` (Boolean)
+- `freeform_scopes` (Set of String)
 - `from` (String)
 - `gateway_authentication` (List of Object) (see [below for nested schema](#nestedobjatt--options--gateway_authentication))
 - `gateway_url` (String)

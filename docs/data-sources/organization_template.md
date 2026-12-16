@@ -42,7 +42,7 @@ data "auth0_organization_template" "by_organization" {
 - `id` (String) The ID of this resource.
 - `invitation_landing_client_id` (String) The ID of the client used for the invitation landing page.
 - `is_default` (Boolean) Whether this template is the default template of the tenant. Only one template can be the default. Defaults to `false`.
-- `name` (String) The name of the organization template. It must be 1 to 100 characters long.
+- `name` (String) The name of the organization template. It must be unique for each template, and 1 to 100 characters long.
 - `organization_deletion_behavior` (String) Whether organizations that use this template can be deleted. Possible values: `allow`, `allow_if_empty`.
 - `third_party_client_access` (List of Object) The settings for the access of third-party clients. Defaults to `default_value: block` and `allowed_values: [block]`. (see [below for nested schema](#nestedatt--third_party_client_access))
 - `updated_at` (String) The date and time when the template was last updated.

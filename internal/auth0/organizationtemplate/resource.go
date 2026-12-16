@@ -2,11 +2,8 @@ package organizationtemplate
 
 import (
 	"context"
-	"errors"
-	"fmt"
 
 	"github.com/auth0/go-auth0/v3/management"
-	managementv3client "github.com/auth0/go-auth0/v3/management/client"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -68,7 +65,7 @@ func NewResource() *schema.Resource {
 				Type:         schema.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringLenBetween(1, 100),
-				Description:  "The name of the organization template. It must be 1 to 100 characters long.",
+				Description:  "The name of the organization template. It must be unique for each template, and 1 to 100 characters long.",
 			},
 			"is_default": {
 				Type:     schema.TypeBool,
@@ -208,23 +205,7 @@ func createOrganizationTemplate(ctx context.Context, data *schema.ResourceData, 
 
 	template, err := apiv3.OrganizationTemplates.Create(ctx, expandOrganizationTemplateCreate(rawConfig))
 	if err != nil {
-		var conflict *management.ConflictError
-		if !errors.As(err, &conflict) {
-			return diag.FromErr(err)
-		}
-
-		// The name is already in use. Look up the template to point the user to it.
-		name := rawConfig.GetAttr("name").AsString()
-
-		existing, lookupErr := findOrganizationTemplateByName(ctx, apiv3, name)
-		if lookupErr != nil {
-			return append(diag.FromErr(err), diag.FromErr(lookupErr)...)
-		}
-		if existing == nil {
-			return diag.FromErr(err)
-		}
-
-		return existingOrganizationTemplateDiagnostics(existing)
+		return diag.FromErr(err)
 	}
 
 	data.SetId(template.GetID())
@@ -255,79 +236,12 @@ func updateOrganizationTemplate(ctx context.Context, data *schema.ResourceData, 
 	return readOrganizationTemplate(ctx, data, meta)
 }
 
-// The Management API has no endpoint to delete an organization template yet, so the
-// template stays in Auth0 and only leaves the Terraform state.
-func deleteOrganizationTemplate(_ context.Context, data *schema.ResourceData, _ interface{}) diag.Diagnostics {
-	warning := diag.Diagnostic{
-		Severity: diag.Warning,
-		Summary:  "Organization template was not deleted",
-		Detail: fmt.Sprintf(
-			"The Management API has no endpoint to delete organization templates. The template %q (%s) "+
-				"was removed from the Terraform state only. It still exists in Auth0 and counts toward "+
-				"the limit of templates of the tenant.",
-			data.Get("name").(string),
-			data.Id(),
-		),
+func deleteOrganizationTemplate(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
+	apiv3 := meta.(*config.Config).GetAPIV3()
+
+	if err := apiv3.OrganizationTemplates.Delete(ctx, data.Id()); err != nil {
+		return diag.FromErr(internalError.HandleAPIError(data, err))
 	}
 
-	data.SetId("")
-
-	return diag.Diagnostics{warning}
-}
-
-// existingOrganizationTemplateDiagnostics returns the error for a name that another template
-// already uses. It lists the ways to continue.
-func existingOrganizationTemplateDiagnostics(existing *management.OrganizationTemplate) diag.Diagnostics {
-	return diag.Diagnostics{{
-		Severity: diag.Error,
-		Summary:  "An organization template with this name already exists",
-		Detail: fmt.Sprintf(
-			"The name %q is used by the template %s. Template names are unique in a tenant, and the "+
-				"Management API cannot delete templates.\n\n"+
-				"To continue, do one of the following:\n\n"+
-				"1. Change the `name` argument to a value that is not in use.\n\n"+
-				"2. To manage the existing template with Terraform:\n"+
-				"   a. Import it into the state:\n"+
-				"      terraform import auth0_organization_template.<resource_name> %s\n"+
-				"      Or use an import block:\n"+
-				"      import {\n"+
-				"        to = auth0_organization_template.<resource_name>\n"+
-				"        id = %q\n"+
-				"      }\n"+
-				"   b. Run `terraform plan` and check the changes. The import keeps the current settings, and "+
-				"the plan shows how they differ from your configuration.\n"+
-				"   c. Run `terraform apply` to update the template with your configuration.\n\n"+
-				"To only read the existing template: use the `auth0_organization_template` data source "+
-				"with `template_id = %q` and remove this resource.",
-			existing.GetName(),
-			existing.GetID(),
-			existing.GetID(),
-			existing.GetID(),
-			existing.GetID(),
-		),
-	}}
-}
-
-// findOrganizationTemplateByName looks for a template with exactly the given name.
-// The list endpoint has no filter, so it reads the pages until the name is found.
-func findOrganizationTemplateByName(
-	ctx context.Context,
-	apiv3 *managementv3client.Management,
-	name string,
-) (*management.OrganizationTemplate, error) {
-	take := maxPageSize
-
-	page, err := apiv3.OrganizationTemplates.List(ctx, &management.ListOrganizationTemplatesRequestParameters{Take: &take})
-	if err != nil {
-		return nil, err
-	}
-
-	iterator := page.Iterator()
-	for iterator.Next(ctx) {
-		if template := iterator.Current(); template.GetName() == name {
-			return template, nil
-		}
-	}
-
-	return nil, iterator.Err()
+	return nil
 }

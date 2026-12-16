@@ -8,9 +8,6 @@ description: |-
 
 With this resource, you can manage organization templates. An organization template holds the template settings that organizations use. (EA only)
 
--> The name of a template must be unique in the tenant. If a template with the same `name` already exists, creating this resource fails and the error explains how to import the existing template.
-The Management API has no endpoint to delete a template yet, so for now destroying this resource removes it from the Terraform state only. The template stays in Auth0. The endpoint will be added soon. After that, destroying this resource also deletes the template.
-
 ## Example Usage
 
 ```terraform
@@ -61,7 +58,7 @@ resource "auth0_organization_template" "my_template" {
 
 - `enforce_permission_ceiling` (Boolean) Whether to enforce the permission ceiling for organizations that use this template.
 - `enforce_self_assignment_restriction` (Boolean) Whether to enforce the self-assignment restriction for organizations that use this template.
-- `name` (String) The name of the organization template. It must be 1 to 100 characters long.
+- `name` (String) The name of the organization template. It must be unique for each template, and 1 to 100 characters long.
 - `organization_deletion_behavior` (String) Whether organizations that use this template can be deleted. Possible values: `allow`, `allow_if_empty`.
 
 ### Optional

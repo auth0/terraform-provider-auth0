@@ -1,12 +1,12 @@
 ---
 page_title: "Resource: auth0_role"
 description: |-
-  With this resource, you can create and manage collections of permissions that can be assigned to users, which are otherwise known as roles. Permissions (scopes) are created on auth0_resource_server, then associated with roles and optionally, users using this resource.
+  With this resource, you can create and manage collections of permissions that can be assigned to users, which are otherwise known as roles. Permissions (scopes) are created on auth0_resource_server, then associated with roles and optionally, users using this resource. A System Role (owner_id is auth0) can be imported, but it cannot be changed. Destroying it only removes it from the Terraform state.
 ---
 
 # Resource: auth0_role
 
-With this resource, you can create and manage collections of permissions that can be assigned to users, which are otherwise known as roles. Permissions (scopes) are created on `auth0_resource_server`, then associated with roles and optionally, users using this resource.
+With this resource, you can create and manage collections of permissions that can be assigned to users, which are otherwise known as roles. Permissions (scopes) are created on `auth0_resource_server`, then associated with roles and optionally, users using this resource. A System Role (`owner_id` is `auth0`) can be imported, but it cannot be changed. Destroying it only removes it from the Terraform state.
 
 ## Example Usage
 

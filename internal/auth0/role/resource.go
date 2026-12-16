@@ -12,6 +12,9 @@ import (
 	internalError "github.com/auth0/terraform-provider-auth0/internal/error"
 )
 
+// systemRoleOwnerID is the owner of a System Role. Auth0 creates and manages these roles.
+const systemRoleOwnerID = "auth0"
+
 // NewResource will return a new auth0_role resource.
 func NewResource() *schema.Resource {
 	return &schema.Resource{
@@ -25,7 +28,9 @@ func NewResource() *schema.Resource {
 		CustomizeDiff: validateRole,
 		Description: "With this resource, you can create and manage collections of permissions that can be " +
 			"assigned to users, which are otherwise known as roles. Permissions (scopes) are created on " +
-			"`auth0_resource_server`, then associated with roles and optionally, users using this resource.",
+			"`auth0_resource_server`, then associated with roles and optionally, users using this resource. " +
+			"A System Role (`owner_id` is `auth0`) can be imported, but it cannot be changed. Destroying it " +
+			"only removes it from the Terraform state.",
 		Schema: map[string]*schema.Schema{
 			"name": {
 				Type:        schema.TypeString,
@@ -132,6 +137,19 @@ func updateRole(ctx context.Context, data *schema.ResourceData, meta interface{}
 }
 
 func deleteRole(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
+	// The API does not delete a System Role, so it is only removed from the state.
+	if data.Get("owner_id").(string) == systemRoleOwnerID {
+		data.SetId("")
+
+		return diag.Diagnostics{
+			{
+				Severity: diag.Warning,
+				Summary:  "The System Role was not deleted",
+				Detail:   "Auth0 manages the System Role, so it was only removed from the Terraform state.",
+			},
+		}
+	}
+
 	api := meta.(*config.Config).GetAPI()
 
 	if err := api.Role.Delete(ctx, data.Id()); err != nil {

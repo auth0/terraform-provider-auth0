@@ -88,7 +88,22 @@ func readClientCredentials(ctx context.Context, data *schema.ResourceData, meta 
 		return internalError.HandleReadAPIError("auth0_client_credentials", data, err)
 	}
 
+	if err := checkImportedClient(data, client); err != nil {
+		return diag.FromErr(err)
+	}
+
 	return diag.FromErr(flattenClientCredentials(ctx, api, data, client))
+}
+
+// checkImportedClient rejects the import of a Workload Federation client.
+// An import sets only the ID, so an empty client_id means that this read follows an import.
+// Existing state stays readable, so that refresh and destroy still work.
+func checkImportedClient(data *schema.ResourceData, client *management.Client) error {
+	if data.Get("client_id").(string) != "" || !usesWorkloadFederation(client) {
+		return nil
+	}
+
+	return errWorkloadFederationClient(data.Id())
 }
 
 func updateClientCredentials(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -209,7 +224,7 @@ func deleteClientCredentials(ctx context.Context, data *schema.ResourceData, met
 	}
 
 	// Auth0 refuses the credential and token_endpoint_auth_method changes for
-	// workflow federation clients, hence there is nothing of this resource to reset on them.
+	// Workload Federation clients, hence there is nothing of this resource to reset on them.
 	if usesWorkloadFederation(client) {
 		return nil
 	}

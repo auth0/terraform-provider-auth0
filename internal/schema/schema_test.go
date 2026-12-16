@@ -179,3 +179,18 @@ func TestCloneNil(t *testing.T) {
 	mc := Clone(m1)
 	assert.Nil(t, mc)
 }
+
+func TestPossibleValues(t *testing.T) {
+	t.Run("it lists the values after a space", func(t *testing.T) {
+		assert.Equal(t, " Possible values: `a`, `b`.", PossibleValues([]string{"a", "b"}))
+	})
+
+	t.Run("it lists a single value", func(t *testing.T) {
+		assert.Equal(t, " Possible values: `a`.", PossibleValues([]string{"a"}))
+	})
+
+	t.Run("it returns an empty string when there are no values", func(t *testing.T) {
+		assert.Equal(t, "", PossibleValues(nil))
+		assert.Equal(t, "", PossibleValues([]string{}))
+	})
+}

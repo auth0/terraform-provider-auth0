@@ -19,6 +19,9 @@ const (
 	// The largest page size that the list endpoint returns.
 	maxPageSize        = 10
 	maxDiscoveryValues = 2
+
+	// The note for an argument or block that the API sets when it is not given.
+	removalKeepsValueNote = " Removing it from the configuration keeps the current value."
 )
 
 var (
@@ -71,7 +74,8 @@ func NewResource() *schema.Resource {
 				Type:     schema.TypeBool,
 				Optional: true,
 				Description: "Whether this template is the default template of the tenant. " +
-					"Only one template can be the default. Defaults to `false`.",
+					"Only one template can be the default, so set it to `true` on one template only. " +
+					"Defaults to `false`.",
 			},
 			"organization_deletion_behavior": {
 				Type:         schema.TypeString,
@@ -85,7 +89,7 @@ func NewResource() *schema.Resource {
 				Optional:     true,
 				Computed:     true,
 				ValidateFunc: validation.StringInSlice(connectionDeletionBehaviors, false),
-				Description: "Whether connections can be deleted. Defaults to `allow`." +
+				Description: "Whether connections can be deleted. Defaults to `allow`." + removalKeepsValueNote +
 					internalSchema.PossibleValues(connectionDeletionBehaviors),
 			},
 			"enforce_permission_ceiling": {
@@ -139,7 +143,7 @@ func NewResource() *schema.Resource {
 				Computed: true,
 				MaxItems: 1,
 				Description: "The settings for the use of organization discovery. " +
-					"Defaults to `default_value: false` and `allowed_values: [false]`.",
+					"Defaults to `default_value: false` and `allowed_values: [false]`." + removalKeepsValueNote,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"default_value": {
@@ -163,7 +167,7 @@ func NewResource() *schema.Resource {
 				Computed: true,
 				MaxItems: 1,
 				Description: "The settings for the access of third-party clients. " +
-					"Defaults to `default_value: block` and `allowed_values: [block]`.",
+					"Defaults to `default_value: block` and `allowed_values: [block]`." + removalKeepsValueNote,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"default_value": {
@@ -230,7 +234,7 @@ func updateOrganizationTemplate(ctx context.Context, data *schema.ResourceData, 
 	request := expandOrganizationTemplateUpdate(data)
 
 	if _, err := apiv3.OrganizationTemplates.Update(ctx, data.Id(), request); err != nil {
-		return diag.FromErr(internalError.HandleAPIError(data, err))
+		return diag.FromErr(err)
 	}
 
 	return readOrganizationTemplate(ctx, data, meta)

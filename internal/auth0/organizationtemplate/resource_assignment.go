@@ -24,7 +24,8 @@ func NewAssignmentResource() *schema.Resource {
 			StateContext: schema.ImportStatePassthroughContext,
 		},
 		Description: "With this resource, you can assign an organization template to an organization. " +
-			"An organization uses one template at a time. (EA only)",
+			"An organization uses one template at a time. Destroying the resource removes the template that " +
+			"the organization uses at that time. (EA only)",
 		Schema: map[string]*schema.Schema{
 			"organization_id": {
 				Type:        schema.TypeString,
@@ -90,7 +91,8 @@ func updateOrganizationTemplateAssignment(ctx context.Context, data *schema.Reso
 func deleteOrganizationTemplateAssignment(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	apiv3 := meta.(*config.Config).GetAPIV3()
 
-	// The API only removes the assignment when the organization still uses this template.
+	// The refresh before a destroy sets template_id to the template that the organization uses now, so
+	// this removes that template. The API removes the assignment only when the template matches.
 	err := apiv3.Organizations.OrganizationTemplate.UnassignOrganizationTemplate(ctx, data.Id(), data.Get("template_id").(string))
 
 	return diag.FromErr(internalError.HandleAPIError(data, err))

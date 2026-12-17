@@ -10,13 +10,9 @@ import (
 	"github.com/auth0/terraform-provider-auth0/internal/acctest"
 )
 
-// A template cannot be deleted yet, so the tests create templates with fixed names. When a
-// recording fails after it created a template, raise the revision before the next recording.
-const recordingRevision = "r1"
-
 const testAccOrganizationTemplateMinimal = `
 resource "auth0_organization_template" "test" {
-	name                                = "Acceptance Test {{.testName}} ` + recordingRevision + `"
+	name                                = "Acceptance Test {{.testName}}"
 	organization_deletion_behavior      = "allow"
 	enforce_permission_ceiling          = false
 	enforce_self_assignment_restriction = false
@@ -25,11 +21,11 @@ resource "auth0_organization_template" "test" {
 
 const testAccOrganizationTemplateReferences = `
 resource "auth0_connection_profile" "test" {
-	name = "Acceptance Test {{.testName}} ` + recordingRevision + `"
+	name = "Acceptance Test {{.testName}}"
 }
 
 resource "auth0_user_attribute_profile" "test" {
-	name = "Acceptance Test {{.testName}} ` + recordingRevision + `"
+	name = "Acceptance Test {{.testName}}"
 
 	user_attributes {
 		name             = "email"
@@ -41,17 +37,17 @@ resource "auth0_user_attribute_profile" "test" {
 }
 
 resource "auth0_client" "test" {
-	name = "Acceptance Test {{.testName}} ` + recordingRevision + `"
+	name = "Acceptance Test {{.testName}}"
 }
 
 resource "auth0_role" "test" {
-	name = "Acceptance Test {{.testName}} ` + recordingRevision + `"
+	name = "Acceptance Test {{.testName}}"
 }
 `
 
 const testAccOrganizationTemplateFull = testAccOrganizationTemplateReferences + `
 resource "auth0_organization_template" "test" {
-	name                                = "Acceptance Test {{.testName}} ` + recordingRevision + `"
+	name                                = "Acceptance Test {{.testName}}"
 	is_default                          = true
 	organization_deletion_behavior      = "allow_if_empty"
 	connection_deletion_behavior        = "allow_if_empty"
@@ -77,7 +73,7 @@ resource "auth0_organization_template" "test" {
 
 const testAccOrganizationTemplateUpdate = testAccOrganizationTemplateReferences + `
 resource "auth0_organization_template" "test" {
-	name                                = "Acceptance Test {{.testName}} ` + recordingRevision + ` Updated"
+	name                                = "Acceptance Test {{.testName}} Updated"
 	is_default                          = true
 	organization_deletion_behavior      = "allow"
 	connection_deletion_behavior        = "allow"
@@ -104,7 +100,7 @@ resource "auth0_organization_template" "test" {
 // The arguments that are not set are removed from the template, so the referenced objects can be deleted.
 const testAccOrganizationTemplateRemoved = testAccOrganizationTemplateReferences + `
 resource "auth0_organization_template" "test" {
-	name                                = "Acceptance Test {{.testName}} ` + recordingRevision + ` Updated"
+	name                                = "Acceptance Test {{.testName}} Updated"
 	organization_deletion_behavior      = "allow"
 	enforce_permission_ceiling          = false
 	enforce_self_assignment_restriction = true
@@ -121,6 +117,20 @@ resource "auth0_organization_template" "test" {
 }
 `
 
+const testAccOrganizationTemplateEmptyDiscoveryValues = testAccOrganizationTemplateReferences + `
+resource "auth0_organization_template" "test" {
+	name                                = "Acceptance Test {{.testName}} Updated"
+	organization_deletion_behavior      = "allow"
+	enforce_permission_ceiling          = false
+	enforce_self_assignment_restriction = true
+
+	use_for_organization_discovery {
+		default_value  = false
+		allowed_values = []
+	}
+}
+`
+
 func TestAccOrganizationTemplate(t *testing.T) {
 	const resourceName = "auth0_organization_template.test"
 
@@ -130,7 +140,7 @@ func TestAccOrganizationTemplate(t *testing.T) {
 				Config: acctest.ParseTestName(testAccOrganizationTemplateMinimal, t.Name()),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet(resourceName, "id"),
-					resource.TestCheckResourceAttr(resourceName, "name", fmt.Sprintf("Acceptance Test %s %s", t.Name(), recordingRevision)),
+					resource.TestCheckResourceAttr(resourceName, "name", fmt.Sprintf("Acceptance Test %s", t.Name())),
 					resource.TestCheckResourceAttr(resourceName, "is_default", "false"),
 					resource.TestCheckResourceAttr(resourceName, "organization_deletion_behavior", "allow"),
 					resource.TestCheckResourceAttr(resourceName, "connection_deletion_behavior", "allow"),
@@ -187,7 +197,7 @@ func TestAccOrganizationTemplate(t *testing.T) {
 			{
 				Config: acctest.ParseTestName(testAccOrganizationTemplateUpdate, t.Name()),
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(resourceName, "name", fmt.Sprintf("Acceptance Test %s %s Updated", t.Name(), recordingRevision)),
+					resource.TestCheckResourceAttr(resourceName, "name", fmt.Sprintf("Acceptance Test %s Updated", t.Name())),
 					resource.TestCheckResourceAttr(resourceName, "is_default", "true"),
 					resource.TestCheckResourceAttr(resourceName, "organization_deletion_behavior", "allow"),
 					resource.TestCheckResourceAttr(resourceName, "connection_deletion_behavior", "allow"),
@@ -219,6 +229,19 @@ func TestAccOrganizationTemplate(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
+			{
+				// The API accepts an empty list of discovery values.
+				Config: acctest.ParseTestName(testAccOrganizationTemplateEmptyDiscoveryValues, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "use_for_organization_discovery.0.default_value", "false"),
+					resource.TestCheckResourceAttr(resourceName, "use_for_organization_discovery.0.allowed_values.#", "0"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }
@@ -241,6 +264,20 @@ resource "auth0_organization_template" "test" {
 }
 `
 
+const testAccOrganizationTemplateEmptyThirdPartyValues = `
+resource "auth0_organization_template" "test" {
+	name                                = "Acceptance Test {{.testName}}"
+	organization_deletion_behavior      = "allow"
+	enforce_permission_ceiling          = false
+	enforce_self_assignment_restriction = false
+
+	third_party_client_access {
+		default_value  = "block"
+		allowed_values = []
+	}
+}
+`
+
 func TestAccOrganizationTemplateValidation(t *testing.T) {
 	acctest.Test(t, resource.TestCase{
 		Steps: []resource.TestStep{
@@ -252,13 +289,17 @@ func TestAccOrganizationTemplateValidation(t *testing.T) {
 				Config:      acctest.ParseTestName(testAccOrganizationTemplateInvalidBehavior, t.Name()),
 				ExpectError: regexp.MustCompile(`expected organization_deletion_behavior to be one of`),
 			},
+			{
+				Config:      acctest.ParseTestName(testAccOrganizationTemplateEmptyThirdPartyValues, t.Name()),
+				ExpectError: regexp.MustCompile(`requires 1 item minimum`),
+			},
 		},
 	})
 }
 
 const testAccOrganizationTemplateEmptyReference = `
 resource "auth0_organization_template" "test" {
-	name                                = "Acceptance Test {{.testName}} ` + recordingRevision + `"
+	name                                = "Acceptance Test {{.testName}}"
 	organization_deletion_behavior      = "allow"
 	enforce_permission_ceiling          = false
 	enforce_self_assignment_restriction = false
@@ -273,6 +314,36 @@ func TestAccOrganizationTemplateEmptyReference(t *testing.T) {
 			{
 				Config:      acctest.ParseTestName(testAccOrganizationTemplateEmptyReference, t.Name()),
 				ExpectError: regexp.MustCompile(`format connection-profile-id`),
+			},
+		},
+	})
+}
+
+const testAccOrganizationTemplateDuplicateName = `
+resource "auth0_organization_template" "first" {
+	name                                = "Acceptance Test {{.testName}}"
+	organization_deletion_behavior      = "allow"
+	enforce_permission_ceiling          = false
+	enforce_self_assignment_restriction = false
+}
+
+resource "auth0_organization_template" "second" {
+	depends_on = [auth0_organization_template.first]
+
+	name                                = "Acceptance Test {{.testName}}"
+	organization_deletion_behavior      = "allow"
+	enforce_permission_ceiling          = false
+	enforce_self_assignment_restriction = false
+}
+`
+
+// The API rejects a name that another template uses, and the provider returns the error as it is.
+func TestAccOrganizationTemplateDuplicateName(t *testing.T) {
+	acctest.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config:      acctest.ParseTestName(testAccOrganizationTemplateDuplicateName, t.Name()),
+				ExpectError: regexp.MustCompile(`An organization template with this name already exists`),
 			},
 		},
 	})
@@ -293,7 +364,7 @@ func TestAccDataSourceOrganizationTemplate(t *testing.T) {
 				Config: acctest.ParseTestName(testAccDataSourceOrganizationTemplate, t.Name()),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPair(dataSourceName, "id", "auth0_organization_template.test", "id"),
-					resource.TestCheckResourceAttr(dataSourceName, "name", fmt.Sprintf("Acceptance Test %s %s", t.Name(), recordingRevision)),
+					resource.TestCheckResourceAttr(dataSourceName, "name", fmt.Sprintf("Acceptance Test %s", t.Name())),
 					resource.TestCheckResourceAttr(dataSourceName, "is_default", "false"),
 					resource.TestCheckResourceAttr(dataSourceName, "organization_deletion_behavior", "allow"),
 					resource.TestCheckResourceAttr(dataSourceName, "connection_deletion_behavior", "allow"),

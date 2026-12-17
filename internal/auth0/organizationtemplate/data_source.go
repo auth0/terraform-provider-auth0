@@ -18,8 +18,7 @@ func NewDataSource() *schema.Resource {
 	return &schema.Resource{
 		ReadContext: readOrganizationTemplateForDataSource,
 		Description: "Data source to retrieve an Auth0 organization template, by its `template_id` or by the " +
-			"`organization_id` of the organization that uses it. The default template of the tenant is not " +
-			"returned by `organization_id`. (EA only)",
+			"`organization_id` of the organization that uses it. (EA only)",
 		Schema: dataSourceSchema(),
 	}
 }

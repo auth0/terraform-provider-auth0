@@ -404,6 +404,24 @@ resource "auth0_connection_profile" "my_profile" {
 }
 `
 
+// The configuration that is generated for the imported profile above. An expiry that the API does not
+// return is 0 in the state, so the generated configuration holds 0.
+const testAccConnectionProfileDefaultsGenerated = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	provisioning {
+		scim {
+			tokens {
+				scopes             = ["get:users", "post:users", "patch:users", "delete:users", "put:users"]
+				default_expiry     = 0
+				max_allowed_expiry = 0
+			}
+		}
+	}
+}
+`
+
 // TestAccConnectionProfileDefaults covers the values that the API sets for a profile that only has a name.
 func TestAccConnectionProfileDefaults(t *testing.T) {
 	const resourceName = "auth0_connection_profile.my_profile"
@@ -430,6 +448,11 @@ func TestAccConnectionProfileDefaults(t *testing.T) {
 				ResourceName:      resourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
+			},
+			{
+				// The expiries of 0 are not rejected, and they cause no change.
+				Config:   acctest.ParseTestName(testAccConnectionProfileDefaultsGenerated, t.Name()),
+				PlanOnly: true,
 			},
 		},
 	})
@@ -488,8 +511,28 @@ resource "auth0_connection_profile" "my_profile" {
 }
 `
 
+const testAccConnectionProfileOverrideProvisioningRemove = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	strategy_overrides {
+		okta {
+			enabled_features = ["scim"]
+		}
+
+		google_apps {
+			provisioning {
+				google_workspace {
+					sync_users = false
+				}
+			}
+		}
+	}
+}
+`
+
 // TestAccConnectionProfileOverrideProvisioning covers the provisioning of strategy overrides:
-// create, import and update.
+// create, import, update and removal.
 func TestAccConnectionProfileOverrideProvisioning(t *testing.T) {
 	const resourceName = "auth0_connection_profile.my_profile"
 
@@ -516,6 +559,20 @@ func TestAccConnectionProfileOverrideProvisioning(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.provisioning.0.scim.0.tokens.0.default_expiry", "900"),
 					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.google_apps.0.provisioning.0.google_workspace.0.sync_users", "false"),
 				),
+			},
+			{
+				// Removing the provisioning of an override removes it, because the block is not computed.
+				Config: acctest.ParseTestName(testAccConnectionProfileOverrideProvisioningRemove, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.provisioning.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.enabled_features.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.google_apps.0.provisioning.0.google_workspace.0.sync_users", "false"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 		},
 	})
@@ -583,12 +640,6 @@ resource "auth0_connection_profile" "my_profile" {
 
 	provisioning {
 	}
-}
-`
-
-const testAccConnectionProfileEmptyOverrideProvisioning = `
-resource "auth0_connection_profile" "my_profile" {
-	name = "{{.testName}}"
 
 	strategy_overrides {
 		okta {
@@ -627,21 +678,6 @@ resource "auth0_connection_profile" "my_profile" {
 }
 `
 
-const testAccConnectionProfileLowExpiry = `
-resource "auth0_connection_profile" "my_profile" {
-	name = "{{.testName}}"
-
-	provisioning {
-		scim {
-			tokens {
-				scopes         = ["get:users"]
-				default_expiry = 899
-			}
-		}
-	}
-}
-`
-
 const testAccConnectionProfileInvalidDomainVerification = `
 resource "auth0_connection_profile" "my_profile" {
 	name = "{{.testName}}"
@@ -660,18 +696,37 @@ resource "auth0_connection_profile" "my_profile" {
 }
 `
 
+// TestAccConnectionProfileEmptyProvisioning covers an empty provisioning block, which the API accepts and
+// stores as an empty object, at the root and in a strategy override.
+func TestAccConnectionProfileEmptyProvisioning(t *testing.T) {
+	const resourceName = "auth0_connection_profile.my_profile"
+
+	acctest.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config: acctest.ParseTestName(testAccConnectionProfileEmptyProvisioning, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "provisioning.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.google_workspace.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.provisioning.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.provisioning.0.scim.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.provisioning.0.google_workspace.#", "0"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 // TestAccConnectionProfileInvalidProvisioning covers the arguments that the provider rejects at plan time.
 func TestAccConnectionProfileInvalidProvisioning(t *testing.T) {
 	acctest.Test(t, resource.TestCase{
 		Steps: []resource.TestStep{
-			{
-				Config:      acctest.ParseTestName(testAccConnectionProfileEmptyProvisioning, t.Name()),
-				ExpectError: regexp.MustCompile(`(?s)provisioning\.0\.google_workspace.*must be specified`),
-			},
-			{
-				Config:      acctest.ParseTestName(testAccConnectionProfileEmptyOverrideProvisioning, t.Name()),
-				ExpectError: regexp.MustCompile(`(?s)okta\.0\.provisioning\.0\.google_workspace.*must be specified`),
-			},
 			{
 				Config:      acctest.ParseTestName(testAccConnectionProfileNoScopes, t.Name()),
 				ExpectError: regexp.MustCompile(`requires 1 item minimum`),
@@ -679,10 +734,6 @@ func TestAccConnectionProfileInvalidProvisioning(t *testing.T) {
 			{
 				Config:      acctest.ParseTestName(testAccConnectionProfileInvalidScope, t.Name()),
 				ExpectError: regexp.MustCompile(`expected .* to be one of`),
-			},
-			{
-				Config:      acctest.ParseTestName(testAccConnectionProfileLowExpiry, t.Name()),
-				ExpectError: regexp.MustCompile(`to be at least \(900\)`),
 			},
 			{
 				Config:      acctest.ParseTestName(testAccConnectionProfileInvalidDomainVerification, t.Name()),

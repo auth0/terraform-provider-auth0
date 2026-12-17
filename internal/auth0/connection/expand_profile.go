@@ -230,9 +230,12 @@ func expandConnectionProfileForUpdate(data *schema.ResourceData) *management.Upd
 		profile.SetCrossAppAccessResourceApp(nil)
 	}
 
-	// Provisioning is Computed, so a block that is not in the configuration keeps its remote value
-	// and nothing is sent for it.
-	profile.Provisioning = expandConnectionProfileProvisioning(config.GetAttr("provisioning"))
+	// The API replaces provisioning as a whole, so it is sent with all its parts, and only when it
+	// changed. Provisioning is Computed, so a block that is not in the configuration keeps its
+	// remote value and nothing is sent for it.
+	if data.HasChange("provisioning") {
+		profile.Provisioning = expandConnectionProfileProvisioning(config.GetAttr("provisioning"))
+	}
 
 	// The API rejects the key with a 403 when the tenant has no access to it, even as null. So it is
 	// sent only when the block changed. A removed block sends null.
@@ -351,7 +354,6 @@ func expandProvisioningParts(list cty.Value) (
 			),
 		}
 
-		// An expiry that is not set is not sent, because the API does not accept a null on create.
 		if defaultExpiry := value.Int(tokensBlock.GetAttr("default_expiry")); defaultExpiry != nil {
 			tokens.DefaultExpiry = &defaultExpiry
 		}

@@ -29,14 +29,20 @@ func stringSet(values ...string) cty.Value {
 }
 
 func discoveryBlock(defaultValue bool, allowedValues ...bool) cty.Value {
-	elements := make([]cty.Value, 0, len(allowedValues))
-	for _, allowedValue := range allowedValues {
-		elements = append(elements, cty.BoolVal(allowedValue))
+	allowed := cty.SetValEmpty(cty.Bool)
+
+	if len(allowedValues) > 0 {
+		elements := make([]cty.Value, 0, len(allowedValues))
+		for _, allowedValue := range allowedValues {
+			elements = append(elements, cty.BoolVal(allowedValue))
+		}
+
+		allowed = cty.SetVal(elements)
 	}
 
 	return cty.ListVal([]cty.Value{cty.ObjectVal(map[string]cty.Value{
 		"default_value":  cty.BoolVal(defaultValue),
-		"allowed_values": cty.SetVal(elements),
+		"allowed_values": allowed,
 	})})
 }
 
@@ -157,6 +163,15 @@ func TestExpandOrganizationTemplateCreate(t *testing.T) {
 		require.NotNil(t, request.UseForOrganizationDiscovery)
 		assert.False(t, request.UseForOrganizationDiscovery.DefaultValue)
 		assert.ElementsMatch(t, []bool{true, false}, request.UseForOrganizationDiscovery.AllowedValues)
+	})
+
+	t.Run("it sends an empty list of discovery values", func(t *testing.T) {
+		values := requiredConfig()
+		values["use_for_organization_discovery"] = discoveryBlock(false)
+
+		request := expandOrganizationTemplateCreate(rawConfig(t, values))
+
+		assert.Contains(t, requestJSON(t, request), `"use_for_organization_discovery":{"default_value":false,"allowed_values":[]}`)
 	})
 }
 
@@ -360,6 +375,12 @@ func TestExpandOrganizationTemplateUpdate(t *testing.T) {
 		body := update(t, map[string]cty.Value{"use_for_organization_discovery": discoveryBlock(true, true)})
 
 		assert.JSONEq(t, `{"use_for_organization_discovery": {"default_value": true, "allowed_values": [true]}}`, body)
+	})
+
+	t.Run("it sends an empty list of discovery values", func(t *testing.T) {
+		body := update(t, map[string]cty.Value{"use_for_organization_discovery": discoveryBlock(false)})
+
+		assert.JSONEq(t, `{"use_for_organization_discovery": {"default_value": false, "allowed_values": []}}`, body)
 	})
 
 	t.Run("it sends the third party block when it changes", func(t *testing.T) {

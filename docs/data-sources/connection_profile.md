@@ -23,8 +23,26 @@ resource "auth0_connection_profile" "my_profile" {
 
   enabled_features = [
     "scim",
-    "universal_logout"
+    "universal_logout",
+    "directory_sync"
   ]
+
+  provisioning {
+    scim {
+      tokens {
+        scopes = ["get:users", "post:users"]
+      }
+    }
+
+    google_workspace {
+      sync_users = true
+    }
+  }
+
+  # Available in Early Access (EA) only.
+  domain_aliases_config {
+    domain_verification = "optional"
+  }
 
   # Requires the `my_orgs_cross_app_access_resource_app` tenant flag (EA only).
   cross_app_access_resource_app {

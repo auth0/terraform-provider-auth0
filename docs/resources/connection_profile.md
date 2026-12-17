@@ -83,7 +83,7 @@ resource "auth0_connection_profile" "my_profile" {
 - `domain_aliases_config` (Block List, Max: 1) The domain aliases settings of the connection profile. (EA only) (see [below for nested schema](#nestedblock--domain_aliases_config))
 - `enabled_features` (List of String) List of enabled features for the connection profile. Possible values: `scim`, `universal_logout`, `directory_sync`.
 - `organization` (Block List, Max: 1) Organization associated with the connection profile. (see [below for nested schema](#nestedblock--organization))
-- `provisioning` (Block List, Max: 1) The provisioning settings of the connection profile. (see [below for nested schema](#nestedblock--provisioning))
+- `provisioning` (Block List, Max: 1) The provisioning settings of the connection profile. Removing it from the configuration keeps the current value. An empty block is sent as an empty object. (see [below for nested schema](#nestedblock--provisioning))
 - `strategy_overrides` (Block List, Max: 1) Strategy overrides for the connection profile. (see [below for nested schema](#nestedblock--strategy_overrides))
 
 ### Read-Only
@@ -190,7 +190,7 @@ Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--ad--connection_config))
 - `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
-- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--ad--provisioning))
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. An empty block is sent as an empty object. (see [below for nested schema](#nestedblock--strategy_overrides--ad--provisioning))
 
 <a id="nestedblock--strategy_overrides--ad--connection_config"></a>
 ### Nested Schema for `strategy_overrides.ad.connection_config`
@@ -242,7 +242,7 @@ Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--adfs--connection_config))
 - `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
-- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--adfs--provisioning))
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. An empty block is sent as an empty object. (see [below for nested schema](#nestedblock--strategy_overrides--adfs--provisioning))
 
 <a id="nestedblock--strategy_overrides--adfs--connection_config"></a>
 ### Nested Schema for `strategy_overrides.adfs.connection_config`
@@ -294,7 +294,7 @@ Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--google_apps--connection_config))
 - `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
-- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--google_apps--provisioning))
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. An empty block is sent as an empty object. (see [below for nested schema](#nestedblock--strategy_overrides--google_apps--provisioning))
 
 <a id="nestedblock--strategy_overrides--google_apps--connection_config"></a>
 ### Nested Schema for `strategy_overrides.google_apps.connection_config`
@@ -346,7 +346,7 @@ Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--oidc--connection_config))
 - `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
-- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--oidc--provisioning))
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. An empty block is sent as an empty object. (see [below for nested schema](#nestedblock--strategy_overrides--oidc--provisioning))
 
 <a id="nestedblock--strategy_overrides--oidc--connection_config"></a>
 ### Nested Schema for `strategy_overrides.oidc.connection_config`
@@ -398,7 +398,7 @@ Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--okta--connection_config))
 - `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
-- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--okta--provisioning))
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. An empty block is sent as an empty object. (see [below for nested schema](#nestedblock--strategy_overrides--okta--provisioning))
 
 <a id="nestedblock--strategy_overrides--okta--connection_config"></a>
 ### Nested Schema for `strategy_overrides.okta.connection_config`
@@ -450,7 +450,7 @@ Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--pingfederate--connection_config))
 - `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
-- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--pingfederate--provisioning))
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. An empty block is sent as an empty object. (see [below for nested schema](#nestedblock--strategy_overrides--pingfederate--provisioning))
 
 <a id="nestedblock--strategy_overrides--pingfederate--connection_config"></a>
 ### Nested Schema for `strategy_overrides.pingfederate.connection_config`
@@ -502,7 +502,7 @@ Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--samlp--connection_config))
 - `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
-- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--samlp--provisioning))
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. An empty block is sent as an empty object. (see [below for nested schema](#nestedblock--strategy_overrides--samlp--provisioning))
 
 <a id="nestedblock--strategy_overrides--samlp--connection_config"></a>
 ### Nested Schema for `strategy_overrides.samlp.connection_config`
@@ -554,7 +554,7 @@ Optional:
 
 - `connection_config` (Block List, Max: 1) Connection config for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--waad--connection_config))
 - `enabled_features` (List of String) Enabled features for the strategy override. Possible values: `scim`, `universal_logout`, `directory_sync`.
-- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. (see [below for nested schema](#nestedblock--strategy_overrides--waad--provisioning))
+- `provisioning` (Block List, Max: 1) The provisioning settings for the strategy override. An empty block is sent as an empty object. (see [below for nested schema](#nestedblock--strategy_overrides--waad--provisioning))
 
 <a id="nestedblock--strategy_overrides--waad--connection_config"></a>
 ### Nested Schema for `strategy_overrides.waad.connection_config`

@@ -15,6 +15,22 @@ resource "auth0_role" "org_admin" {
   name = "my-org-admin"
 }
 
+resource "auth0_user_attribute_profile" "my_user_attribute_profile" {
+  name = "my-user-attribute-profile"
+
+  user_attributes {
+    name             = "email"
+    description      = "User's email address"
+    label            = "Email"
+    profile_required = true
+    auth0_mapping    = "email"
+  }
+}
+
+resource "auth0_client" "invitation_landing" {
+  name = "my-invitation-landing-client"
+}
+
 resource "auth0_organization_template" "my_template" {
   name                                = "my-template"
   is_default                          = false
@@ -23,6 +39,8 @@ resource "auth0_organization_template" "my_template" {
   enforce_permission_ceiling          = true
   enforce_self_assignment_restriction = true
   connection_profile_id               = auth0_connection_profile.my_profile.id
+  user_attribute_profile_id           = auth0_user_attribute_profile.my_user_attribute_profile.id
+  invitation_landing_client_id        = auth0_client.invitation_landing.id
   allowed_strategies                  = ["oidc", "samlp"]
   admin_roles_assignment              = [auth0_role.org_admin.id]
 

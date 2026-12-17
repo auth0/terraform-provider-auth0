@@ -28,6 +28,22 @@ resource "auth0_role" "org_admin" {
   name = "my-org-admin"
 }
 
+resource "auth0_user_attribute_profile" "my_user_attribute_profile" {
+  name = "my-user-attribute-profile"
+
+  user_attributes {
+    name             = "email"
+    description      = "User's email address"
+    label            = "Email"
+    profile_required = true
+    auth0_mapping    = "email"
+  }
+}
+
+resource "auth0_client" "invitation_landing" {
+  name = "my-invitation-landing-client"
+}
+
 resource "auth0_organization_template" "my_template" {
   name                                = "my-template"
   is_default                          = false
@@ -36,6 +52,8 @@ resource "auth0_organization_template" "my_template" {
   enforce_permission_ceiling          = true
   enforce_self_assignment_restriction = true
   connection_profile_id               = auth0_connection_profile.my_profile.id
+  user_attribute_profile_id           = auth0_user_attribute_profile.my_user_attribute_profile.id
+  invitation_landing_client_id        = auth0_client.invitation_landing.id
   allowed_strategies                  = ["oidc", "samlp"]
   admin_roles_assignment              = [auth0_role.org_admin.id]
 
@@ -65,12 +83,12 @@ resource "auth0_organization_template" "my_template" {
 
 - `admin_roles_assignment` (Set of String) The IDs of the tenant roles assigned to the user who creates an organization with this template. It accepts up to 10 roles. Defaults to an empty set.
 - `allowed_strategies` (Set of String) The enterprise connection strategies that can be used. Defaults to an empty set. Possible values: `adfs`, `google-apps`, `oidc`, `okta`, `pingfederate`, `samlp`, `waad`.
-- `connection_deletion_behavior` (String) Whether connections can be deleted. Defaults to `allow`. Possible values: `allow`, `allow_if_empty`.
+- `connection_deletion_behavior` (String) Whether connections can be deleted. Defaults to `allow`. Removing it from the configuration keeps the current value. Possible values: `allow`, `allow_if_empty`.
 - `connection_profile_id` (String) The ID of the connection profile to apply.
 - `invitation_landing_client_id` (String) The ID of the client used for the invitation landing page.
-- `is_default` (Boolean) Whether this template is the default template of the tenant. Only one template can be the default. Defaults to `false`.
-- `third_party_client_access` (Block List, Max: 1) The settings for the access of third-party clients. Defaults to `default_value: block` and `allowed_values: [block]`. (see [below for nested schema](#nestedblock--third_party_client_access))
-- `use_for_organization_discovery` (Block List, Max: 1) The settings for the use of organization discovery. Defaults to `default_value: false` and `allowed_values: [false]`. (see [below for nested schema](#nestedblock--use_for_organization_discovery))
+- `is_default` (Boolean) Whether this template is the default template of the tenant. Only one template can be the default, so set it to `true` on one template only. Defaults to `false`.
+- `third_party_client_access` (Block List, Max: 1) The settings for the access of third-party clients. Defaults to `default_value: block` and `allowed_values: [block]`. Removing it from the configuration keeps the current value. (see [below for nested schema](#nestedblock--third_party_client_access))
+- `use_for_organization_discovery` (Block List, Max: 1) The settings for the use of organization discovery. Defaults to `default_value: false` and `allowed_values: [false]`. Removing it from the configuration keeps the current value. (see [below for nested schema](#nestedblock--use_for_organization_discovery))
 - `user_attribute_profile_id` (String) The ID of the user attribute profile to apply.
 
 ### Read-Only

@@ -1,12 +1,12 @@
 ---
 page_title: "Resource: auth0_organization_template_assignment"
 description: |-
-  With this resource, you can assign an organization template to an organization. An organization uses one template at a time. (EA only)
+  With this resource, you can assign an organization template to an organization. An organization uses one template at a time. Destroying the resource removes the template that the organization uses at that time. (EA only)
 ---
 
 # Resource: auth0_organization_template_assignment
 
-With this resource, you can assign an organization template to an organization. An organization uses one template at a time. (EA only)
+With this resource, you can assign an organization template to an organization. An organization uses one template at a time. Destroying the resource removes the template that the organization uses at that time. (EA only)
 
 -> An organization uses one template at a time. This resource replaces the template that the organization uses now, without a check, so do not assign two templates to the same organization. The default template of the tenant is not an assignment.
 Set `template_id` with a reference, for example `auth0_organization_template.my_template.id`, so Terraform removes the assignment before the template. Destroying this resource removes the assignment and keeps the template.

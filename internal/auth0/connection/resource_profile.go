@@ -4,12 +4,12 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/auth0/go-auth0/v3/management"
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 
-	"github.com/auth0/go-auth0/v3/management"
 	"github.com/auth0/terraform-provider-auth0/internal/config"
 	internalError "github.com/auth0/terraform-provider-auth0/internal/error"
 	internalSchema "github.com/auth0/terraform-provider-auth0/internal/schema"
@@ -18,8 +18,6 @@ import (
 // crossAppAccessResourceAppStatusValues are the only values the Auth0 API's
 // `cross_app_access_resource_app.status` enum currently accepts.
 var crossAppAccessResourceAppStatusValues = []string{"enabled", "disabled"}
-
-const minimumScimTokenExpiry = 900
 
 var (
 	enabledFeaturesValues = internalSchema.ToStrSlice(
@@ -100,7 +98,11 @@ func NewConnectionProfileResource() *schema.Resource {
 				},
 				Description: "List of enabled features for the connection profile." + internalSchema.PossibleValues(enabledFeaturesValues),
 			},
-			"provisioning":          provisioningSchema("provisioning", "The provisioning settings of the connection profile."),
+			"provisioning": provisioningSchema(
+				"The provisioning settings of the connection profile. "+
+					"Removing it from the configuration keeps the current value. An empty block is sent as an empty object.",
+				true,
+			),
 			"domain_aliases_config": domainAliasesConfigSchema(),
 			"connection_config": {
 				Type:        schema.TypeList,
@@ -200,18 +202,18 @@ func validateConnectionProfileCrossAppAccessResourceApp(_ context.Context, diff 
 // strategyOverridesSchema returns the schema of every strategy override of a connection profile.
 func strategyOverridesSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
-		"pingfederate": strategyOverrideSchema("pingfederate"),
-		"ad":           strategyOverrideSchema("ad"),
-		"adfs":         strategyOverrideSchema("adfs"),
-		"waad":         strategyOverrideSchema("waad"),
-		"google_apps":  strategyOverrideSchema("google_apps"),
-		"okta":         strategyOverrideSchema("okta"),
-		"oidc":         strategyOverrideSchema("oidc"),
-		"samlp":        strategyOverrideSchema("samlp"),
+		"pingfederate": strategyOverrideSchema(),
+		"ad":           strategyOverrideSchema(),
+		"adfs":         strategyOverrideSchema(),
+		"waad":         strategyOverrideSchema(),
+		"google_apps":  strategyOverrideSchema(),
+		"okta":         strategyOverrideSchema(),
+		"oidc":         strategyOverrideSchema(),
+		"samlp":        strategyOverrideSchema(),
 	}
 }
 
-func strategyOverrideSchema(strategy string) *schema.Schema {
+func strategyOverrideSchema() *schema.Schema {
 	return &schema.Schema{
 		Type:        schema.TypeList,
 		Optional:    true,
@@ -241,8 +243,8 @@ func strategyOverrideSchema(strategy string) *schema.Schema {
 					},
 				},
 				"provisioning": provisioningSchema(
-					"strategy_overrides.0."+strategy+".0.provisioning",
-					"The provisioning settings for the strategy override.",
+					"The provisioning settings for the strategy override. An empty block is sent as an empty object.",
+					false,
 				),
 			},
 		},
@@ -250,25 +252,21 @@ func strategyOverrideSchema(strategy string) *schema.Schema {
 }
 
 // provisioningSchema returns the schema of a provisioning block. The root of the profile and every
-// strategy override use it. The path is the attribute path of the block, which the AtLeastOneOf
-// check of its sub-blocks needs.
-func provisioningSchema(path string, description string) *schema.Schema {
-	atLeastOneOf := []string{path + ".0.scim", path + ".0.google_workspace"}
-
+// strategy override use it. The block is Computed when the API returns a default value for it.
+func provisioningSchema(description string, computed bool) *schema.Schema {
 	return &schema.Schema{
 		Type:        schema.TypeList,
 		Optional:    true,
-		Computed:    true,
+		Computed:    computed,
 		MaxItems:    1,
 		Description: description,
 		Elem: &schema.Resource{
 			Schema: map[string]*schema.Schema{
 				"scim": {
-					Type:         schema.TypeList,
-					Optional:     true,
-					MaxItems:     1,
-					AtLeastOneOf: atLeastOneOf,
-					Description:  "The SCIM provisioning settings.",
+					Type:        schema.TypeList,
+					Optional:    true,
+					MaxItems:    1,
+					Description: "The SCIM provisioning settings.",
 					Elem: &schema.Resource{
 						Schema: map[string]*schema.Schema{
 							"tokens": {
@@ -289,16 +287,14 @@ func provisioningSchema(path string, description string) *schema.Schema {
 											Description: "The scopes that the SCIM tokens get." + internalSchema.PossibleValues(scimTokenScopes),
 										},
 										"default_expiry": {
-											Type:         schema.TypeInt,
-											Optional:     true,
-											ValidateFunc: validation.IntAtLeast(minimumScimTokenExpiry),
-											Description:  "The default expiry of the SCIM tokens, in seconds. The minimum is 900.",
+											Type:        schema.TypeInt,
+											Optional:    true,
+											Description: "The default expiry of the SCIM tokens, in seconds. The minimum is 900.",
 										},
 										"max_allowed_expiry": {
-											Type:         schema.TypeInt,
-											Optional:     true,
-											ValidateFunc: validation.IntAtLeast(minimumScimTokenExpiry),
-											Description:  "The maximum expiry of the SCIM tokens, in seconds. The minimum is 900.",
+											Type:        schema.TypeInt,
+											Optional:    true,
+											Description: "The maximum expiry of the SCIM tokens, in seconds. The minimum is 900.",
 										},
 									},
 								},
@@ -307,11 +303,10 @@ func provisioningSchema(path string, description string) *schema.Schema {
 					},
 				},
 				"google_workspace": {
-					Type:         schema.TypeList,
-					Optional:     true,
-					MaxItems:     1,
-					AtLeastOneOf: atLeastOneOf,
-					Description:  "The Google Workspace provisioning settings.",
+					Type:        schema.TypeList,
+					Optional:    true,
+					MaxItems:    1,
+					Description: "The Google Workspace provisioning settings.",
 					Elem: &schema.Resource{
 						Schema: map[string]*schema.Schema{
 							"sync_users": {

@@ -397,3 +397,148 @@ func TestExpandConnectionProfileForUpdateProvisioning(t *testing.T) {
 		}, googleApps["provisioning"])
 	})
 }
+
+// profileStrategyOverrideFeatures builds a strategy_overrides block that only sets enabled_features of one strategy.
+func profileStrategyOverrideFeatures(t *testing.T, strategy string, features ...string) cty.Value {
+	t.Helper()
+
+	overridesType := profileImpliedType().AttributeType("strategy_overrides").ElementType()
+	overrideType := overridesType.AttributeType(strategy).ElementType()
+
+	featureValues := make([]cty.Value, len(features))
+	for i, feature := range features {
+		featureValues[i] = cty.StringVal(feature)
+	}
+
+	override := profileObject(t, overrideType, map[string]cty.Value{"enabled_features": cty.ListVal(featureValues)})
+
+	return cty.ListVal([]cty.Value{profileObject(t, overridesType, map[string]cty.Value{
+		strategy: cty.ListVal([]cty.Value{override}),
+	})})
+}
+
+func TestExpandConnectionProfileProvisioningExplicitZeroExpiry(t *testing.T) {
+	zero := int64(0)
+	data := profileData(t, nil, profileConfig(t, map[string]cty.Value{
+		"provisioning": profileProvisioning(t, profileScim(t, []string{"get:users"}, &zero, &zero), cty.NilVal),
+	}))
+
+	body := profileRequestBody(t, expandConnectionProfile(data))
+
+	// The API rejects an expiry of 0, so it is sent as it is and the user gets the error of the API.
+	tokens := body["provisioning"].(map[string]interface{})["scim"].(map[string]interface{})["tokens"].(map[string]interface{})
+	assert.EqualValues(t, 0, tokens["default_expiry"])
+	assert.EqualValues(t, 0, tokens["max_allowed_expiry"])
+}
+
+func TestExpandConnectionProfileForUpdateProvisioningChange(t *testing.T) {
+	remoteWithProvisioning := func() *management.GetConnectionProfileResponseContent {
+		remote := remoteProfile()
+		remote.Provisioning = &management.ConnectionProfileProvisioning{SCIM: remoteScim(nil, nil)}
+
+		return remote
+	}
+
+	t.Run("it does not send provisioning that did not change", func(t *testing.T) {
+		scim := profileScim(t, []string{"get:users", "post:users"}, nil, nil)
+		data := profileData(t, remoteWithProvisioning(), profileConfig(t, map[string]cty.Value{
+			"provisioning": profileProvisioning(t, scim, cty.NilVal),
+		}))
+
+		assert.NotContains(t, profileRequestBody(t, expandConnectionProfileForUpdate(data)), "provisioning")
+	})
+
+	t.Run("it sends the whole provisioning when the scopes changed", func(t *testing.T) {
+		defaultExpiry := int64(900)
+		scim := profileScim(t, []string{"get:users"}, &defaultExpiry, nil)
+		data := profileData(t, remoteWithProvisioning(), profileConfig(t, map[string]cty.Value{
+			"provisioning": profileProvisioning(t, scim, cty.NilVal),
+		}))
+
+		body := profileRequestBody(t, expandConnectionProfileForUpdate(data))
+
+		assert.Equal(t, map[string]interface{}{
+			"scim": map[string]interface{}{
+				"tokens": map[string]interface{}{"scopes": []interface{}{"get:users"}, "default_expiry": float64(900)},
+			},
+		}, body["provisioning"])
+	})
+
+	t.Run("it sends the whole provisioning when only an expiry changed", func(t *testing.T) {
+		maxAllowedExpiry := int64(3600)
+		scim := profileScim(t, []string{"get:users", "post:users"}, nil, &maxAllowedExpiry)
+		data := profileData(t, remoteWithProvisioning(), profileConfig(t, map[string]cty.Value{
+			"provisioning": profileProvisioning(t, scim, cty.NilVal),
+		}))
+
+		body := profileRequestBody(t, expandConnectionProfileForUpdate(data))
+
+		assert.Equal(t, map[string]interface{}{
+			"scim": map[string]interface{}{
+				"tokens": map[string]interface{}{
+					"scopes":             []interface{}{"get:users", "post:users"},
+					"max_allowed_expiry": float64(3600),
+				},
+			},
+		}, body["provisioning"])
+	})
+}
+
+func TestExpandConnectionProfileForUpdateRemovedOverrideProvisioning(t *testing.T) {
+	remote := remoteProfile()
+	features := management.ConnectionProfileStrategyOverridesEnabledFeatures{management.EnabledFeaturesEnumSCIM}
+	override := &management.ConnectionProfileStrategyOverride{
+		Provisioning: &management.ConnectionProfileStrategyOverridesProvisioning{
+			GoogleWorkspace: &management.ConnectionProfileProvisioningGoogleWorkspace{SyncUsers: true},
+		},
+	}
+	override.SetEnabledFeatures(&features)
+	remote.StrategyOverrides = &management.ConnectionProfileStrategyOverrides{Okta: override}
+
+	data := profileData(t, remote, profileConfig(t, map[string]cty.Value{
+		"strategy_overrides": profileStrategyOverrideFeatures(t, "okta", "scim"),
+	}))
+
+	body := profileRequestBody(t, expandConnectionProfileForUpdate(data))
+
+	// The API replaces the override as a whole, so the override is sent without its provisioning.
+	assert.Equal(t, map[string]interface{}{
+		"okta": map[string]interface{}{"enabled_features": []interface{}{"scim"}},
+	}, body["strategy_overrides"])
+	assert.True(t, data.HasChange("strategy_overrides.0.okta.0.provisioning"))
+}
+
+func TestExpandConnectionProfileEmptyProvisioning(t *testing.T) {
+	t.Run("it sends an empty provisioning block as an empty object", func(t *testing.T) {
+		data := profileData(t, nil, profileConfig(t, map[string]cty.Value{
+			"provisioning": profileProvisioning(t, cty.NilVal, cty.NilVal),
+		}))
+
+		body := profileRequestBody(t, expandConnectionProfile(data))
+
+		assert.Equal(t, map[string]interface{}{}, body["provisioning"])
+	})
+
+	t.Run("it sends an empty provisioning block of a strategy override as an empty object", func(t *testing.T) {
+		overrides := profileStrategyOverrides(t, "okta", profileProvisioning(t, cty.NilVal, cty.NilVal))
+		data := profileData(t, nil, profileConfig(t, map[string]cty.Value{"strategy_overrides": overrides}))
+
+		body := profileRequestBody(t, expandConnectionProfile(data))
+
+		assert.Equal(t, map[string]interface{}{
+			"okta": map[string]interface{}{"provisioning": map[string]interface{}{}},
+		}, body["strategy_overrides"])
+	})
+
+	t.Run("it sends an empty provisioning block on update when the default was stored", func(t *testing.T) {
+		remote := remoteProfile()
+		remote.Provisioning = &management.ConnectionProfileProvisioning{SCIM: remoteScim(nil, nil)}
+		data := profileData(t, remote, profileConfig(t, map[string]cty.Value{
+			"provisioning": profileProvisioning(t, cty.NilVal, cty.NilVal),
+		}))
+
+		body := profileRequestBody(t, expandConnectionProfileForUpdate(data))
+
+		assert.Equal(t, map[string]interface{}{}, body["provisioning"])
+	})
+}

@@ -133,7 +133,7 @@ func expandOrganizationTemplateUpdate(data *schema.ResourceData) *management.Upd
 func expandUseForOrganizationDiscovery(config cty.Value) *management.OrganizationTemplateUseForOrganizationDiscovery {
 	var discovery *management.OrganizationTemplateUseForOrganizationDiscovery
 
-	// An optional block that is not set is null, and a null value has no elements.
+	// An optional block that is not set is an empty list, so nothing is expanded. A null value is handled the same way.
 	if config.IsNull() {
 		return nil
 	}
@@ -143,9 +143,12 @@ func expandUseForOrganizationDiscovery(config cty.Value) *management.Organizatio
 			DefaultValue: block.GetAttr("default_value").True(),
 		}
 
+		// The API requires the key, and it accepts an empty list, so an empty list is sent as it is.
+		allowedValues := []bool{}
 		for _, allowedValue := range block.GetAttr("allowed_values").AsValueSlice() {
-			discovery.AllowedValues = append(discovery.AllowedValues, allowedValue.True())
+			allowedValues = append(allowedValues, allowedValue.True())
 		}
+		discovery.SetAllowedValues(allowedValues)
 
 		return stop
 	})
@@ -156,7 +159,7 @@ func expandUseForOrganizationDiscovery(config cty.Value) *management.Organizatio
 func expandThirdPartyClientAccess(config cty.Value) *management.OrganizationTemplateThirdPartyClientAccess {
 	var access *management.OrganizationTemplateThirdPartyClientAccess
 
-	// An optional block that is not set is null, and a null value has no elements.
+	// An optional block that is not set is an empty list, so nothing is expanded. A null value is handled the same way.
 	if config.IsNull() {
 		return nil
 	}

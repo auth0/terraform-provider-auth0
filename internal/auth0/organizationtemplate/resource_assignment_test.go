@@ -9,24 +9,18 @@ import (
 	"github.com/auth0/terraform-provider-auth0/internal/acctest"
 )
 
-// Templates cannot be deleted, so raise the revision when a recording fails after it created templates.
 // Resources of the same kind depend on each other, because the recorder matches requests by method and
 // URL only, so parallel creates would get each other's recorded response.
-const assignmentRevision = "r3"
-
-// The revision of the template of the test with several organizations.
-const assignmentMultipleRevision = "r4"
-
 const testAccAssignmentBase = `
 resource "auth0_organization_template" "first" {
-	name                                = "Acceptance Test {{.testName}} ` + assignmentRevision + ` First"
+	name                                = "Acceptance Test {{.testName}} First"
 	organization_deletion_behavior      = "allow"
 	enforce_permission_ceiling          = false
 	enforce_self_assignment_restriction = false
 }
 
 resource "auth0_organization_template" "second" {
-	name                                = "Acceptance Test {{.testName}} ` + assignmentRevision + ` Second"
+	name                                = "Acceptance Test {{.testName}} Second"
 	organization_deletion_behavior      = "allow"
 	enforce_permission_ceiling          = false
 	enforce_self_assignment_restriction = false
@@ -137,7 +131,7 @@ func TestAccOrganizationTemplateAssignment(t *testing.T) {
 
 const testAccAssignmentMultiple = `
 resource "auth0_organization_template" "shared" {
-	name                                = "Acceptance Test {{.testName}} ` + assignmentMultipleRevision + `"
+	name                                = "Acceptance Test {{.testName}}"
 	organization_deletion_behavior      = "allow"
 	enforce_permission_ceiling          = false
 	enforce_self_assignment_restriction = false

@@ -14,7 +14,7 @@ import (
 func NewConnectionProfileDataSource() *schema.Resource {
 	// The transform needs a map, so each schema is put in one and read out by key below.
 	resourceBlocks := internalSchema.TransformResourceToDataSource(map[string]*schema.Schema{
-		"provisioning":          provisioningSchema("provisioning", "The provisioning settings of the connection profile."),
+		"provisioning":          provisioningSchema("The provisioning settings of the connection profile.", true),
 		"domain_aliases_config": domainAliasesConfigSchema(),
 	})
 

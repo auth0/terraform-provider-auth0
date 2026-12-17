@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/auth0/go-auth0/management"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -29,8 +30,8 @@ func NewResource() *schema.Resource {
 		Description: "With this resource, you can create and manage collections of permissions that can be " +
 			"assigned to users, which are otherwise known as roles. Permissions (scopes) are created on " +
 			"`auth0_resource_server`, then associated with roles and optionally, users using this resource. " +
-			"A System Role (`owner_id` is `auth0`) can be imported, but it cannot be changed. Destroying it " +
-			"only removes it from the Terraform state.",
+			"A System Role (`owner_id` is `auth0`) cannot be imported. Use the `auth0_role` data source to " +
+			"read it. (EA only)",
 		Schema: map[string]*schema.Schema{
 			"name": {
 				Type:        schema.TypeString,
@@ -121,7 +122,24 @@ func readRole(ctx context.Context, data *schema.ResourceData, meta interface{}) 
 		return internalError.HandleReadAPIError("auth0_role", data, err)
 	}
 
+	if err := checkImportedRole(data, role); err != nil {
+		return diag.FromErr(err)
+	}
+
 	return diag.FromErr(flattenRole(data, role))
+}
+
+// checkImportedRole rejects the import of a System Role. An import sets only the ID, so an empty
+// name means that this read follows an import. Existing state stays readable.
+func checkImportedRole(data *schema.ResourceData, role *management.Role) error {
+	if data.Get("name").(string) != "" || role.GetOwnerID() != systemRoleOwnerID {
+		return nil
+	}
+
+	return fmt.Errorf(
+		"role %q is a System Role and cannot be imported, use the auth0_role data source to read it",
+		data.Id(),
+	)
 }
 
 func updateRole(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -137,19 +155,6 @@ func updateRole(ctx context.Context, data *schema.ResourceData, meta interface{}
 }
 
 func deleteRole(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
-	// The API does not delete a System Role, so it is only removed from the state.
-	if data.Get("owner_id").(string) == systemRoleOwnerID {
-		data.SetId("")
-
-		return diag.Diagnostics{
-			{
-				Severity: diag.Warning,
-				Summary:  "The System Role was not deleted",
-				Detail:   "Auth0 manages the System Role, so it was only removed from the Terraform state.",
-			},
-		}
-	}
-
 	api := meta.(*config.Config).GetAPI()
 
 	if err := api.Role.Delete(ctx, data.Id()); err != nil {

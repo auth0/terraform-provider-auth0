@@ -7,10 +7,17 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 
 	"github.com/auth0/terraform-provider-auth0/internal/config"
+	internalSchema "github.com/auth0/terraform-provider-auth0/internal/schema"
 )
 
 // NewConnectionProfileDataSource will return a new auth0_connection_profile data source.
 func NewConnectionProfileDataSource() *schema.Resource {
+	// The transform needs a map, so each schema is put in one and read out by key below.
+	resourceBlocks := internalSchema.TransformResourceToDataSource(map[string]*schema.Schema{
+		"provisioning":          provisioningSchema("The provisioning settings of the connection profile.", true),
+		"domain_aliases_config": domainAliasesConfigSchema(),
+	})
+
 	return &schema.Resource{
 		ReadContext: readConnectionProfileDataSource,
 		Description: "Retrieve information about an Auth0 connection profile.",
@@ -70,18 +77,11 @@ func NewConnectionProfileDataSource() *schema.Resource {
 				Computed:    true,
 				Description: "Strategy overrides for the connection profile.",
 				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						"pingfederate": strategyOverrideSchema(),
-						"ad":           strategyOverrideSchema(),
-						"adfs":         strategyOverrideSchema(),
-						"waad":         strategyOverrideSchema(),
-						"google_apps":  strategyOverrideSchema(),
-						"okta":         strategyOverrideSchema(),
-						"oidc":         strategyOverrideSchema(),
-						"samlp":        strategyOverrideSchema(),
-					},
+					Schema: internalSchema.TransformResourceToDataSource(strategyOverridesSchema()),
 				},
 			},
+			"provisioning":          resourceBlocks["provisioning"],
+			"domain_aliases_config": resourceBlocks["domain_aliases_config"],
 			"cross_app_access_resource_app": {
 				Type:     schema.TypeList,
 				Computed: true,

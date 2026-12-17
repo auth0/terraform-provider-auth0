@@ -1,0 +1,32 @@
+---
+page_title: "{{.Type}}: {{.Name}}"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Type}}: {{.Name}}
+
+{{ .Description | trimspace }}
+
+-> An organization uses one template at a time. This resource replaces the template that the organization uses now, without a check, so do not assign two templates to the same organization. The default template of the tenant is not an assignment.
+Set `template_id` with a reference, for example `auth0_organization_template.my_template.id`, so Terraform removes the assignment before the template. Destroying this resource removes the assignment and keeps the template.
+
+{{ if .HasExample -}}
+
+## Example Usage
+
+{{ tffile .ExampleFile }}
+
+{{- end }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+{{ if .HasImport -}}
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" .ImportFile }}
+
+{{- end }}

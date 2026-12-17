@@ -23,8 +23,26 @@ resource "auth0_connection_profile" "my_profile" {
 
   enabled_features = [
     "scim",
-    "universal_logout"
+    "universal_logout",
+    "directory_sync"
   ]
+
+  provisioning {
+    scim {
+      tokens {
+        scopes = ["get:users", "post:users"]
+      }
+    }
+
+    google_workspace {
+      sync_users = true
+    }
+  }
+
+  # Available in Early Access (EA) only.
+  domain_aliases_config {
+    domain_verification = "optional"
+  }
 
   # Requires the `my_orgs_cross_app_access_resource_app` tenant flag (EA only).
   cross_app_access_resource_app {
@@ -52,9 +70,11 @@ data "auth0_connection_profile" "my_profile_ds" {
 - `connection_config` (List of Object) Connection configuration for the profile. (see [below for nested schema](#nestedatt--connection_config))
 - `connection_name_prefix_template` (String) Template for generating connection names from the profile.
 - `cross_app_access_resource_app` (List of Object) Configures the connection profile as a Cross-App Access (XAA) resource application. Note: this is distinct from, and unrelated to, `cross_app_access_resource_app` on `auth0_connection`, which uses a flat `status` string rather than this nested `status` block. (see [below for nested schema](#nestedatt--cross_app_access_resource_app))
+- `domain_aliases_config` (List of Object) The domain aliases settings of the connection profile. (EA only) (see [below for nested schema](#nestedatt--domain_aliases_config))
 - `enabled_features` (List of String) List of enabled features for the connection profile.
 - `name` (String) Name of the connection profile.
 - `organization` (List of Object) Organization associated with the connection profile. (see [below for nested schema](#nestedatt--organization))
+- `provisioning` (List of Object) The provisioning settings of the connection profile. (see [below for nested schema](#nestedatt--provisioning))
 - `strategy_overrides` (List of Object) Strategy overrides for the connection profile. (see [below for nested schema](#nestedatt--strategy_overrides))
 
 <a id="nestedatt--connection_config"></a>
@@ -81,6 +101,14 @@ Read-Only:
 
 
 
+<a id="nestedatt--domain_aliases_config"></a>
+### Nested Schema for `domain_aliases_config`
+
+Read-Only:
+
+- `domain_verification` (String)
+
+
 <a id="nestedatt--organization"></a>
 ### Nested Schema for `organization`
 
@@ -88,6 +116,41 @@ Read-Only:
 
 - `assign_membership_on_login` (String)
 - `show_as_button` (String)
+
+
+<a id="nestedatt--provisioning"></a>
+### Nested Schema for `provisioning`
+
+Read-Only:
+
+- `google_workspace` (List of Object) (see [below for nested schema](#nestedobjatt--provisioning--google_workspace))
+- `scim` (List of Object) (see [below for nested schema](#nestedobjatt--provisioning--scim))
+
+<a id="nestedobjatt--provisioning--google_workspace"></a>
+### Nested Schema for `provisioning.google_workspace`
+
+Read-Only:
+
+- `sync_users` (Boolean)
+
+
+<a id="nestedobjatt--provisioning--scim"></a>
+### Nested Schema for `provisioning.scim`
+
+Read-Only:
+
+- `tokens` (List of Object) (see [below for nested schema](#nestedobjatt--provisioning--scim--tokens))
+
+<a id="nestedobjatt--provisioning--scim--tokens"></a>
+### Nested Schema for `provisioning.scim.tokens`
+
+Read-Only:
+
+- `default_expiry` (Number)
+- `max_allowed_expiry` (Number)
+- `scopes` (Set of String)
+
+
 
 
 <a id="nestedatt--strategy_overrides"></a>
@@ -111,11 +174,47 @@ Read-Only:
 
 - `connection_config` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--ad--connection_config))
 - `enabled_features` (List of String)
+- `provisioning` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--ad--provisioning))
 
 <a id="nestedobjatt--strategy_overrides--ad--connection_config"></a>
 ### Nested Schema for `strategy_overrides.ad.connection_config`
 
 Read-Only:
+
+
+
+<a id="nestedobjatt--strategy_overrides--ad--provisioning"></a>
+### Nested Schema for `strategy_overrides.ad.provisioning`
+
+Read-Only:
+
+- `google_workspace` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--ad--provisioning--google_workspace))
+- `scim` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--ad--provisioning--scim))
+
+<a id="nestedobjatt--strategy_overrides--ad--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.ad.provisioning.google_workspace`
+
+Read-Only:
+
+- `sync_users` (Boolean)
+
+
+<a id="nestedobjatt--strategy_overrides--ad--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.ad.provisioning.scim`
+
+Read-Only:
+
+- `tokens` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--ad--provisioning--scim--tokens))
+
+<a id="nestedobjatt--strategy_overrides--ad--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.ad.provisioning.scim.tokens`
+
+Read-Only:
+
+- `default_expiry` (Number)
+- `max_allowed_expiry` (Number)
+- `scopes` (Set of String)
+
 
 
 
@@ -127,11 +226,47 @@ Read-Only:
 
 - `connection_config` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--adfs--connection_config))
 - `enabled_features` (List of String)
+- `provisioning` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--adfs--provisioning))
 
 <a id="nestedobjatt--strategy_overrides--adfs--connection_config"></a>
 ### Nested Schema for `strategy_overrides.adfs.connection_config`
 
 Read-Only:
+
+
+
+<a id="nestedobjatt--strategy_overrides--adfs--provisioning"></a>
+### Nested Schema for `strategy_overrides.adfs.provisioning`
+
+Read-Only:
+
+- `google_workspace` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--adfs--provisioning--google_workspace))
+- `scim` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--adfs--provisioning--scim))
+
+<a id="nestedobjatt--strategy_overrides--adfs--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.adfs.provisioning.google_workspace`
+
+Read-Only:
+
+- `sync_users` (Boolean)
+
+
+<a id="nestedobjatt--strategy_overrides--adfs--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.adfs.provisioning.scim`
+
+Read-Only:
+
+- `tokens` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--adfs--provisioning--scim--tokens))
+
+<a id="nestedobjatt--strategy_overrides--adfs--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.adfs.provisioning.scim.tokens`
+
+Read-Only:
+
+- `default_expiry` (Number)
+- `max_allowed_expiry` (Number)
+- `scopes` (Set of String)
+
 
 
 
@@ -143,11 +278,47 @@ Read-Only:
 
 - `connection_config` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--google_apps--connection_config))
 - `enabled_features` (List of String)
+- `provisioning` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--google_apps--provisioning))
 
 <a id="nestedobjatt--strategy_overrides--google_apps--connection_config"></a>
 ### Nested Schema for `strategy_overrides.google_apps.connection_config`
 
 Read-Only:
+
+
+
+<a id="nestedobjatt--strategy_overrides--google_apps--provisioning"></a>
+### Nested Schema for `strategy_overrides.google_apps.provisioning`
+
+Read-Only:
+
+- `google_workspace` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--google_apps--provisioning--google_workspace))
+- `scim` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--google_apps--provisioning--scim))
+
+<a id="nestedobjatt--strategy_overrides--google_apps--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.google_apps.provisioning.google_workspace`
+
+Read-Only:
+
+- `sync_users` (Boolean)
+
+
+<a id="nestedobjatt--strategy_overrides--google_apps--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.google_apps.provisioning.scim`
+
+Read-Only:
+
+- `tokens` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--google_apps--provisioning--scim--tokens))
+
+<a id="nestedobjatt--strategy_overrides--google_apps--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.google_apps.provisioning.scim.tokens`
+
+Read-Only:
+
+- `default_expiry` (Number)
+- `max_allowed_expiry` (Number)
+- `scopes` (Set of String)
+
 
 
 
@@ -159,11 +330,47 @@ Read-Only:
 
 - `connection_config` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--oidc--connection_config))
 - `enabled_features` (List of String)
+- `provisioning` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--oidc--provisioning))
 
 <a id="nestedobjatt--strategy_overrides--oidc--connection_config"></a>
 ### Nested Schema for `strategy_overrides.oidc.connection_config`
 
 Read-Only:
+
+
+
+<a id="nestedobjatt--strategy_overrides--oidc--provisioning"></a>
+### Nested Schema for `strategy_overrides.oidc.provisioning`
+
+Read-Only:
+
+- `google_workspace` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--oidc--provisioning--google_workspace))
+- `scim` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--oidc--provisioning--scim))
+
+<a id="nestedobjatt--strategy_overrides--oidc--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.oidc.provisioning.google_workspace`
+
+Read-Only:
+
+- `sync_users` (Boolean)
+
+
+<a id="nestedobjatt--strategy_overrides--oidc--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.oidc.provisioning.scim`
+
+Read-Only:
+
+- `tokens` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--oidc--provisioning--scim--tokens))
+
+<a id="nestedobjatt--strategy_overrides--oidc--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.oidc.provisioning.scim.tokens`
+
+Read-Only:
+
+- `default_expiry` (Number)
+- `max_allowed_expiry` (Number)
+- `scopes` (Set of String)
+
 
 
 
@@ -175,11 +382,47 @@ Read-Only:
 
 - `connection_config` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--okta--connection_config))
 - `enabled_features` (List of String)
+- `provisioning` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--okta--provisioning))
 
 <a id="nestedobjatt--strategy_overrides--okta--connection_config"></a>
 ### Nested Schema for `strategy_overrides.okta.connection_config`
 
 Read-Only:
+
+
+
+<a id="nestedobjatt--strategy_overrides--okta--provisioning"></a>
+### Nested Schema for `strategy_overrides.okta.provisioning`
+
+Read-Only:
+
+- `google_workspace` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--okta--provisioning--google_workspace))
+- `scim` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--okta--provisioning--scim))
+
+<a id="nestedobjatt--strategy_overrides--okta--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.okta.provisioning.google_workspace`
+
+Read-Only:
+
+- `sync_users` (Boolean)
+
+
+<a id="nestedobjatt--strategy_overrides--okta--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.okta.provisioning.scim`
+
+Read-Only:
+
+- `tokens` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--okta--provisioning--scim--tokens))
+
+<a id="nestedobjatt--strategy_overrides--okta--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.okta.provisioning.scim.tokens`
+
+Read-Only:
+
+- `default_expiry` (Number)
+- `max_allowed_expiry` (Number)
+- `scopes` (Set of String)
+
 
 
 
@@ -191,11 +434,47 @@ Read-Only:
 
 - `connection_config` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--pingfederate--connection_config))
 - `enabled_features` (List of String)
+- `provisioning` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--pingfederate--provisioning))
 
 <a id="nestedobjatt--strategy_overrides--pingfederate--connection_config"></a>
 ### Nested Schema for `strategy_overrides.pingfederate.connection_config`
 
 Read-Only:
+
+
+
+<a id="nestedobjatt--strategy_overrides--pingfederate--provisioning"></a>
+### Nested Schema for `strategy_overrides.pingfederate.provisioning`
+
+Read-Only:
+
+- `google_workspace` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--pingfederate--provisioning--google_workspace))
+- `scim` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--pingfederate--provisioning--scim))
+
+<a id="nestedobjatt--strategy_overrides--pingfederate--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.pingfederate.provisioning.google_workspace`
+
+Read-Only:
+
+- `sync_users` (Boolean)
+
+
+<a id="nestedobjatt--strategy_overrides--pingfederate--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.pingfederate.provisioning.scim`
+
+Read-Only:
+
+- `tokens` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--pingfederate--provisioning--scim--tokens))
+
+<a id="nestedobjatt--strategy_overrides--pingfederate--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.pingfederate.provisioning.scim.tokens`
+
+Read-Only:
+
+- `default_expiry` (Number)
+- `max_allowed_expiry` (Number)
+- `scopes` (Set of String)
+
 
 
 
@@ -207,11 +486,47 @@ Read-Only:
 
 - `connection_config` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--samlp--connection_config))
 - `enabled_features` (List of String)
+- `provisioning` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--samlp--provisioning))
 
 <a id="nestedobjatt--strategy_overrides--samlp--connection_config"></a>
 ### Nested Schema for `strategy_overrides.samlp.connection_config`
 
 Read-Only:
+
+
+
+<a id="nestedobjatt--strategy_overrides--samlp--provisioning"></a>
+### Nested Schema for `strategy_overrides.samlp.provisioning`
+
+Read-Only:
+
+- `google_workspace` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--samlp--provisioning--google_workspace))
+- `scim` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--samlp--provisioning--scim))
+
+<a id="nestedobjatt--strategy_overrides--samlp--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.samlp.provisioning.google_workspace`
+
+Read-Only:
+
+- `sync_users` (Boolean)
+
+
+<a id="nestedobjatt--strategy_overrides--samlp--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.samlp.provisioning.scim`
+
+Read-Only:
+
+- `tokens` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--samlp--provisioning--scim--tokens))
+
+<a id="nestedobjatt--strategy_overrides--samlp--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.samlp.provisioning.scim.tokens`
+
+Read-Only:
+
+- `default_expiry` (Number)
+- `max_allowed_expiry` (Number)
+- `scopes` (Set of String)
+
 
 
 
@@ -223,10 +538,45 @@ Read-Only:
 
 - `connection_config` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--waad--connection_config))
 - `enabled_features` (List of String)
+- `provisioning` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--waad--provisioning))
 
 <a id="nestedobjatt--strategy_overrides--waad--connection_config"></a>
 ### Nested Schema for `strategy_overrides.waad.connection_config`
 
 Read-Only:
+
+
+
+<a id="nestedobjatt--strategy_overrides--waad--provisioning"></a>
+### Nested Schema for `strategy_overrides.waad.provisioning`
+
+Read-Only:
+
+- `google_workspace` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--waad--provisioning--google_workspace))
+- `scim` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--waad--provisioning--scim))
+
+<a id="nestedobjatt--strategy_overrides--waad--provisioning--google_workspace"></a>
+### Nested Schema for `strategy_overrides.waad.provisioning.google_workspace`
+
+Read-Only:
+
+- `sync_users` (Boolean)
+
+
+<a id="nestedobjatt--strategy_overrides--waad--provisioning--scim"></a>
+### Nested Schema for `strategy_overrides.waad.provisioning.scim`
+
+Read-Only:
+
+- `tokens` (List of Object) (see [below for nested schema](#nestedobjatt--strategy_overrides--waad--provisioning--scim--tokens))
+
+<a id="nestedobjatt--strategy_overrides--waad--provisioning--scim--tokens"></a>
+### Nested Schema for `strategy_overrides.waad.provisioning.scim.tokens`
+
+Read-Only:
+
+- `default_expiry` (Number)
+- `max_allowed_expiry` (Number)
+- `scopes` (Set of String)
 
 

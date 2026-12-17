@@ -259,3 +259,490 @@ resource "auth0_connection_profile" "my_profile" {
 	}
 }
 `
+
+const testAccConnectionProfileProvisioningCreate = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	enabled_features = ["scim", "universal_logout", "directory_sync"]
+
+	provisioning {
+		scim {
+			tokens {
+				scopes             = ["get:users", "post:users"]
+				default_expiry     = 900
+				max_allowed_expiry = 3600
+			}
+		}
+
+		google_workspace {
+			sync_users = true
+		}
+	}
+
+	domain_aliases_config {
+		domain_verification = "required"
+	}
+}
+`
+
+const testAccConnectionProfileProvisioningUpdate = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	enabled_features = ["scim", "universal_logout", "directory_sync"]
+
+	provisioning {
+		scim {
+			tokens {
+				scopes         = ["get:users", "patch:users", "delete:users"]
+				default_expiry = 1800
+			}
+		}
+	}
+
+	domain_aliases_config {
+		domain_verification = "none"
+	}
+}
+`
+
+const testAccConnectionProfileProvisioningRemoveDomainAliases = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	enabled_features = ["scim", "universal_logout", "directory_sync"]
+
+	provisioning {
+		scim {
+			tokens {
+				scopes         = ["get:users", "patch:users", "delete:users"]
+				default_expiry = 1800
+			}
+		}
+	}
+}
+`
+
+const testAccConnectionProfileProvisioningRemoveProvisioning = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	enabled_features = ["scim", "universal_logout", "directory_sync"]
+}
+`
+
+// TestAccConnectionProfileProvisioning covers create with provisioning and domain_aliases_config,
+// an update that changes the scopes and expiries and removes google_workspace, and the removal of
+// each block. The tenant needs access to the domain_aliases_config argument (EA only).
+func TestAccConnectionProfileProvisioning(t *testing.T) {
+	const resourceName = "auth0_connection_profile.my_profile"
+
+	acctest.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config: acctest.ParseTestName(testAccConnectionProfileProvisioningCreate, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "enabled_features.#", "3"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "enabled_features.*", "directory_sync"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.0.tokens.0.scopes.#", "2"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "provisioning.0.scim.0.tokens.0.scopes.*", "get:users"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "provisioning.0.scim.0.tokens.0.scopes.*", "post:users"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.0.tokens.0.default_expiry", "900"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.0.tokens.0.max_allowed_expiry", "3600"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.google_workspace.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.google_workspace.0.sync_users", "true"),
+					resource.TestCheckResourceAttr(resourceName, "domain_aliases_config.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "domain_aliases_config.0.domain_verification", "required"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				// Replace the scopes, change one expiry, drop the other and remove google_workspace.
+				Config: acctest.ParseTestName(testAccConnectionProfileProvisioningUpdate, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.0.tokens.0.scopes.#", "3"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "provisioning.0.scim.0.tokens.0.scopes.*", "patch:users"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "provisioning.0.scim.0.tokens.0.scopes.*", "delete:users"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.0.tokens.0.default_expiry", "1800"),
+					// An expiry that is not set is 0 in the state.
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.0.tokens.0.max_allowed_expiry", "0"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.google_workspace.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "domain_aliases_config.0.domain_verification", "none"),
+				),
+			},
+			{
+				// Removing domain_aliases_config removes the setting.
+				Config: acctest.ParseTestName(testAccConnectionProfileProvisioningRemoveDomainAliases, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "domain_aliases_config.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.0.tokens.0.scopes.#", "3"),
+				),
+			},
+			{
+				// Removing provisioning keeps the remote value, because the block is computed.
+				Config: acctest.ParseTestName(testAccConnectionProfileProvisioningRemoveProvisioning, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "provisioning.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.0.tokens.0.scopes.#", "3"),
+					resource.TestCheckResourceAttr(resourceName, "domain_aliases_config.#", "0"),
+				),
+			},
+		},
+	})
+}
+
+const testAccConnectionProfileDefaults = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+}
+`
+
+// The configuration that is generated for the imported profile above. An expiry that the API does not
+// return is 0 in the state, so the generated configuration holds 0.
+const testAccConnectionProfileDefaultsGenerated = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	provisioning {
+		scim {
+			tokens {
+				scopes             = ["get:users", "post:users", "patch:users", "delete:users", "put:users"]
+				default_expiry     = 0
+				max_allowed_expiry = 0
+			}
+		}
+	}
+}
+`
+
+// TestAccConnectionProfileDefaults covers the values that the API sets for a profile that only has a name.
+func TestAccConnectionProfileDefaults(t *testing.T) {
+	const resourceName = "auth0_connection_profile.my_profile"
+
+	acctest.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config: acctest.ParseTestName(testAccConnectionProfileDefaults, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "enabled_features.#", "3"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "enabled_features.*", "scim"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "enabled_features.*", "universal_logout"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "enabled_features.*", "directory_sync"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.0.tokens.0.scopes.#", "5"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.0.tokens.0.default_expiry", "0"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.0.tokens.0.max_allowed_expiry", "0"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.google_workspace.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "domain_aliases_config.#", "0"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				// The expiries of 0 are not rejected, and they cause no change.
+				Config:   acctest.ParseTestName(testAccConnectionProfileDefaultsGenerated, t.Name()),
+				PlanOnly: true,
+			},
+		},
+	})
+}
+
+const testAccConnectionProfileOverrideProvisioningCreate = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	strategy_overrides {
+		okta {
+			provisioning {
+				scim {
+					tokens {
+						scopes = ["get:users"]
+					}
+				}
+			}
+		}
+
+		google_apps {
+			provisioning {
+				google_workspace {
+					sync_users = true
+				}
+			}
+		}
+	}
+}
+`
+
+const testAccConnectionProfileOverrideProvisioningUpdate = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	strategy_overrides {
+		okta {
+			provisioning {
+				scim {
+					tokens {
+						scopes         = ["get:users", "post:users"]
+						default_expiry = 900
+					}
+				}
+			}
+		}
+
+		google_apps {
+			provisioning {
+				google_workspace {
+					sync_users = false
+				}
+			}
+		}
+	}
+}
+`
+
+const testAccConnectionProfileOverrideProvisioningRemove = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	strategy_overrides {
+		okta {
+			enabled_features = ["scim"]
+		}
+
+		google_apps {
+			provisioning {
+				google_workspace {
+					sync_users = false
+				}
+			}
+		}
+	}
+}
+`
+
+// TestAccConnectionProfileOverrideProvisioning covers the provisioning of strategy overrides:
+// create, import, update and removal.
+func TestAccConnectionProfileOverrideProvisioning(t *testing.T) {
+	const resourceName = "auth0_connection_profile.my_profile"
+
+	acctest.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config: acctest.ParseTestName(testAccConnectionProfileOverrideProvisioningCreate, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.provisioning.0.scim.0.tokens.0.scopes.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.provisioning.0.google_workspace.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.google_apps.0.provisioning.0.google_workspace.0.sync_users", "true"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.google_apps.0.provisioning.0.scim.#", "0"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: acctest.ParseTestName(testAccConnectionProfileOverrideProvisioningUpdate, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.provisioning.0.scim.0.tokens.0.scopes.#", "2"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.provisioning.0.scim.0.tokens.0.default_expiry", "900"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.google_apps.0.provisioning.0.google_workspace.0.sync_users", "false"),
+				),
+			},
+			{
+				// Removing the provisioning of an override removes it, because the block is not computed.
+				Config: acctest.ParseTestName(testAccConnectionProfileOverrideProvisioningRemove, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.provisioning.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.enabled_features.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.google_apps.0.provisioning.0.google_workspace.0.sync_users", "false"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+const testAccConnectionProfileProvisioningDataSource = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	provisioning {
+		scim {
+			tokens {
+				scopes         = ["get:users", "post:users"]
+				default_expiry = 900
+			}
+		}
+
+		google_workspace {
+			sync_users = true
+		}
+	}
+
+	domain_aliases_config {
+		domain_verification = "optional"
+	}
+
+	strategy_overrides {
+		okta {
+			provisioning {
+				google_workspace {
+					sync_users = false
+				}
+			}
+		}
+	}
+}
+
+data "auth0_connection_profile" "my_profile_ds" {
+	id = auth0_connection_profile.my_profile.id
+}
+`
+
+func TestAccConnectionProfileProvisioningDataSource(t *testing.T) {
+	const dataSourceName = "data.auth0_connection_profile.my_profile_ds"
+
+	acctest.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config: acctest.ParseTestName(testAccConnectionProfileProvisioningDataSource, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(dataSourceName, "provisioning.0.scim.0.tokens.0.scopes.#", "2"),
+					resource.TestCheckResourceAttr(dataSourceName, "provisioning.0.scim.0.tokens.0.default_expiry", "900"),
+					resource.TestCheckResourceAttr(dataSourceName, "provisioning.0.google_workspace.0.sync_users", "true"),
+					resource.TestCheckResourceAttr(dataSourceName, "domain_aliases_config.0.domain_verification", "optional"),
+					resource.TestCheckResourceAttr(dataSourceName, "strategy_overrides.0.okta.0.provisioning.0.google_workspace.0.sync_users", "false"),
+				),
+			},
+		},
+	})
+}
+
+const testAccConnectionProfileEmptyProvisioning = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	provisioning {
+	}
+
+	strategy_overrides {
+		okta {
+			provisioning {
+			}
+		}
+	}
+}
+`
+
+const testAccConnectionProfileNoScopes = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	provisioning {
+		scim {
+			tokens {
+				scopes = []
+			}
+		}
+	}
+}
+`
+
+const testAccConnectionProfileInvalidScope = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	provisioning {
+		scim {
+			tokens {
+				scopes = ["read:users"]
+			}
+		}
+	}
+}
+`
+
+const testAccConnectionProfileInvalidDomainVerification = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	domain_aliases_config {
+		domain_verification = "sometimes"
+	}
+}
+`
+
+const testAccConnectionProfileInvalidEnabledFeature = `
+resource "auth0_connection_profile" "my_profile" {
+	name = "{{.testName}}"
+
+	enabled_features = ["scim", "unknown"]
+}
+`
+
+// TestAccConnectionProfileEmptyProvisioning covers an empty provisioning block, which the API accepts and
+// stores as an empty object, at the root and in a strategy override.
+func TestAccConnectionProfileEmptyProvisioning(t *testing.T) {
+	const resourceName = "auth0_connection_profile.my_profile"
+
+	acctest.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config: acctest.ParseTestName(testAccConnectionProfileEmptyProvisioning, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "provisioning.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.scim.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "provisioning.0.google_workspace.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.provisioning.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.provisioning.0.scim.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "strategy_overrides.0.okta.0.provisioning.0.google_workspace.#", "0"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// TestAccConnectionProfileInvalidProvisioning covers the arguments that the provider rejects at plan time.
+func TestAccConnectionProfileInvalidProvisioning(t *testing.T) {
+	acctest.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config:      acctest.ParseTestName(testAccConnectionProfileNoScopes, t.Name()),
+				ExpectError: regexp.MustCompile(`requires 1 item minimum`),
+			},
+			{
+				Config:      acctest.ParseTestName(testAccConnectionProfileInvalidScope, t.Name()),
+				ExpectError: regexp.MustCompile(`expected .* to be one of`),
+			},
+			{
+				Config:      acctest.ParseTestName(testAccConnectionProfileInvalidDomainVerification, t.Name()),
+				ExpectError: regexp.MustCompile(`expected .*domain_verification to be one of`),
+			},
+			{
+				Config:      acctest.ParseTestName(testAccConnectionProfileInvalidEnabledFeature, t.Name()),
+				ExpectError: regexp.MustCompile(`expected .*enabled_features\.1 to be one of`),
+			},
+		},
+	})
+}

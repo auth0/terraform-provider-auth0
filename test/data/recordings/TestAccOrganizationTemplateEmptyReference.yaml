@@ -1,0 +1,38 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 218
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"name":"Acceptance Test TestAccOrganizationTemplateEmptyReference r1","organization_deletion_behavior":"allow","enforce_permission_ceiling":false,"enforce_self_assignment_restriction":false,"connection_profile_id":""}'
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/v3.14.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organization-templates
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 260
+        uncompressed: false
+        body: '{"statusCode":400,"error":"Bad Request","message":"Payload validation error: ''Object didn''t pass validation for format connection-profile-id: '' on property connection_profile_id (The connection profile to apply to new connections).","errorCode":"invalid_body"}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 400 Bad Request
+        code: 400
+        duration: 314.096458ms

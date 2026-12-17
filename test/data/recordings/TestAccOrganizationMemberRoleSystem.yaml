@@ -1,0 +1,684 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 146
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"name":"Acceptance Test - testaccorganizationmemberrolesystem","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/my-org/"}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 740
+        uncompressed: false
+        body: '{"id":"6b224ed70e5bca3aac60a3bd","name":"Auth0 My Organization API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/my-org/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"require_client_grant"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"read:my_org:configuration","description":"Read organization configuration for a client"}],"is_system":true,"enforce_policies":true,"token_dialect":"rfc9068_profile","proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 201 Created
+        code: 201
+        duration: 733.786709ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b224ed70e5bca3aac60a3bd
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b224ed70e5bca3aac60a3bd","name":"Auth0 My Organization API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/my-org/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"require_client_grant"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"read:my_org:configuration","description":"Read organization configuration for a client"},{"value":"read:my_org:details","description":"Read organization details for a client"},{"value":"update:my_org:details","description":"Update organization details for a client"},{"value":"create:my_org:identity_providers","description":"Create identity provider for organization"},{"value":"read:my_org:identity_providers","description":"Read identity providers for organization"},{"value":"update:my_org:identity_providers","description":"Update identity provider for organization"},{"value":"delete:my_org:identity_providers","description":"Delete identity provider for organization"},{"value":"update:my_org:identity_providers_detach","description":"Detach identity provider from organization"},{"value":"create:my_org:identity_providers_domains","description":"Associate organization domain with identity provider"},{"value":"delete:my_org:identity_providers_domains","description":"Remove organization domain from identity provider"},{"value":"read:my_org:identity_providers_scim_tokens","description":"List the Provisioning SCIM tokens for this identity provider"},{"value":"create:my_org:identity_providers_scim_tokens","description":"Create a Provisioning SCIM token for this identity provider"},{"value":"delete:my_org:identity_providers_scim_tokens","description":"Delete a Provisioning SCIM configuration for an identity provider"},{"value":"create:my_org:identity_providers_provisioning","description":"Create Provisioning configuration for identity provider"},{"value":"read:my_org:identity_providers_provisioning","description":"Read Provisioning configuration for identity provider"},{"value":"update:my_org:identity_providers_provisioning","description":"Update Provisioning configuration for identity provider"},{"value":"delete:my_org:identity_providers_provisioning","description":"Delete Provisioning configuration for identity provider"},{"value":"read:my_org:domains","description":"Read domains for organization"},{"value":"delete:my_org:domains","description":"Delete domain for organization"},{"value":"create:my_org:domains","description":"Create domain for organization"},{"value":"update:my_org:domains","description":"Update domain for organization"},{"value":"read:my_org:member_invitations","description":"Read member invitations for organization"},{"value":"create:my_org:member_invitations","description":"Create member invitations for organization"},{"value":"delete:my_org:member_invitations","description":"Delete member invitations for organization"},{"value":"read:my_org:member_roles","description":"List roles assigned to an organization member"},{"value":"delete:my_org:member_roles","description":"Unassign roles from an organization member"},{"value":"create:my_org:member_roles","description":"Assign roles to an organization member"},{"value":"read:my_org:members","description":"List members in an organization"},{"value":"delete:my_org:memberships","description":"Remove a member (delete membership) from an organization without deleting the underlying user"},{"value":"read:my_org:user_stores","description":"Read user stores for an organization"},{"value":"delete:my_org:organizations","description":"Delete organization for a client"},{"value":"create:my_org:identity_providers_tests","description":"Start a test of an identity provider"},{"value":"read:my_org:identity_providers_tests","description":"Read the result of an identity provider test"}],"is_system":true,"enforce_policies":true,"token_dialect":"rfc9068_profile","proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 620.262625ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 124
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"connection":"Initial-Connection","email":"testaccorganizationmemberrolesystem@auth0.com","password":"Zx9!kQ2#vLm8@Rt5pW"}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/users
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 566
+        uncompressed: false
+        body: '{"user_id":"auth0|6b224ed8904876d19d4cfc55","created_at":"2026-12-16T08:42:00.828Z","email":"testaccorganizationmemberrolesystem@auth0.com","email_verified":false,"identities":[{"connection":"Initial-Connection","user_id":"6b224ed8904876d19d4cfc55","provider":"auth0","isSocial":false}],"name":"testaccorganizationmemberrolesystem@auth0.com","nickname":"testaccorganizationmemberrolesystem","picture":"https://s.gravatar.com/avatar/8b80d0197cea79242496f3572178f0e5?s=480&r=pg&d=https%3A%2F%2Fcdn.auth0.com%2Favatars%2Fte.png","updated_at":"2026-12-16T08:42:00.837Z"}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 201 Created
+        code: 201
+        duration: 1.153897584s
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/users/auth0%7C6b224ed8904876d19d4cfc55
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 566
+        uncompressed: false
+        body: '{"user_id":"auth0|6b224ed8904876d19d4cfc55","created_at":"2026-12-16T08:42:00.828Z","email":"testaccorganizationmemberrolesystem@auth0.com","email_verified":false,"identities":[{"connection":"Initial-Connection","user_id":"6b224ed8904876d19d4cfc55","provider":"auth0","isSocial":false}],"name":"testaccorganizationmemberrolesystem@auth0.com","nickname":"testaccorganizationmemberrolesystem","picture":"https://s.gravatar.com/avatar/8b80d0197cea79242496f3572178f0e5?s=480&r=pg&d=https%3A%2F%2Fcdn.auth0.com%2Favatars%2Fte.png","updated_at":"2026-12-16T08:42:00.837Z"}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 606.617417ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 109
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"name":"some-org-testaccorganizationmemberrolesystem","display_name":"testaccorganizationmemberrolesystem"}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 206
+        uncompressed: false
+        body: '{"id":"org_AC2tAobY0uDIOC0D","display_name":"testaccorganizationmemberrolesystem","name":"some-org-testaccorganizationmemberrolesystem","third_party_client_access":"block","is_app_entitlement_active":false}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 201 Created
+        code: 201
+        duration: 786.971667ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_AC2tAobY0uDIOC0D
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 206
+        uncompressed: false
+        body: '{"id":"org_AC2tAobY0uDIOC0D","name":"some-org-testaccorganizationmemberrolesystem","display_name":"testaccorganizationmemberrolesystem","third_party_client_access":"block","is_app_entitlement_active":false}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 685.876625ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 47
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"members":["auth0|6b224ed8904876d19d4cfc55"]}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_AC2tAobY0uDIOC0D/members
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 204 No Content
+        code: 204
+        duration: 635.465625ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_AC2tAobY0uDIOC0D/members?fields=user_id&include_fields=true&include_totals=true&per_page=50&take=100
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 58
+        uncompressed: false
+        body: '{"members":[{"user_id":"auth0|6b224ed8904876d19d4cfc55"}]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 663.814584ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 38
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"roles":["rol_sys_org_super_admin"]}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_AC2tAobY0uDIOC0D/members/auth0%7C6b224ed8904876d19d4cfc55/roles
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 204 No Content
+        code: 204
+        duration: 660.332833ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_AC2tAobY0uDIOC0D/members/auth0%7C6b224ed8904876d19d4cfc55/roles?include_totals=true&page=0&per_page=100
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 191
+        uncompressed: false
+        body: '{"roles":[{"id":"rol_sys_org_super_admin","name":"Organization Super Admin","description":"Auth0-managed role granting all My Organization API permissions."}],"start":0,"limit":100,"total":1}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 698.279417ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b224ed70e5bca3aac60a3bd
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"6b224ed70e5bca3aac60a3bd","name":"Auth0 My Organization API","identifier":"https://terraform-provider-auth0-dev.eu.auth0.com/my-org/","allow_offline_access":true,"skip_consent_for_verifiable_first_party_clients":true,"subject_type_authorization":{"client":{"policy":"require_client_grant"},"user":{"policy":"require_client_grant"}},"token_lifetime":600,"token_lifetime_for_web":600,"signing_alg":"RS256","scopes":[{"value":"read:my_org:configuration","description":"Read organization configuration for a client"},{"value":"read:my_org:details","description":"Read organization details for a client"},{"value":"update:my_org:details","description":"Update organization details for a client"},{"value":"create:my_org:identity_providers","description":"Create identity provider for organization"},{"value":"read:my_org:identity_providers","description":"Read identity providers for organization"},{"value":"update:my_org:identity_providers","description":"Update identity provider for organization"},{"value":"delete:my_org:identity_providers","description":"Delete identity provider for organization"},{"value":"update:my_org:identity_providers_detach","description":"Detach identity provider from organization"},{"value":"create:my_org:identity_providers_domains","description":"Associate organization domain with identity provider"},{"value":"delete:my_org:identity_providers_domains","description":"Remove organization domain from identity provider"},{"value":"read:my_org:identity_providers_scim_tokens","description":"List the Provisioning SCIM tokens for this identity provider"},{"value":"create:my_org:identity_providers_scim_tokens","description":"Create a Provisioning SCIM token for this identity provider"},{"value":"delete:my_org:identity_providers_scim_tokens","description":"Delete a Provisioning SCIM configuration for an identity provider"},{"value":"create:my_org:identity_providers_provisioning","description":"Create Provisioning configuration for identity provider"},{"value":"read:my_org:identity_providers_provisioning","description":"Read Provisioning configuration for identity provider"},{"value":"update:my_org:identity_providers_provisioning","description":"Update Provisioning configuration for identity provider"},{"value":"delete:my_org:identity_providers_provisioning","description":"Delete Provisioning configuration for identity provider"},{"value":"read:my_org:domains","description":"Read domains for organization"},{"value":"delete:my_org:domains","description":"Delete domain for organization"},{"value":"create:my_org:domains","description":"Create domain for organization"},{"value":"update:my_org:domains","description":"Update domain for organization"},{"value":"read:my_org:member_invitations","description":"Read member invitations for organization"},{"value":"create:my_org:member_invitations","description":"Create member invitations for organization"},{"value":"delete:my_org:member_invitations","description":"Delete member invitations for organization"},{"value":"read:my_org:member_roles","description":"List roles assigned to an organization member"},{"value":"delete:my_org:member_roles","description":"Unassign roles from an organization member"},{"value":"create:my_org:member_roles","description":"Assign roles to an organization member"},{"value":"read:my_org:members","description":"List members in an organization"},{"value":"delete:my_org:memberships","description":"Remove a member (delete membership) from an organization without deleting the underlying user"},{"value":"read:my_org:user_stores","description":"Read user stores for an organization"},{"value":"delete:my_org:organizations","description":"Delete organization for a client"},{"value":"create:my_org:identity_providers_tests","description":"Start a test of an identity provider"},{"value":"read:my_org:identity_providers_tests","description":"Read the result of an identity provider test"}],"is_system":true,"enforce_policies":true,"token_dialect":"rfc9068_profile","proof_of_possession":{"mechanism":"dpop","required":false},"authorization_policy":{"policy_id":"019b76da-a800-73c9-b656-b349ae415c17"}}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 638.157708ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/users/auth0%7C6b224ed8904876d19d4cfc55
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 566
+        uncompressed: false
+        body: '{"user_id":"auth0|6b224ed8904876d19d4cfc55","created_at":"2026-12-16T08:42:00.828Z","email":"testaccorganizationmemberrolesystem@auth0.com","email_verified":false,"identities":[{"connection":"Initial-Connection","user_id":"6b224ed8904876d19d4cfc55","provider":"auth0","isSocial":false}],"name":"testaccorganizationmemberrolesystem@auth0.com","nickname":"testaccorganizationmemberrolesystem","picture":"https://s.gravatar.com/avatar/8b80d0197cea79242496f3572178f0e5?s=480&r=pg&d=https%3A%2F%2Fcdn.auth0.com%2Favatars%2Fte.png","updated_at":"2026-12-16T08:42:00.837Z"}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 617.201708ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_AC2tAobY0uDIOC0D
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 206
+        uncompressed: false
+        body: '{"id":"org_AC2tAobY0uDIOC0D","name":"some-org-testaccorganizationmemberrolesystem","display_name":"testaccorganizationmemberrolesystem","third_party_client_access":"block","is_app_entitlement_active":false}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 673.017208ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_AC2tAobY0uDIOC0D/members?fields=user_id&include_fields=true&include_totals=true&per_page=50&take=100
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 58
+        uncompressed: false
+        body: '{"members":[{"user_id":"auth0|6b224ed8904876d19d4cfc55"}]}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 620.627084ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_AC2tAobY0uDIOC0D/members/auth0%7C6b224ed8904876d19d4cfc55/roles?include_totals=true&page=0&per_page=100
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 191
+        uncompressed: false
+        body: '{"roles":[{"id":"rol_sys_org_super_admin","name":"Organization Super Admin","description":"Auth0-managed role granting all My Organization API permissions."}],"start":0,"limit":100,"total":1}'
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 200 OK
+        code: 200
+        duration: 663.819709ms
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 38
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"roles":["rol_sys_org_super_admin"]}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_AC2tAobY0uDIOC0D/members/auth0%7C6b224ed8904876d19d4cfc55/roles
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 204 No Content
+        code: 204
+        duration: 703.920625ms
+    - id: 16
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 47
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"members":["auth0|6b224ed8904876d19d4cfc55"]}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_AC2tAobY0uDIOC0D/members
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 204 No Content
+        code: 204
+        duration: 616.505125ms
+    - id: 17
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/organizations/org_AC2tAobY0uDIOC0D
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 204 No Content
+        code: 204
+        duration: 671.625334ms
+    - id: 18
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/users/auth0%7C6b224ed8904876d19d4cfc55
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 204 No Content
+        code: 204
+        duration: 1.094246167s
+    - id: 19
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: terraform-provider-auth0-dev.eu.auth0.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            User-Agent:
+                - Go-Auth0/1.55.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/resource-servers/6b224ed70e5bca3aac60a3bd
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Content-Type:
+                - application/json; charset=utf-8
+        status: 204 No Content
+        code: 204
+        duration: 683.643208ms

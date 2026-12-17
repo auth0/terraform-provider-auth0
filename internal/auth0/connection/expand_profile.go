@@ -5,6 +5,7 @@ import (
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 
+	internalSchema "github.com/auth0/terraform-provider-auth0/internal/schema"
 	"github.com/auth0/terraform-provider-auth0/internal/value"
 )
 
@@ -113,6 +114,9 @@ func expandConnectionProfile(data *schema.ResourceData) *management.CreateConnec
 	if resourceApp, ok := expandConnectionProfileCrossAppAccessResourceApp(config); ok {
 		profile.CrossAppAccessResourceApp = resourceApp
 	}
+
+	profile.Provisioning = expandConnectionProfileProvisioning(config.GetAttr("provisioning"))
+	profile.DomainAliasesConfig = expandConnectionProfileDomainAliasesConfig(config.GetAttr("domain_aliases_config"))
 
 	return profile
 }
@@ -226,6 +230,19 @@ func expandConnectionProfileForUpdate(data *schema.ResourceData) *management.Upd
 		profile.SetCrossAppAccessResourceApp(nil)
 	}
 
+	// The API replaces provisioning as a whole, so it is sent with all its parts, and only when it
+	// changed. Provisioning is Computed, so a block that is not in the configuration keeps its
+	// remote value and nothing is sent for it.
+	if data.HasChange("provisioning") {
+		profile.Provisioning = expandConnectionProfileProvisioning(config.GetAttr("provisioning"))
+	}
+
+	// The API rejects the key with a 403 when the tenant has no access to it, even as null. So it is
+	// sent only when the block changed. A removed block sends null.
+	if data.HasChange("domain_aliases_config") {
+		profile.SetDomainAliasesConfig(expandConnectionProfileDomainAliasesConfig(config.GetAttr("domain_aliases_config")))
+	}
+
 	return profile
 }
 
@@ -244,6 +261,8 @@ func expandConnectionProfileStrategyOverride(elem cty.Value) *management.Connect
 			override.SetEnabledFeatures(&enabledFeatures)
 		}
 	}
+
+	override.Provisioning = expandStrategyOverrideProvisioning(elem.GetAttr("provisioning"))
 
 	// Expand connection_config.
 	elem.GetAttr("connection_config").ForEachElement(func(_ cty.Value, _ cty.Value) (stop bool) {
@@ -289,4 +308,80 @@ func expandConnectionProfileCrossAppAccessResourceApp(config cty.Value) (*manage
 	})
 
 	return resourceApp, resourceApp != nil
+}
+
+func expandConnectionProfileProvisioning(list cty.Value) *management.ConnectionProfileProvisioning {
+	scim, googleWorkspace, ok := expandProvisioningParts(list)
+	if !ok {
+		return nil
+	}
+
+	return &management.ConnectionProfileProvisioning{SCIM: scim, GoogleWorkspace: googleWorkspace}
+}
+
+func expandStrategyOverrideProvisioning(list cty.Value) *management.ConnectionProfileStrategyOverridesProvisioning {
+	scim, googleWorkspace, ok := expandProvisioningParts(list)
+	if !ok {
+		return nil
+	}
+
+	return &management.ConnectionProfileStrategyOverridesProvisioning{SCIM: scim, GoogleWorkspace: googleWorkspace}
+}
+
+// expandProvisioningParts reads the sub-blocks of a provisioning block. It returns nil for the
+// parts that are not in the configuration, and false when there is no provisioning block at all.
+func expandProvisioningParts(list cty.Value) (
+	*management.ConnectionProfileProvisioningSCIM,
+	*management.ConnectionProfileProvisioningGoogleWorkspace,
+	bool,
+) {
+	block := value.FirstBlock(list)
+	if !value.IsSet(block) {
+		return nil, nil, false
+	}
+
+	var (
+		scim            *management.ConnectionProfileProvisioningSCIM
+		googleWorkspace *management.ConnectionProfileProvisioningGoogleWorkspace
+	)
+
+	if scimBlock := value.FirstBlock(block.GetAttr("scim")); value.IsSet(scimBlock) {
+		tokensBlock := value.FirstBlock(scimBlock.GetAttr("tokens"))
+
+		tokens := &management.ConnectionProfileProvisioningSCIMTokens{
+			Scopes: internalSchema.ToEnumSlice[management.ConnectionProfileProvisioningSCIMTokenScopeEnum](
+				value.SortedStrings(tokensBlock.GetAttr("scopes"))...,
+			),
+		}
+
+		if defaultExpiry := value.Int(tokensBlock.GetAttr("default_expiry")); defaultExpiry != nil {
+			tokens.DefaultExpiry = &defaultExpiry
+		}
+		if maxAllowedExpiry := value.Int(tokensBlock.GetAttr("max_allowed_expiry")); maxAllowedExpiry != nil {
+			tokens.MaxAllowedExpiry = &maxAllowedExpiry
+		}
+
+		scim = &management.ConnectionProfileProvisioningSCIM{Tokens: tokens}
+	}
+
+	if googleWorkspaceBlock := value.FirstBlock(block.GetAttr("google_workspace")); value.IsSet(googleWorkspaceBlock) {
+		googleWorkspace = &management.ConnectionProfileProvisioningGoogleWorkspace{
+			SyncUsers: googleWorkspaceBlock.GetAttr("sync_users").True(),
+		}
+	}
+
+	return scim, googleWorkspace, true
+}
+
+func expandConnectionProfileDomainAliasesConfig(list cty.Value) *management.ConnectionProfileDomainAliasesConfig {
+	block := value.FirstBlock(list)
+	if !value.IsSet(block) {
+		return nil
+	}
+
+	return &management.ConnectionProfileDomainAliasesConfig{
+		DomainVerification: management.ConnectionProfileDomainAliasesConfigDomainVerificationEnum(
+			block.GetAttr("domain_verification").AsString(),
+		),
+	}
 }

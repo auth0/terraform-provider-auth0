@@ -36,7 +36,8 @@ func dataSourceSchema() map[string]*schema.Schema {
 	dataSourceSchema["type"].Description = "The type of the role, either `tenant` or `organization`. " +
 		"Only used to narrow down the search when looking the role up by `name`. (EA only)"
 	dataSourceSchema["owner_id"].Description = "The ID of the organization owning the role. Only used to " +
-		"narrow down the search when looking the role up by `name`, alongside a `type` of `organization`. (EA only)"
+		"narrow down the search when looking the role up by `name`, alongside a `type` of `organization`. " +
+		"Set it to `auth0` to find a System Role, which Auth0 manages. (EA only)"
 	dataSourceSchema["owner_id"].RequiredWith = []string{"type"}
 
 	dataSourceSchema["skip_permissions"] = &schema.Schema{

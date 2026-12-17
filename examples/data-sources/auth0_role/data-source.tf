@@ -16,3 +16,20 @@ data "auth0_role" "some-organization-role-by-name" {
   type     = "organization"
   owner_id = "org_abcdefghkijklmn"
 }
+
+# An Auth0 System Role loaded using its ID. Auth0 creates the role together with
+# the My Organization API, so it is read after the resource server. (EA only)
+data "auth0_role" "system-role-by-id" {
+  depends_on = [auth0_resource_server.my_org]
+
+  role_id = "rol_sys_org_super_admin"
+}
+
+# An Auth0 System Role loaded using its name. The owner is `auth0`. (EA only)
+data "auth0_role" "system-role-by-name" {
+  depends_on = [auth0_resource_server.my_org]
+
+  name     = "Organization Super Admin"
+  type     = "organization"
+  owner_id = "auth0"
+}

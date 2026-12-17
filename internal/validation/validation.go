@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"time"
 )
 
 // dynamicLoginURIPlaceholderRegex matches the Auth0-documented placeholder
@@ -122,6 +123,26 @@ func IsAgentID(i interface{}, key string) ([]string, []error) {
 
 	if !agentIDRegex.MatchString(v) {
 		return nil, []error{fmt.Errorf("expected %q to be an agent ID in the format agt_<22 characters>, got %q", key, v)}
+	}
+
+	return nil, nil
+}
+
+// IsPositiveDuration is a validation func that checks that the given value is a
+// Go duration string greater than zero, such as "30s" or "10m".
+func IsPositiveDuration(i interface{}, key string) ([]string, []error) {
+	v, ok := i.(string)
+	if !ok {
+		return nil, []error{fmt.Errorf("expected type of %q to be string", key)}
+	}
+
+	d, err := time.ParseDuration(v)
+	if err != nil {
+		return nil, []error{fmt.Errorf("expected %q to be a duration such as \"30s\" or \"10m\", got %q", key, v)}
+	}
+
+	if d <= 0 {
+		return nil, []error{fmt.Errorf("expected %q to be greater than zero, got %q", key, v)}
 	}
 
 	return nil, nil

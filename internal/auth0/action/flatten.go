@@ -14,6 +14,7 @@ func flattenAction(data *schema.ResourceData, action *management.Action) error {
 		data.Set("dependencies", flattenActionDependencies(action.GetDependencies())),
 		data.Set("runtime", action.GetRuntime()),
 		data.Set("modules", flattenActionModulesForAction(data, action.GetModules())),
+		data.Set("secrets", flattenActionSecrets(action.GetSecrets())),
 		data.Set("status", action.GetStatus()),
 	)
 
@@ -121,4 +122,18 @@ func flattenTriggerBindingActions(bindings []*management.ActionBinding) []interf
 	}
 
 	return triggerBindingActions
+}
+
+// flattenActionSecrets persists the secret names returned by the API. The API
+// never returns secret values, so only the names are set.
+func flattenActionSecrets(secrets []management.ActionSecret) []interface{} {
+	var actionSecrets []interface{}
+
+	for _, secret := range secrets {
+		actionSecrets = append(actionSecrets, map[string]interface{}{
+			"name": secret.GetName(),
+		})
+	}
+
+	return actionSecrets
 }

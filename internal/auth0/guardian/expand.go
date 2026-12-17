@@ -18,11 +18,14 @@ func updatePolicy(ctx context.Context, data *schema.ResourceData, api *managemen
 		return nil
 	}
 
-	multiFactorPolicies := management.MultiFactorPolicies{}
+	policy := data.GetRawConfig().GetAttr("policy")
+	if policy.IsNull() {
+		return nil
+	}
 
-	policy := data.Get("policy").(string)
-	if policy != "never" {
-		multiFactorPolicies = append(multiFactorPolicies, policy)
+	multiFactorPolicies := management.MultiFactorPolicies{}
+	if policy.AsString() != "never" {
+		multiFactorPolicies = append(multiFactorPolicies, policy.AsString())
 	}
 
 	// If the policy is "never" then the slice needs to be empty.
@@ -34,8 +37,12 @@ func updateEmailFactor(ctx context.Context, data *schema.ResourceData, api *mana
 		return nil
 	}
 
-	enabled := data.Get("email").(bool)
-	return api.Guardian.MultiFactor.Email.Enable(ctx, enabled)
+	enabled := data.GetRawConfig().GetAttr("email")
+	if enabled.IsNull() {
+		return nil
+	}
+
+	return api.Guardian.MultiFactor.Email.Enable(ctx, enabled.True())
 }
 
 func updateOTPFactor(ctx context.Context, data *schema.ResourceData, api *management.Management) error {
@@ -43,8 +50,12 @@ func updateOTPFactor(ctx context.Context, data *schema.ResourceData, api *manage
 		return nil
 	}
 
-	enabled := data.Get("otp").(bool)
-	return api.Guardian.MultiFactor.OTP.Enable(ctx, enabled)
+	enabled := data.GetRawConfig().GetAttr("otp")
+	if enabled.IsNull() {
+		return nil
+	}
+
+	return api.Guardian.MultiFactor.OTP.Enable(ctx, enabled.True())
 }
 
 func updateRecoveryCodeFactor(ctx context.Context, data *schema.ResourceData, api *management.Management) error {
@@ -52,8 +63,12 @@ func updateRecoveryCodeFactor(ctx context.Context, data *schema.ResourceData, ap
 		return nil
 	}
 
-	enabled := data.Get("recovery_code").(bool)
-	return api.Guardian.MultiFactor.RecoveryCode.Enable(ctx, enabled)
+	enabled := data.GetRawConfig().GetAttr("recovery_code")
+	if enabled.IsNull() {
+		return nil
+	}
+
+	return api.Guardian.MultiFactor.RecoveryCode.Enable(ctx, enabled.True())
 }
 
 func updatePhoneFactor(ctx context.Context, data *schema.ResourceData, api *management.Management) error {

@@ -65,6 +65,7 @@ func removeSensitiveDataFromRecordings(t *testing.T, recorderTransport *recorder
 
 			redactSensitiveDataInSigningKeys(t, i, domain)
 			redactSensitiveDataInClient(t, i, domain)
+			redactSensitiveDataInMetricStream(t, i, domain)
 			redactDomain(i, domain)
 
 			return nil
@@ -226,6 +227,37 @@ func redactSensitiveDataInClient(t *testing.T, i *cassette.Interaction, domain s
 
 		i.Response.Body = string(clientBody)
 	}
+}
+
+// redactSensitiveDataInMetricStream redacts the destination `api_key` in the request body of a metric stream.
+// The API never returns the key, so only requests carry it.
+func redactSensitiveDataInMetricStream(t *testing.T, i *cassette.Interaction, domain string) {
+	baseURL := "https://" + domain + "/api/v2/metric-streams"
+	urlPath := strings.Split(i.Request.URL, "?")[0] // Strip query params.
+
+	if urlPath != baseURL && !strings.HasPrefix(urlPath, baseURL+"/") {
+		return
+	}
+
+	if !strings.Contains(i.Request.Body, `"api_key"`) {
+		return
+	}
+
+	var body map[string]interface{}
+	require.NoError(t, json.Unmarshal([]byte(i.Request.Body), &body))
+
+	destination, _ := body["destination"].(map[string]interface{})
+	configuration, _ := destination["configuration"].(map[string]interface{})
+	if _, ok := configuration["api_key"]; !ok {
+		return
+	}
+
+	configuration["api_key"] = "[REDACTED]"
+
+	redactedBody, err := json.Marshal(body)
+	require.NoError(t, err)
+
+	i.Request.Body = string(redactedBody)
 }
 
 func redactSensitiveDataInSigningKeys(t *testing.T, i *cassette.Interaction, domain string) {

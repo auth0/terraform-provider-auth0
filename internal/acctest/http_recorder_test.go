@@ -1,6 +1,7 @@
 package acctest
 
 import (
+	"net/http"
 	"strings"
 	"testing"
 
@@ -118,4 +119,70 @@ func TestRedactDomain(t *testing.T) {
 		`{"tenant":"`+recordingsTenant+`","jwt_configuration":{"alg":"RS256","lifetime_in_seconds":36000}}`,
 		interaction.Response.Body,
 	)
+}
+
+func TestRedactSensitiveDataInMetricStream(t *testing.T) {
+	const domain = "tenant.test-env.auth0c.com"
+
+	t.Run("redacts the key in a create request", func(t *testing.T) {
+		interaction := &cassette.Interaction{
+			Request: cassette.Request{
+				Method: http.MethodPost,
+				URL:    "https://" + domain + "/api/v2/metric-streams",
+				Body: `{"name":"stream","destination":{"type":"otlp",` +
+					`"configuration":{"endpoint":"https://otlp.example.com","api_key":"super-secret"}}}`,
+			},
+		}
+
+		redactSensitiveDataInMetricStream(t, interaction, domain)
+
+		assert.NotContains(t, interaction.Request.Body, "super-secret")
+		assert.JSONEq(t,
+			`{"name":"stream","destination":{"type":"otlp",`+
+				`"configuration":{"endpoint":"https://otlp.example.com","api_key":"[REDACTED]"}}}`,
+			interaction.Request.Body,
+		)
+	})
+
+	t.Run("redacts the key in an update request", func(t *testing.T) {
+		interaction := &cassette.Interaction{
+			Request: cassette.Request{
+				Method: http.MethodPatch,
+				URL:    "https://" + domain + "/api/v2/metric-streams/est_aaaaaaaaaaaaaaaaaaaaaa",
+				Body:   `{"destination":{"type":"datadog","configuration":{"site":"datadoghq.com","api_key":"super-secret"}}}`,
+			},
+		}
+
+		redactSensitiveDataInMetricStream(t, interaction, domain)
+
+		assert.NotContains(t, interaction.Request.Body, "super-secret")
+	})
+
+	t.Run("keeps other requests unchanged", func(t *testing.T) {
+		body := `{"name":"client","api_key":"keep"}`
+		interaction := &cassette.Interaction{
+			Request: cassette.Request{
+				Method: http.MethodPost,
+				URL:    "https://" + domain + "/api/v2/clients",
+				Body:   body,
+			},
+		}
+
+		redactSensitiveDataInMetricStream(t, interaction, domain)
+
+		assert.Equal(t, body, interaction.Request.Body)
+	})
+
+	t.Run("keeps a request without a body unchanged", func(t *testing.T) {
+		interaction := &cassette.Interaction{
+			Request: cassette.Request{
+				Method: http.MethodGet,
+				URL:    "https://" + domain + "/api/v2/metric-streams?take=1",
+			},
+		}
+
+		redactSensitiveDataInMetricStream(t, interaction, domain)
+
+		assert.Empty(t, interaction.Request.Body)
+	})
 }

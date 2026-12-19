@@ -38,6 +38,7 @@ import (
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/guardian"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/hook"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/logstream"
+	"github.com/auth0/terraform-provider-auth0/internal/auth0/metricstream"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/organization"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/page"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/portal"
@@ -202,6 +203,7 @@ func New() *schema.Provider {
 			"auth0_guardian":                                 guardian.NewResource(),
 			"auth0_hook":                                     hook.NewResource(),
 			"auth0_log_stream":                               logstream.NewResource(),
+			"auth0_metric_stream":                            metricstream.NewResource(),
 			"auth0_organization":                             organization.NewResource(),
 			"auth0_organization_client":                      organization.NewClientResource(),
 			"auth0_organization_clients":                     organization.NewClientsResource(),
@@ -282,6 +284,7 @@ func New() *schema.Provider {
 			"auth0_flow":                                     flow.NewDataSource(),
 			"auth0_flow_vault_connection":                    flow.NewVaultConnectionDataSource(),
 			"auth0_form":                                     form.NewDataSource(),
+			"auth0_metric_stream":                            metricstream.NewDataSource(),
 			"auth0_organization":                             organization.NewDataSource(),
 			"auth0_organization_role_members":                organization.NewRoleMembersDataSource(),
 			"auth0_organization_role_groups":                 organization.NewRoleGroupsDataSource(),

@@ -34,7 +34,7 @@ var (
 	destinationBlocks     = []string{blockDatadog, blockOtlp, blockCloudWatch}
 	destinationTypeValues = []string{destinationDatadog, destinationOtlp, destinationCloudWatch}
 
-	// destinationTypeBlocks maps each destination type to the block that configures it.
+	// Maps each destination type to the block that configures it.
 	destinationTypeBlocks = map[string]string{
 		destinationDatadog:    blockDatadog,
 		destinationOtlp:       blockOtlp,

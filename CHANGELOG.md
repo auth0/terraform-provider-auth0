@@ -1,5 +1,23 @@
 ## Unreleased
 
+## v1.66.0
+
+FEATURES:
+- `resource/auth0_organization_template` - Add resource to manage organization templates (EA only) ([#1824](https://github.com/auth0/terraform-provider-auth0/pull/1824))
+- `resource/auth0_organization_template_assignment` - Add resource to assign an organization template to an organization (EA only) ([#1824](https://github.com/auth0/terraform-provider-auth0/pull/1824))
+- `data-source/auth0_organization_template` - Add data source to look up an organization template by `template_id` or by the `organization_id` of the organization that uses it (EA only) ([#1824](https://github.com/auth0/terraform-provider-auth0/pull/1824))
+- `data-source/auth0_organization_template_organizations` - Add data source to list the IDs of the organizations that use an organization template (EA only) ([#1824](https://github.com/auth0/terraform-provider-auth0/pull/1824))
+- `resource/auth0_connection_profile` - Add `provisioning` block with `scim.tokens` and `google_workspace.sync_users`, on the profile and on each `strategy_overrides` strategy (EA only) ([#1824](https://github.com/auth0/terraform-provider-auth0/pull/1824))
+- `resource/auth0_connection_profile` - Add `domain_aliases_config` block with `domain_verification` (EA only) ([#1824](https://github.com/auth0/terraform-provider-auth0/pull/1824))
+- `resource/auth0_connection_profile` - Add `directory_sync` as a supported `enabled_features` value (EA only) ([#1824](https://github.com/auth0/terraform-provider-auth0/pull/1824))
+- `data-source/auth0_connection_profile` - Expose `provisioning`, `domain_aliases_config` and `directory_sync` (EA only) ([#1824](https://github.com/auth0/terraform-provider-auth0/pull/1824))
+- `data-source/auth0_role` - Read an Auth0-managed System Role by setting `owner_id` to `auth0` (EA only) ([#1824](https://github.com/auth0/terraform-provider-auth0/pull/1824))
+- `resource/auth0_metric_stream` - Add resource to manage Auth0 Metric Streams that send API request metrics to Datadog, an OTLP endpoint or CloudWatch; any change to `destination` replaces the stream (EA only) ([#1833](https://github.com/auth0/terraform-provider-auth0/pull/1833))
+- `data-source/auth0_metric_stream` - Add data source to look up a metric stream by ID (EA only) ([#1833](https://github.com/auth0/terraform-provider-auth0/pull/1833))
+
+ENHANCEMENTS:
+- `resource/auth0_role` - Reject the import of an Auth0-managed System Role (`owner_id` is `auth0`); use the `auth0_role` data source to read it (EA only) ([#1824](https://github.com/auth0/terraform-provider-auth0/pull/1824))
+
 ## v1.65.0
 
 FEATURES:

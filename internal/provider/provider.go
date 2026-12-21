@@ -40,6 +40,7 @@ import (
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/logstream"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/metricstream"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/organization"
+	"github.com/auth0/terraform-provider-auth0/internal/auth0/organizationtemplate"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/page"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/portal"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/prompt"
@@ -216,6 +217,8 @@ func New() *schema.Provider {
 			"auth0_organization_member_role":                 organization.NewMemberRoleResource(),
 			"auth0_organization_member_roles":                organization.NewMemberRolesResource(),
 			"auth0_organization_members":                     organization.NewMembersResource(),
+			"auth0_organization_template":                    organizationtemplate.NewResource(),
+			"auth0_organization_template_assignment":         organizationtemplate.NewAssignmentResource(),
 			"auth0_network_acl":                              networkacl.NewResource(),
 			"auth0_network_acl_key":                          networkaclkey.NewResource(),
 			"auth0_pages":                                    page.NewResource(),
@@ -288,6 +291,8 @@ func New() *schema.Provider {
 			"auth0_organization":                             organization.NewDataSource(),
 			"auth0_organization_role_members":                organization.NewRoleMembersDataSource(),
 			"auth0_organization_role_groups":                 organization.NewRoleGroupsDataSource(),
+			"auth0_organization_template":                    organizationtemplate.NewDataSource(),
+			"auth0_organization_template_organizations":      organizationtemplate.NewOrganizationsDataSource(),
 			"auth0_organization_client":                      organization.NewClientDataSource(),
 			"auth0_organization_clients":                     organization.NewClientsDataSource(),
 			"auth0_organizations":                            organization.NewOrganizationsDataSource(),

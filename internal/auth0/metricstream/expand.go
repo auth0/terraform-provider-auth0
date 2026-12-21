@@ -196,3 +196,7 @@ func hasBlock(data *schema.ResourceData, block string) bool {
 func missingBlockError(destinationType, block string) error {
 	return fmt.Errorf("destination.%s is required when destination.type is %q", block, destinationType)
 }
+
+func unexpectedBlockError(destinationType, block string) error {
+	return fmt.Errorf("destination.%s must not be set when destination.type is %q", block, destinationType)
+}

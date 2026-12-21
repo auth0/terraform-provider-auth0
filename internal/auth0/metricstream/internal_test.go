@@ -8,6 +8,7 @@ import (
 
 	managementv3 "github.com/auth0/go-auth0/v3/management"
 	"github.com/hashicorp/go-cty/cty"
+	ctyjson "github.com/hashicorp/go-cty/cty/json"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/stretchr/testify/assert"
@@ -364,6 +365,25 @@ func TestDestinationValidation(t *testing.T) {
 		})
 	}
 
+	// The diff reads the raw configuration from the state, because it is not part of the plan.
+	withRawConfig := func(t *testing.T, state *terraform.InstanceState, destination []interface{}) *terraform.InstanceState {
+		t.Helper()
+
+		encoded, err := json.Marshal(map[string]interface{}{
+			"name":          "my-stream",
+			"subscriptions": subscriptionsInput(),
+			"destination":   destination,
+		})
+		require.NoError(t, err)
+
+		raw, err := ctyjson.Unmarshal(encoded, NewResource().CoreConfigSchema().ImpliedType())
+		require.NoError(t, err)
+
+		state.RawConfig = raw
+
+		return state
+	}
+
 	t.Run("one block that matches the type is valid", func(t *testing.T) {
 		resource := NewResource()
 		destination := destinationInput(destinationOtlp, blockOtlp, otlpBlock)
@@ -375,15 +395,18 @@ func TestDestinationValidation(t *testing.T) {
 	})
 
 	t.Run("no block is rejected", func(t *testing.T) {
-		diagnostics := NewResource().Validate(config(destinationInput(destinationOtlp, "", nil)))
-		assert.True(t, diagnostics.HasError())
+		destination := destinationInput(destinationOtlp, "", nil)
+
+		_, err := NewResource().Diff(context.Background(), nil, config(destination), nil)
+		assert.ErrorContains(t, err, "destination.otlp_configuration is required")
 	})
 
 	t.Run("two blocks are rejected", func(t *testing.T) {
 		destination := destinationInput(destinationOtlp, blockOtlp, otlpBlock)
 		destination[0].(map[string]interface{})[blockDatadog] = []interface{}{datadogBlock}
 
-		assert.True(t, NewResource().Validate(config(destination)).HasError())
+		_, err := NewResource().Diff(context.Background(), nil, config(destination), nil)
+		assert.ErrorContains(t, err, "destination.datadog_configuration must not be set")
 	})
 
 	t.Run("a block that does not match the type is rejected", func(t *testing.T) {
@@ -397,6 +420,102 @@ func TestDestinationValidation(t *testing.T) {
 		destination := destinationInput("webhook", blockOtlp, otlpBlock)
 
 		assert.True(t, NewResource().Validate(config(destination)).HasError())
+	})
+
+	// The schema does not require a key, so that the configuration of an imported stream is valid.
+	t.Run("a missing key passes the schema validation", func(t *testing.T) {
+		destination := destinationInput(destinationOtlp, blockOtlp, map[string]interface{}{"endpoint": "https://otlp.example.com"})
+
+		assert.False(t, NewResource().Validate(config(destination)).HasError())
+	})
+
+	t.Run("both keys are rejected", func(t *testing.T) {
+		destination := destinationInput(destinationOtlp, blockOtlp, map[string]interface{}{
+			"endpoint":           "https://otlp.example.com",
+			"api_key":            "key",
+			"api_key_wo":         "key",
+			"api_key_wo_version": 1,
+		})
+
+		assert.True(t, NewResource().Validate(config(destination)).HasError())
+	})
+
+	t.Run("a new stream without a key is rejected", func(t *testing.T) {
+		destination := destinationInput(destinationOtlp, blockOtlp, map[string]interface{}{"endpoint": "https://otlp.example.com"})
+
+		state := withRawConfig(t, &terraform.InstanceState{}, destination)
+
+		_, err := NewResource().Diff(context.Background(), state, config(destination), nil)
+		assert.ErrorContains(t, err, "destination.otlp_configuration must set one of")
+	})
+
+	t.Run("an imported stream without a key is valid until the destination changes", func(t *testing.T) {
+		state := &terraform.InstanceState{
+			ID: "est_aaaaaaaaaaaaaaaaaaaaaa",
+			Attributes: map[string]string{
+				"id":                                 "est_aaaaaaaaaaaaaaaaaaaaaa",
+				"name":                               "my-stream",
+				"status":                             "enabled",
+				"subscriptions.#":                    "1",
+				"destination.#":                      "1",
+				"destination.0.type":                 destinationOtlp,
+				"destination.0.otlp_configuration.#": "1",
+				"destination.0.otlp_configuration.0.endpoint":  "https://otlp.example.com",
+				"destination.0.otlp_configuration.0.protocol":  "http",
+				"destination.0.datadog_configuration.#":        "0",
+				"destination.0.cloudwatch_configuration.#":     "0",
+				"destination.0.otlp_configuration.0.auth_type": "",
+			},
+		}
+
+		unchanged := destinationInput(destinationOtlp, blockOtlp, map[string]interface{}{"endpoint": "https://otlp.example.com"})
+		state.RawConfig = withRawConfig(t, &terraform.InstanceState{}, unchanged).RawConfig
+		_, err := NewResource().Diff(context.Background(), state, config(unchanged), nil)
+		assert.NoError(t, err)
+
+		changed := destinationInput(destinationOtlp, blockOtlp, map[string]interface{}{"endpoint": "https://other.example.com"})
+		state.RawConfig = withRawConfig(t, &terraform.InstanceState{}, changed).RawConfig
+		_, err = NewResource().Diff(context.Background(), state, config(changed), nil)
+		assert.ErrorContains(t, err, "destination.otlp_configuration must set one of")
+	})
+}
+
+func TestValidateAPIKey(t *testing.T) {
+	rawConfig := func(configuration map[string]cty.Value) cty.Value {
+		destination := cty.ObjectVal(map[string]cty.Value{
+			blockOtlp: cty.ListVal([]cty.Value{cty.ObjectVal(configuration)}),
+		})
+
+		return cty.ObjectVal(map[string]cty.Value{"destination": cty.ListVal([]cty.Value{destination})})
+	}
+
+	unset := cty.NullVal(cty.String)
+
+	t.Run("a key is set", func(t *testing.T) {
+		raw := rawConfig(map[string]cty.Value{"api_key": cty.StringVal("key"), "api_key_wo": unset})
+		assert.NoError(t, validateAPIKey(raw, blockOtlp))
+	})
+
+	t.Run("a write-only key is set", func(t *testing.T) {
+		raw := rawConfig(map[string]cty.Value{"api_key": unset, "api_key_wo": cty.StringVal("key")})
+		assert.NoError(t, validateAPIKey(raw, blockOtlp))
+	})
+
+	t.Run("an unknown key counts as set", func(t *testing.T) {
+		raw := rawConfig(map[string]cty.Value{"api_key": cty.UnknownVal(cty.String), "api_key_wo": unset})
+		assert.NoError(t, validateAPIKey(raw, blockOtlp))
+	})
+
+	t.Run("no key is rejected", func(t *testing.T) {
+		raw := rawConfig(map[string]cty.Value{"api_key": unset, "api_key_wo": unset})
+		assert.EqualError(t, validateAPIKey(raw, blockOtlp),
+			"destination.otlp_configuration must set one of `api_key`, `api_key_wo`, but sets none")
+	})
+
+	t.Run("a missing block or configuration is left to the block check", func(t *testing.T) {
+		raw := rawConfig(map[string]cty.Value{"api_key": unset, "api_key_wo": unset})
+		assert.NoError(t, validateAPIKey(raw, blockDatadog))
+		assert.NoError(t, validateAPIKey(cty.NullVal(cty.EmptyObject), blockOtlp))
 	})
 }
 

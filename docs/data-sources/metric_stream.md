@@ -27,7 +27,7 @@ data "auth0_metric_stream" "my_metric_stream" {
 ### Read-Only
 
 - `created_at` (String) The ISO 8601 timestamp when the metric stream was created.
-- `destination` (List of Object) The destination that receives the metrics. Set the `<type>_configuration` block that matches `type`. Changing it replaces the metric stream. (see [below for nested schema](#nestedatt--destination))
+- `destination` (List of Object) The destination that receives the metrics. Set `type` and exactly one `<type>_configuration` block, the one that matches `type`. Changing it replaces the metric stream. (see [below for nested schema](#nestedatt--destination))
 - `name` (String) The name of the metric stream.
 - `status` (String) The status of the metric stream. One of enabled, disabled.
 - `subscriptions` (Set of Object) The metric types this stream is subscribed to. (see [below for nested schema](#nestedatt--subscriptions))

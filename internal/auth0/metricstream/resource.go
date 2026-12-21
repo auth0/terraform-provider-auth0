@@ -2,16 +2,19 @@ package metricstream
 
 import (
 	"context"
+	"fmt"
 	"maps"
 	"strings"
 
 	managementv3 "github.com/auth0/go-auth0/v3/management"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 
 	"github.com/auth0/terraform-provider-auth0/internal/config"
 	internalError "github.com/auth0/terraform-provider-auth0/internal/error"
+	"github.com/auth0/terraform-provider-auth0/internal/value"
 )
 
 const (
@@ -111,7 +114,8 @@ func NewResource() *schema.Resource {
 				ForceNew: true,
 				MaxItems: 1,
 				Description: "The destination that receives the metrics. " +
-					"Set the `<type>_configuration` block that matches `type`. Changing it replaces the metric stream.",
+					"Set `type` and exactly one `<type>_configuration` block, the one that matches `type`. " +
+					"Changing it replaces the metric stream.",
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"type": {
@@ -124,7 +128,7 @@ func NewResource() *schema.Resource {
 						},
 						blockDatadog: destinationBlock(
 							blockDatadog,
-							"Configuration for the Datadog destination. Use it only when `type` is `"+destinationDatadog+"`. "+
+							"Configuration for the Datadog destination. Required when `type` is `"+destinationDatadog+"`, and must not be set otherwise. "+
 								"Any change to this block replaces the metric stream.",
 							map[string]*schema.Schema{
 								"site": {
@@ -137,7 +141,7 @@ func NewResource() *schema.Resource {
 						),
 						blockOtlp: destinationBlock(
 							blockOtlp,
-							"Configuration for the OTLP destination. Use it only when `type` is `"+destinationOtlp+"`. "+
+							"Configuration for the OTLP destination. Required when `type` is `"+destinationOtlp+"`, and must not be set otherwise. "+
 								"Any change to this block replaces the metric stream.",
 							map[string]*schema.Schema{
 								"endpoint": {
@@ -179,7 +183,7 @@ func NewResource() *schema.Resource {
 						),
 						blockCloudWatch: destinationBlock(
 							blockCloudWatch,
-							"Configuration for the CloudWatch destination. Use it only when `type` is `"+destinationCloudWatch+"`. "+
+							"Configuration for the CloudWatch destination. Required when `type` is `"+destinationCloudWatch+"`, and must not be set otherwise. "+
 								"Any change to this block replaces the metric stream.",
 							map[string]*schema.Schema{
 								"region": {
@@ -208,21 +212,27 @@ func NewResource() *schema.Resource {
 }
 
 // destinationBlock returns the block of one destination, with the shared secret fields added to its own fields.
+//
+// The blocks do not use `ExactlyOneOf`. The SDK treats an unused block as set (an empty list is not null)
+// when it generates configuration for an import, so it removes the block that is in use.
+// `validateDestination` checks that exactly one block is set instead.
 func destinationBlock(block, description string, fields map[string]*schema.Schema) *schema.Schema {
 	maps.Copy(fields, apiKeyFields(block))
 
 	return &schema.Schema{
-		Type:         schema.TypeList,
-		Optional:     true,
-		ForceNew:     true,
-		MaxItems:     1,
-		Description:  description,
-		ExactlyOneOf: destinationBlockPaths(),
-		Elem:         &schema.Resource{Schema: fields},
+		Type:        schema.TypeList,
+		Optional:    true,
+		ForceNew:    true,
+		MaxItems:    1,
+		Description: description,
+		Elem:        &schema.Resource{Schema: fields},
 	}
 }
 
 // apiKeyFields returns the secret fields that every destination block shares.
+//
+// Though the key is required for API, its not mentioned here. So a generated config stay valid.
+// `validateDestination` requires a key only when the stream is created or replaced.
 func apiKeyFields(block string) map[string]*schema.Schema {
 	path := func(field string) string { return destinationFieldPath(block, field) }
 
@@ -232,28 +242,29 @@ func apiKeyFields(block string) map[string]*schema.Schema {
 			Optional:  true,
 			Sensitive: true,
 			ForceNew:  true,
-			Description: "The API key of the destination. The API never returns this value. " +
-				"Changing it replaces the metric stream. " +
+			Description: "The API key of the destination. Set either `api_key` or `api_key_wo`. " +
+				"A key is required when the metric stream is created or the destination changes. " +
+				"The API never returns this value. Changing it replaces the metric stream. " +
 				"**Note:** For better security, consider using `api_key_wo` instead to prevent storing the key in Terraform state.",
 			DiffSuppressFunc: suppressSecretDiffAfterImport,
-			ExactlyOneOf:     []string{path("api_key"), path("api_key_wo")},
+			ConflictsWith:    []string{path("api_key_wo")},
 		},
 		"api_key_wo": {
 			Type:      schema.TypeString,
 			Optional:  true,
 			WriteOnly: true,
 			Sensitive: true,
-			Description: "The API key of the destination (write-only). " +
+			Description: "The API key of the destination (write-only). Set either `api_key` or `api_key_wo`, and set `api_key_wo_version` with it. " +
 				"This value is only available during resource creation, and is **not** stored in Terraform state. " +
 				"To use a new key, update the `api_key_wo_version` attribute, which replaces the metric stream.",
-			ExactlyOneOf: []string{path("api_key"), path("api_key_wo")},
-			RequiredWith: []string{path("api_key_wo_version")},
+			ConflictsWith: []string{path("api_key")},
+			RequiredWith:  []string{path("api_key_wo_version")},
 		},
 		"api_key_wo_version": {
 			Type:     schema.TypeInt,
 			Optional: true,
 			ForceNew: true,
-			Description: "Version number for the key. " +
+			Description: "Version number for the key. Required when `api_key_wo` is set. " +
 				"Update this value to use a new `api_key_wo`. Changing it replaces the metric stream.",
 			DiffSuppressFunc: suppressSecretDiffAfterImport,
 			RequiredWith:     []string{path("api_key_wo")},
@@ -265,16 +276,6 @@ func apiKeyFields(block string) map[string]*schema.Schema {
 // for example "destination.0.otlp_configuration.0.endpoint".
 func destinationFieldPath(block, field string) string {
 	return destinationBlockPath(block) + ".0." + field
-}
-
-// destinationBlockPaths returns the paths of all the destination configuration blocks.
-func destinationBlockPaths() []string {
-	paths := make([]string, 0, len(destinationBlocks))
-	for _, block := range destinationBlocks {
-		paths = append(paths, destinationBlockPath(block))
-	}
-
-	return paths
 }
 
 // destinationBlockPath returns the path of a destination configuration block,
@@ -290,8 +291,8 @@ func suppressSecretDiffAfterImport(_, oldValue, _ string, data *schema.ResourceD
 	return data.Id() != "" && (oldValue == "" || oldValue == "0")
 }
 
-// validateDestination checks that the configuration block matches `destination.type`.
-// The schema already makes sure that exactly one configuration block is set.
+// validateDestination checks that exactly one configuration block is set, and that it matches `destination.type`.
+// It also requires an API key when the key is sent to the API.
 func validateDestination(_ context.Context, diff *schema.ResourceDiff, _ interface{}) error {
 	if !diff.NewValueKnown("destination.0.type") {
 		return nil
@@ -305,12 +306,51 @@ func validateDestination(_ context.Context, diff *schema.ResourceDiff, _ interfa
 		return nil
 	}
 
-	blocks, _ := diff.Get(destinationBlockPath(block)).([]interface{})
-	if len(blocks) == 0 {
+	if !hasDiffBlock(diff, block) {
 		return missingBlockError(destinationType, block)
 	}
 
+	for _, other := range destinationBlocks {
+		if other != block && hasDiffBlock(diff, other) {
+			return unexpectedBlockError(destinationType, other)
+		}
+	}
+
+	// The key is sent only when the stream is created, or replaced because the destination changed.
+	// An imported stream that does not change keeps a configuration without a key, which is also
+	// what `-generate-config-out` writes.
+	if diff.Id() == "" || diff.HasChange("destination") {
+		return validateAPIKey(diff.GetRawConfig(), block)
+	}
+
 	return nil
+}
+
+// validateAPIKey checks that the destination block sets `api_key` or `api_key_wo`.
+// It reads the raw configuration, because a write-only value is not in the plan.
+// An unknown key can still resolve to a value, so only a null key counts as not set.
+func validateAPIKey(rawConfig cty.Value, block string) error {
+	destination := value.FirstBlock(value.Attr(rawConfig, "destination"))
+	configuration := value.FirstBlock(value.Attr(destination, block))
+
+	// The check for the block reports a missing block.
+	if !value.IsSet(configuration) {
+		return nil
+	}
+
+	for _, name := range []string{"api_key", "api_key_wo"} {
+		if !value.Attr(configuration, name).IsNull() {
+			return nil
+		}
+	}
+
+	return fmt.Errorf("destination.%s must set one of `api_key`, `api_key_wo`, but sets none", block)
+}
+
+func hasDiffBlock(diff *schema.ResourceDiff, block string) bool {
+	blocks, _ := diff.Get(destinationBlockPath(block)).([]interface{})
+
+	return len(blocks) > 0
 }
 
 func createMetricStream(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {

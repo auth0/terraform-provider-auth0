@@ -84,7 +84,7 @@ resource "auth0_metric_stream" "my_metric_stream_cloudwatch" {
 
 > **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
 
-- `destination` (Block List, Min: 1, Max: 1) The destination that receives the metrics. Set the `<type>_configuration` block that matches `type`. Changing it replaces the metric stream. (see [below for nested schema](#nestedblock--destination))
+- `destination` (Block List, Min: 1, Max: 1) The destination that receives the metrics. Set `type` and exactly one `<type>_configuration` block, the one that matches `type`. Changing it replaces the metric stream. (see [below for nested schema](#nestedblock--destination))
 - `name` (String) The name of the metric stream.
 - `subscriptions` (Block Set, Min: 1, Max: 100) The metric types this stream is subscribed to. (see [below for nested schema](#nestedblock--subscriptions))
 
@@ -109,9 +109,9 @@ Optional:
 
 > **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
 
-- `cloudwatch_configuration` (Block List, Max: 1) Configuration for the CloudWatch destination. Use it only when `type` is `cloudwatch`. Any change to this block replaces the metric stream. (see [below for nested schema](#nestedblock--destination--cloudwatch_configuration))
-- `datadog_configuration` (Block List, Max: 1) Configuration for the Datadog destination. Use it only when `type` is `datadog`. Any change to this block replaces the metric stream. (see [below for nested schema](#nestedblock--destination--datadog_configuration))
-- `otlp_configuration` (Block List, Max: 1) Configuration for the OTLP destination. Use it only when `type` is `otlp`. Any change to this block replaces the metric stream. (see [below for nested schema](#nestedblock--destination--otlp_configuration))
+- `cloudwatch_configuration` (Block List, Max: 1) Configuration for the CloudWatch destination. Required when `type` is `cloudwatch`, and must not be set otherwise. Any change to this block replaces the metric stream. (see [below for nested schema](#nestedblock--destination--cloudwatch_configuration))
+- `datadog_configuration` (Block List, Max: 1) Configuration for the Datadog destination. Required when `type` is `datadog`, and must not be set otherwise. Any change to this block replaces the metric stream. (see [below for nested schema](#nestedblock--destination--datadog_configuration))
+- `otlp_configuration` (Block List, Max: 1) Configuration for the OTLP destination. Required when `type` is `otlp`, and must not be set otherwise. Any change to this block replaces the metric stream. (see [below for nested schema](#nestedblock--destination--otlp_configuration))
 
 <a id="nestedblock--destination--cloudwatch_configuration"></a>
 ### Nested Schema for `destination.cloudwatch_configuration`
@@ -124,9 +124,9 @@ Optional:
 
 > **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
 
-- `api_key` (String, Sensitive) The API key of the destination. The API never returns this value. Changing it replaces the metric stream. **Note:** For better security, consider using `api_key_wo` instead to prevent storing the key in Terraform state.
-- `api_key_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The API key of the destination (write-only). This value is only available during resource creation, and is **not** stored in Terraform state. To use a new key, update the `api_key_wo_version` attribute, which replaces the metric stream.
-- `api_key_wo_version` (Number) Version number for the key. Update this value to use a new `api_key_wo`. Changing it replaces the metric stream.
+- `api_key` (String, Sensitive) The API key of the destination. Set either `api_key` or `api_key_wo`. A key is required when the metric stream is created or the destination changes. The API never returns this value. Changing it replaces the metric stream. **Note:** For better security, consider using `api_key_wo` instead to prevent storing the key in Terraform state.
+- `api_key_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The API key of the destination (write-only). Set either `api_key` or `api_key_wo`, and set `api_key_wo_version` with it. This value is only available during resource creation, and is **not** stored in Terraform state. To use a new key, update the `api_key_wo_version` attribute, which replaces the metric stream.
+- `api_key_wo_version` (Number) Version number for the key. Required when `api_key_wo` is set. Update this value to use a new `api_key_wo`. Changing it replaces the metric stream.
 
 
 <a id="nestedblock--destination--datadog_configuration"></a>
@@ -140,9 +140,9 @@ Optional:
 
 > **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
 
-- `api_key` (String, Sensitive) The API key of the destination. The API never returns this value. Changing it replaces the metric stream. **Note:** For better security, consider using `api_key_wo` instead to prevent storing the key in Terraform state.
-- `api_key_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The API key of the destination (write-only). This value is only available during resource creation, and is **not** stored in Terraform state. To use a new key, update the `api_key_wo_version` attribute, which replaces the metric stream.
-- `api_key_wo_version` (Number) Version number for the key. Update this value to use a new `api_key_wo`. Changing it replaces the metric stream.
+- `api_key` (String, Sensitive) The API key of the destination. Set either `api_key` or `api_key_wo`. A key is required when the metric stream is created or the destination changes. The API never returns this value. Changing it replaces the metric stream. **Note:** For better security, consider using `api_key_wo` instead to prevent storing the key in Terraform state.
+- `api_key_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The API key of the destination (write-only). Set either `api_key` or `api_key_wo`, and set `api_key_wo_version` with it. This value is only available during resource creation, and is **not** stored in Terraform state. To use a new key, update the `api_key_wo_version` attribute, which replaces the metric stream.
+- `api_key_wo_version` (Number) Version number for the key. Required when `api_key_wo` is set. Update this value to use a new `api_key_wo`. Changing it replaces the metric stream.
 
 
 <a id="nestedblock--destination--otlp_configuration"></a>
@@ -156,9 +156,9 @@ Optional:
 
 > **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
 
-- `api_key` (String, Sensitive) The API key of the destination. The API never returns this value. Changing it replaces the metric stream. **Note:** For better security, consider using `api_key_wo` instead to prevent storing the key in Terraform state.
-- `api_key_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The API key of the destination (write-only). This value is only available during resource creation, and is **not** stored in Terraform state. To use a new key, update the `api_key_wo_version` attribute, which replaces the metric stream.
-- `api_key_wo_version` (Number) Version number for the key. Update this value to use a new `api_key_wo`. Changing it replaces the metric stream.
+- `api_key` (String, Sensitive) The API key of the destination. Set either `api_key` or `api_key_wo`. A key is required when the metric stream is created or the destination changes. The API never returns this value. Changing it replaces the metric stream. **Note:** For better security, consider using `api_key_wo` instead to prevent storing the key in Terraform state.
+- `api_key_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The API key of the destination (write-only). Set either `api_key` or `api_key_wo`, and set `api_key_wo_version` with it. This value is only available during resource creation, and is **not** stored in Terraform state. To use a new key, update the `api_key_wo_version` attribute, which replaces the metric stream.
+- `api_key_wo_version` (Number) Version number for the key. Required when `api_key_wo` is set. Update this value to use a new `api_key_wo`. Changing it replaces the metric stream.
 - `auth_header_name` (String) The name of the HTTP header that carries the key. Use it with `auth_type` set to `api_key`, for example `api-key` for New Relic.
 - `auth_type` (String) How `api_key` is sent to the endpoint. One of bearer, api_key, basic. For `basic`, set the key in the `username:password` format.
 - `protocol` (String) The protocol used to send metrics. One of http, grpc.

@@ -400,20 +400,31 @@ func TestDestinationValidation(t *testing.T) {
 	})
 }
 
-func TestFirstElement(t *testing.T) {
-	object := cty.ObjectVal(map[string]cty.Value{"api_key_wo": cty.StringVal("key")})
-	objectType := object.Type()
+func TestWriteOnlyAPIKey(t *testing.T) {
+	configuration := cty.ObjectVal(map[string]cty.Value{"api_key_wo": cty.StringVal("key")})
+	configurationType := configuration.Type()
 
-	element, ok := firstElement(cty.ListVal([]cty.Value{object}))
-	assert.True(t, ok)
-	assert.Equal(t, "key", element.GetAttr("api_key_wo").AsString())
+	rawConfig := func(blocks cty.Value) cty.Value {
+		destination := cty.ObjectVal(map[string]cty.Value{blockOtlp: blocks})
+
+		return cty.ObjectVal(map[string]cty.Value{"destination": cty.ListVal([]cty.Value{destination})})
+	}
+
+	assert.Equal(t, "key", writeOnlyAPIKey(rawConfig(cty.ListVal([]cty.Value{configuration})), blockOtlp))
 
 	for name, blocks := range map[string]cty.Value{
-		"empty":   cty.ListValEmpty(objectType),
-		"null":    cty.NullVal(cty.List(objectType)),
-		"unknown": cty.UnknownVal(cty.List(objectType)),
+		"empty":   cty.ListValEmpty(configurationType),
+		"null":    cty.NullVal(cty.List(configurationType)),
+		"unknown": cty.UnknownVal(cty.List(configurationType)),
+		"unset key": cty.ListVal([]cty.Value{
+			cty.ObjectVal(map[string]cty.Value{"api_key_wo": cty.NullVal(cty.String)}),
+		}),
+		"unknown key": cty.ListVal([]cty.Value{
+			cty.ObjectVal(map[string]cty.Value{"api_key_wo": cty.UnknownVal(cty.String)}),
+		}),
 	} {
-		_, ok := firstElement(blocks)
-		assert.False(t, ok, name)
+		assert.Empty(t, writeOnlyAPIKey(rawConfig(blocks), blockOtlp), name)
 	}
+
+	assert.Empty(t, writeOnlyAPIKey(cty.NullVal(cty.EmptyObject), blockOtlp), "null configuration")
 }

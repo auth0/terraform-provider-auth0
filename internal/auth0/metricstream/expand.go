@@ -7,6 +7,8 @@ import (
 	managementv3 "github.com/auth0/go-auth0/v3/management"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+
+	"github.com/auth0/terraform-provider-auth0/internal/value"
 )
 
 func expandMetricStreamCreate(data *schema.ResourceData) (*managementv3.CreateMetricStreamRequestContent, error) {
@@ -80,7 +82,8 @@ func expandMetricStreamCreate(data *schema.ResourceData) (*managementv3.CreateMe
 }
 
 // expandMetricStreamUpdate only sends the top-level fields that changed.
-// A change to the destination replaces the stream, because the API rejects a PATCH with a destination.
+// A change to the destination replaces the stream,
+// because the API currently returns a 400 for a PATCH with a destination.
 func expandMetricStreamUpdate(data *schema.ResourceData) *managementv3.UpdateMetricStreamRequestContent {
 	request := &managementv3.UpdateMetricStreamRequestContent{}
 
@@ -107,13 +110,13 @@ func expandOtlpConfiguration(data *schema.ResourceData) *managementv3.OtlpMetric
 	}
 
 	if protocol := data.Get(destinationFieldPath(blockOtlp, "protocol")).(string); protocol != "" {
-		value := managementv3.OtlpProtocolEnum(protocol)
-		configuration.Protocol = &value
+		protocolEnum := managementv3.OtlpProtocolEnum(protocol)
+		configuration.Protocol = &protocolEnum
 	}
 
 	if authType := data.Get(destinationFieldPath(blockOtlp, "auth_type")).(string); authType != "" {
-		value := managementv3.OtlpAuthTypeEnum(authType)
-		configuration.AuthType = &value
+		authTypeEnum := managementv3.OtlpAuthTypeEnum(authType)
+		configuration.AuthType = &authTypeEnum
 	}
 
 	if headerName := data.Get(destinationFieldPath(blockOtlp, "auth_header_name")).(string); headerName != "" {
@@ -121,8 +124,8 @@ func expandOtlpConfiguration(data *schema.ResourceData) *managementv3.OtlpMetric
 	}
 
 	if provider := data.Get(destinationFieldPath(blockOtlp, "provider")).(string); provider != "" {
-		value := managementv3.OtlpMetricStreamProviderEnum(provider)
-		configuration.Provider = &value
+		providerEnum := managementv3.OtlpMetricStreamProviderEnum(provider)
+		configuration.Provider = &providerEnum
 	}
 
 	return configuration
@@ -133,8 +136,8 @@ func expandSubscriptions(data *schema.ResourceData) []*managementv3.MetricTypes 
 	values := data.Get("subscriptions").(*schema.Set).List()
 
 	subscriptions := make([]*managementv3.MetricTypes, 0, len(values))
-	for _, value := range values {
-		subscription, ok := value.(map[string]interface{})
+	for _, item := range values {
+		subscription, ok := item.(map[string]interface{})
 		if !ok {
 			continue
 		}
@@ -157,56 +160,31 @@ func expandStatus(data *schema.ResourceData) *managementv3.MetricStreamStatusEnu
 		return nil
 	}
 
-	value := managementv3.MetricStreamStatusEnum(status.(string))
+	statusEnum := managementv3.MetricStreamStatusEnum(status.(string))
 
-	return &value
+	return &statusEnum
 }
 
 // expandAPIKey prefers the write-only key. The write-only value is not in the plan or the state,
 // so it is read from the raw configuration.
 func expandAPIKey(data *schema.ResourceData, block string) string {
-	if key := writeOnlyAPIKey(data, block); key != "" {
+	if key := writeOnlyAPIKey(data.GetRawConfig(), block); key != "" {
 		return key
 	}
 
 	return data.Get(destinationFieldPath(block, "api_key")).(string)
 }
 
-func writeOnlyAPIKey(data *schema.ResourceData, block string) string {
-	rawConfig := data.GetRawConfig()
-	if rawConfig.IsNull() {
-		return ""
+// writeOnlyAPIKey returns the `api_key_wo` value of a destination block, or an empty string when it is not set.
+func writeOnlyAPIKey(rawConfig cty.Value, block string) string {
+	destination := value.FirstBlock(value.Attr(rawConfig, "destination"))
+	configuration := value.FirstBlock(value.Attr(destination, block))
+
+	if key := value.String(value.Attr(configuration, "api_key_wo")); key != nil {
+		return *key
 	}
 
-	destination, ok := firstElement(rawConfig.GetAttr("destination"))
-	if !ok {
-		return ""
-	}
-
-	configuration, ok := firstElement(destination.GetAttr(block))
-	if !ok {
-		return ""
-	}
-
-	key := configuration.GetAttr("api_key_wo")
-	if key.IsNull() || !key.IsKnown() {
-		return ""
-	}
-
-	return key.AsString()
-}
-
-// firstElement returns the first element of a block list, if the list is known and not empty.
-func firstElement(blocks cty.Value) (cty.Value, bool) {
-	if blocks.IsNull() || !blocks.IsKnown() || blocks.LengthInt() == 0 {
-		return cty.NilVal, false
-	}
-
-	iterator := blocks.ElementIterator()
-	iterator.Next()
-	_, element := iterator.Element()
-
-	return element, element.IsKnown() && !element.IsNull()
+	return ""
 }
 
 func hasBlock(data *schema.ResourceData, block string) bool {

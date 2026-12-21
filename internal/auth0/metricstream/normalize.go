@@ -10,8 +10,9 @@ import (
 
 // metricStream is the view of a metric stream response that does not depend on the destination type.
 //
-// The go-auth0 v3 union types decode every response as a Datadog stream, because the three variants
-// share the same required keys. For an OTLP or CloudWatch stream, `destination.type` is still correct,
+// The go-auth0 v3 union types decode every response as a Datadog stream. The SDK tries the Datadog member first,
+// and decodes it with a plain `json.Unmarshal`, which accepts any object and does not check `destination.type`.
+// For an OTLP or CloudWatch stream, `destination.type` is still correct,
 // but the other configuration fields are only in the extra properties. This view hides that, and it
 // also works once the SDK decodes the variants correctly.
 type metricStream struct {

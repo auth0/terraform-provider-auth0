@@ -244,10 +244,10 @@ func apiKeyFields(block string) map[string]*schema.Schema {
 			ForceNew:  true,
 			Description: "The API key of the destination. Set either `api_key` or `api_key_wo`. " +
 				"A key is required when the metric stream is created or the destination changes. " +
-				"The API never returns this value. Changing it replaces the metric stream. " +
+				"The API never returns this value, so an imported stream has none. " +
+				"Changing it, or setting it on an imported stream, replaces the metric stream. " +
 				"**Note:** For better security, consider using `api_key_wo` instead to prevent storing the key in Terraform state.",
-			DiffSuppressFunc: suppressSecretDiffAfterImport,
-			ConflictsWith:    []string{path("api_key_wo")},
+			ConflictsWith: []string{path("api_key_wo")},
 		},
 		"api_key_wo": {
 			Type:      schema.TypeString,
@@ -265,9 +265,9 @@ func apiKeyFields(block string) map[string]*schema.Schema {
 			Optional: true,
 			ForceNew: true,
 			Description: "Version number for the key. Required when `api_key_wo` is set. " +
-				"Update this value to use a new `api_key_wo`. Changing it replaces the metric stream.",
-			DiffSuppressFunc: suppressSecretDiffAfterImport,
-			RequiredWith:     []string{path("api_key_wo")},
+				"Update this value to use a new `api_key_wo`. " +
+				"Changing it, or setting it on an imported stream, replaces the metric stream.",
+			RequiredWith: []string{path("api_key_wo")},
 		},
 	}
 }
@@ -282,13 +282,6 @@ func destinationFieldPath(block, field string) string {
 // for example "destination.0.otlp_configuration".
 func destinationBlockPath(block string) string {
 	return "destination.0." + block
-}
-
-// suppressSecretDiffAfterImport hides the diff of a secret that the API never returns.
-// After an import the state holds no secret. Without this, the configured secret
-// would force the imported stream to be replaced.
-func suppressSecretDiffAfterImport(_, oldValue, _ string, data *schema.ResourceData) bool {
-	return data.Id() != "" && (oldValue == "" || oldValue == "0")
 }
 
 // validateDestination checks that exactly one configuration block is set, and that it matches `destination.type`.

@@ -335,24 +335,6 @@ func TestFlattenMetricStream(t *testing.T) {
 	})
 }
 
-func TestSuppressSecretDiffAfterImport(t *testing.T) {
-	existing := schema.TestResourceDataRaw(t, NewResource().Schema, map[string]interface{}{})
-	existing.SetId("est_aaaaaaaaaaaaaaaaaaaaaa")
-
-	created := schema.TestResourceDataRaw(t, NewResource().Schema, map[string]interface{}{})
-
-	// An imported stream has no secret in the state.
-	assert.True(t, suppressSecretDiffAfterImport("", "", "key", existing))
-	assert.True(t, suppressSecretDiffAfterImport("", "0", "1", existing))
-
-	// A changed secret replaces the stream.
-	assert.False(t, suppressSecretDiffAfterImport("", "old-key", "new-key", existing))
-	assert.False(t, suppressSecretDiffAfterImport("", "1", "2", existing))
-
-	// A new stream always sends the secret.
-	assert.False(t, suppressSecretDiffAfterImport("", "", "key", created))
-}
-
 func TestDestinationValidation(t *testing.T) {
 	otlpBlock := map[string]interface{}{"endpoint": "https://otlp.example.com", "api_key": "key"}
 	datadogBlock := map[string]interface{}{"site": "datadoghq.com", "api_key": "key"}
@@ -478,6 +460,50 @@ func TestDestinationValidation(t *testing.T) {
 		_, err = NewResource().Diff(context.Background(), state, config(changed), nil)
 		assert.ErrorContains(t, err, "destination.otlp_configuration must set one of")
 	})
+}
+
+// The API never returns the key, so an imported stream has none in the state.
+// A key set in the configuration after the import replaces the stream, like any other key change.
+func TestImportedStreamKeyChange(t *testing.T) {
+	replaces := func(t *testing.T, block map[string]interface{}) bool {
+		t.Helper()
+
+		state := &terraform.InstanceState{
+			ID: "est_aaaaaaaaaaaaaaaaaaaaaa",
+			Attributes: map[string]string{
+				"id":                                 "est_aaaaaaaaaaaaaaaaaaaaaa",
+				"name":                               "my-stream",
+				"status":                             "enabled",
+				"subscriptions.#":                    "1",
+				"destination.#":                      "1",
+				"destination.0.type":                 destinationOtlp,
+				"destination.0.otlp_configuration.#": "1",
+				"destination.0.otlp_configuration.0.endpoint": "https://otlp.example.com",
+				"destination.0.otlp_configuration.0.protocol": "http",
+				"destination.0.datadog_configuration.#":       "0",
+				"destination.0.cloudwatch_configuration.#":    "0",
+			},
+		}
+
+		block["endpoint"] = "https://otlp.example.com"
+		destination := destinationInput(destinationOtlp, blockOtlp, block)
+		input := map[string]interface{}{"name": "my-stream", "subscriptions": subscriptionsInput(), "destination": destination}
+
+		encoded, err := json.Marshal(input)
+		require.NoError(t, err)
+
+		state.RawConfig, err = ctyjson.Unmarshal(encoded, NewResource().CoreConfigSchema().ImpliedType())
+		require.NoError(t, err)
+
+		diff, err := NewResource().Diff(context.Background(), state, terraform.NewResourceConfigRaw(input), nil)
+		require.NoError(t, err)
+
+		return diff != nil && diff.RequiresNew()
+	}
+
+	assert.False(t, replaces(t, map[string]interface{}{}))
+	assert.True(t, replaces(t, map[string]interface{}{"api_key": "key"}))
+	assert.True(t, replaces(t, map[string]interface{}{"api_key_wo": "key", "api_key_wo_version": 2}))
 }
 
 func TestValidateAPIKey(t *testing.T) {

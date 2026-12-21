@@ -124,9 +124,9 @@ Optional:
 
 > **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
 
-- `api_key` (String, Sensitive) The API key of the destination. Set either `api_key` or `api_key_wo`. A key is required when the metric stream is created or the destination changes. The API never returns this value. Changing it replaces the metric stream. **Note:** For better security, consider using `api_key_wo` instead to prevent storing the key in Terraform state.
+- `api_key` (String, Sensitive) The API key of the destination. Set either `api_key` or `api_key_wo`. A key is required when the metric stream is created or the destination changes. The API never returns this value, so an imported stream has none. Changing it, or setting it on an imported stream, replaces the metric stream. **Note:** For better security, consider using `api_key_wo` instead to prevent storing the key in Terraform state.
 - `api_key_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The API key of the destination (write-only). Set either `api_key` or `api_key_wo`, and set `api_key_wo_version` with it. This value is only available during resource creation, and is **not** stored in Terraform state. To use a new key, update the `api_key_wo_version` attribute, which replaces the metric stream.
-- `api_key_wo_version` (Number) Version number for the key. Required when `api_key_wo` is set. Update this value to use a new `api_key_wo`. Changing it replaces the metric stream.
+- `api_key_wo_version` (Number) Version number for the key. Required when `api_key_wo` is set. Update this value to use a new `api_key_wo`. Changing it, or setting it on an imported stream, replaces the metric stream.
 
 
 <a id="nestedblock--destination--datadog_configuration"></a>
@@ -140,9 +140,9 @@ Optional:
 
 > **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
 
-- `api_key` (String, Sensitive) The API key of the destination. Set either `api_key` or `api_key_wo`. A key is required when the metric stream is created or the destination changes. The API never returns this value. Changing it replaces the metric stream. **Note:** For better security, consider using `api_key_wo` instead to prevent storing the key in Terraform state.
+- `api_key` (String, Sensitive) The API key of the destination. Set either `api_key` or `api_key_wo`. A key is required when the metric stream is created or the destination changes. The API never returns this value, so an imported stream has none. Changing it, or setting it on an imported stream, replaces the metric stream. **Note:** For better security, consider using `api_key_wo` instead to prevent storing the key in Terraform state.
 - `api_key_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The API key of the destination (write-only). Set either `api_key` or `api_key_wo`, and set `api_key_wo_version` with it. This value is only available during resource creation, and is **not** stored in Terraform state. To use a new key, update the `api_key_wo_version` attribute, which replaces the metric stream.
-- `api_key_wo_version` (Number) Version number for the key. Required when `api_key_wo` is set. Update this value to use a new `api_key_wo`. Changing it replaces the metric stream.
+- `api_key_wo_version` (Number) Version number for the key. Required when `api_key_wo` is set. Update this value to use a new `api_key_wo`. Changing it, or setting it on an imported stream, replaces the metric stream.
 
 
 <a id="nestedblock--destination--otlp_configuration"></a>
@@ -156,9 +156,9 @@ Optional:
 
 > **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
 
-- `api_key` (String, Sensitive) The API key of the destination. Set either `api_key` or `api_key_wo`. A key is required when the metric stream is created or the destination changes. The API never returns this value. Changing it replaces the metric stream. **Note:** For better security, consider using `api_key_wo` instead to prevent storing the key in Terraform state.
+- `api_key` (String, Sensitive) The API key of the destination. Set either `api_key` or `api_key_wo`. A key is required when the metric stream is created or the destination changes. The API never returns this value, so an imported stream has none. Changing it, or setting it on an imported stream, replaces the metric stream. **Note:** For better security, consider using `api_key_wo` instead to prevent storing the key in Terraform state.
 - `api_key_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The API key of the destination (write-only). Set either `api_key` or `api_key_wo`, and set `api_key_wo_version` with it. This value is only available during resource creation, and is **not** stored in Terraform state. To use a new key, update the `api_key_wo_version` attribute, which replaces the metric stream.
-- `api_key_wo_version` (Number) Version number for the key. Required when `api_key_wo` is set. Update this value to use a new `api_key_wo`. Changing it replaces the metric stream.
+- `api_key_wo_version` (Number) Version number for the key. Required when `api_key_wo` is set. Update this value to use a new `api_key_wo`. Changing it, or setting it on an imported stream, replaces the metric stream.
 - `auth_header_name` (String) The name of the HTTP header that carries the key. Use it with `auth_type` set to `api_key`, for example `api-key` for New Relic.
 - `auth_type` (String) How `api_key` is sent to the endpoint. One of bearer, api_key, basic. For `basic`, set the key in the `username:password` format.
 - `protocol` (String) The protocol used to send metrics. One of http, grpc.

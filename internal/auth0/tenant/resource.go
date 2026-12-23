@@ -26,15 +26,14 @@ import (
 // 1. Terraform doesn't applying defaults to attributes present in the API response but missing in configuration.
 // 2. On import, missing attributes get the correct default instead of Go's zero value.
 const (
-	idleSessionLifetimeDefault                 = 72.00
-	sessionLifetimeDefault                     = 168.00
-	ephemeralSessionLifetimeDefault            = 72.00
-	idleEphemeralSessionLifetimeDefault        = 24.00
-	enableClientConnectionsDefault             = true
-	oidcLogoutPromptEnabledDefault             = true
-	rpLogoutEndSessionEndpointDiscoveryDefault = true
-	enablePipeline2Default                     = true
-	disableManagementAPISMSObfuscationDefault  = true
+	idleSessionLifetimeDefault                = 72.00
+	sessionLifetimeDefault                    = 168.00
+	ephemeralSessionLifetimeDefault           = 72.00
+	idleEphemeralSessionLifetimeDefault       = 24.00
+	enableClientConnectionsDefault            = true
+	oidcLogoutPromptEnabledDefault            = true
+	enablePipeline2Default                    = true
+	disableManagementAPISMSObfuscationDefault = true
 )
 
 // NewResource will return a new auth0_tenant resource.

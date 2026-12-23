@@ -1,11 +1,13 @@
 package tenant
 
 import (
+	"context"
 	"testing"
 
 	"github.com/auth0/go-auth0"
 	"github.com/auth0/go-auth0/management"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -240,7 +242,7 @@ func TestFlattenTenant(t *testing.T) {
 		assert.Equal(t, false, flags["disable_management_api_sms_obfuscation"])
 	})
 
-	t.Run("it defaults rp_logout_end_session_endpoint_discovery to true when API returns nil", func(t *testing.T) {
+	t.Run("it leaves oidc_logout unset when API returns nil", func(t *testing.T) {
 		tenant := management.Tenant{
 			OIDCLogout: nil,
 		}
@@ -248,8 +250,18 @@ func TestFlattenTenant(t *testing.T) {
 		err := flattenTenant(mockResourceData, &tenant)
 
 		assert.NoError(t, err)
-		oidcLogout := mockResourceData.Get("oidc_logout").([]interface{})[0].(map[string]interface{})
-		assert.Equal(t, rpLogoutEndSessionEndpointDiscoveryDefault, oidcLogout["rp_logout_end_session_endpoint_discovery"])
+		assert.Empty(t, mockResourceData.Get("oidc_logout"))
+	})
+
+	t.Run("it leaves oidc_logout unset when API returns it without rp_logout_end_session_endpoint_discovery", func(t *testing.T) {
+		tenant := management.Tenant{
+			OIDCLogout: &management.TenantOIDCLogout{},
+		}
+
+		err := flattenTenant(mockResourceData, &tenant)
+
+		assert.NoError(t, err)
+		assert.Empty(t, mockResourceData.Get("oidc_logout"))
 	})
 
 	t.Run("it preserves rp_logout_end_session_endpoint_discovery false when API returns explicit false", func(t *testing.T) {
@@ -357,4 +369,60 @@ func TestFlattenTenant(t *testing.T) {
 		assert.Equal(t, "allow", countryCodes["mode"])
 		assert.Equal(t, countryCodes["list"].(*schema.Set).Len(), 2)
 	})
+}
+
+func TestTenantOIDCLogoutDiff(t *testing.T) {
+	const attribute = "oidc_logout.0.rp_logout_end_session_endpoint_discovery"
+
+	block := func(enabled bool) map[string]interface{} {
+		return map[string]interface{}{
+			"oidc_logout": []interface{}{
+				map[string]interface{}{"rp_logout_end_session_endpoint_discovery": enabled},
+			},
+		}
+	}
+
+	testCases := []struct {
+		name       string
+		apiValue   *bool
+		config     map[string]interface{}
+		expectDiff bool
+	}{
+		{"true is sent when never set on the tenant", nil, block(true), true},
+		{"false is sent when never set on the tenant", nil, block(false), true},
+		{"no diff when never set on the tenant and not configured", nil, map[string]interface{}{}, false},
+		{"no diff when the tenant already has the configured value", auth0.Bool(true), block(true), false},
+		{"true is sent when the tenant has false", auth0.Bool(false), block(true), true},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			tenant := management.Tenant{}
+			if testCase.apiValue != nil {
+				tenant.OIDCLogout = &management.TenantOIDCLogout{
+					OIDCResourceProviderLogoutEndSessionEndpointDiscovery: testCase.apiValue,
+				}
+			}
+
+			data := schema.TestResourceDataRaw(t, NewResource().Schema, nil)
+			data.SetId("tenant")
+			assert.NoError(t, flattenTenant(data, &tenant))
+
+			diff, err := schema.InternalMap(NewResource().Schema).Diff(
+				context.Background(),
+				data.State(),
+				terraform.NewResourceConfigRaw(testCase.config),
+				nil,
+				nil,
+				true,
+			)
+			assert.NoError(t, err)
+
+			hasDiff := false
+			if diff != nil {
+				_, hasDiff = diff.Attributes[attribute]
+			}
+			assert.Equal(t, testCase.expectDiff, hasDiff)
+		})
+	}
 }

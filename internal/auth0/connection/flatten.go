@@ -130,7 +130,7 @@ func blankClientSecretInOptions(connectionOptions []interface{}) {
 		return
 	}
 
-	options, ok := connectionOptions[0].(map[string]interface{})
+	options, ok := connectionOptions[0].(map[string]interface{}) //nolint:gosec // G602: The length is checked above.
 	if !ok {
 		return
 	}

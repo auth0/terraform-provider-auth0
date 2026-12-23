@@ -65,6 +65,7 @@ func removeSensitiveDataFromRecordings(t *testing.T, recorderTransport *recorder
 
 			redactSensitiveDataInSigningKeys(t, i, domain)
 			redactSensitiveDataInClient(t, i, domain)
+			redactSensitiveDataInMetricStream(t, i, domain)
 			redactDomain(i, domain)
 
 			return nil
@@ -103,8 +104,63 @@ func redactDomain(i *cassette.Interaction, domain string) {
 
 	domainParts := strings.Split(domain, ".")
 
-	i.Response.Body = strings.ReplaceAll(i.Response.Body, domainParts[0], recordingsTenant)
-	i.Request.Body = strings.ReplaceAll(i.Request.Body, domainParts[0], recordingsTenant)
+	i.Response.Body = replaceTenantName(i.Response.Body, domainParts[0], recordingsTenant)
+	i.Request.Body = replaceTenantName(i.Request.Body, domainParts[0], recordingsTenant)
+}
+
+// replaceTenantName replaces the tenant name in text, and skips the matches that are part of an identifier.
+//
+// Eg: For a tenant named `config` (domain: config.test-aws.auth0c.com), this keeps `jwt_configuration` and `default_config` intact,
+// which a plain replace would corrupt.
+//
+// A match is skipped only when a letter, a digit, or an underscore follows it, or an underscore comes before it.
+// Every other match is replaced, as a plain replace does. This includes matches that follow an escape or an
+// encoded character, such as `\n` or `%2F`, and full host names, because a `.` after the tenant name does not
+// continue an identifier.
+//
+// Trade-off: a tenant name that is joined to other text by an underscore, or that is followed by a letter or a digit
+// (Eg: `acme_corp`, `acme2`), stays in the recording. Review new recordings for the tenant name before you commit them.
+func replaceTenantName(text, tenantName, replacement string) string {
+	if tenantName == "" {
+		return text
+	}
+
+	var result strings.Builder
+
+	offset := 0
+	for {
+		index := strings.Index(text[offset:], tenantName)
+		if index < 0 {
+			result.WriteString(text[offset:])
+			return result.String()
+		}
+
+		start := offset + index
+		end := start + len(tenantName)
+
+		result.WriteString(text[offset:start])
+
+		if isPartOfIdentifier(text, start, end) {
+			result.WriteString(tenantName)
+		} else {
+			result.WriteString(replacement)
+		}
+
+		offset = end
+	}
+}
+
+// isPartOfIdentifier reports whether text[start:end] continues into a longer identifier.
+func isPartOfIdentifier(text string, start, end int) bool {
+	return (start > 0 && text[start-1] == '_') ||
+		(end < len(text) && isWordCharacter(text[end]))
+}
+
+func isWordCharacter(character byte) bool {
+	return character == '_' ||
+		(character >= '0' && character <= '9') ||
+		(character >= 'a' && character <= 'z') ||
+		(character >= 'A' && character <= 'Z')
 }
 
 func redactSensitiveDataInClient(t *testing.T, i *cassette.Interaction, domain string) {
@@ -171,6 +227,37 @@ func redactSensitiveDataInClient(t *testing.T, i *cassette.Interaction, domain s
 
 		i.Response.Body = string(clientBody)
 	}
+}
+
+// redactSensitiveDataInMetricStream redacts the destination `api_key` in the request body of a metric stream.
+// The API never returns the key, so only requests carry it.
+func redactSensitiveDataInMetricStream(t *testing.T, i *cassette.Interaction, domain string) {
+	baseURL := "https://" + domain + "/api/v2/metric-streams"
+	urlPath := strings.Split(i.Request.URL, "?")[0] // Strip query params.
+
+	if urlPath != baseURL && !strings.HasPrefix(urlPath, baseURL+"/") {
+		return
+	}
+
+	if !strings.Contains(i.Request.Body, `"api_key"`) {
+		return
+	}
+
+	var body map[string]interface{}
+	require.NoError(t, json.Unmarshal([]byte(i.Request.Body), &body))
+
+	destination, _ := body["destination"].(map[string]interface{})
+	configuration, _ := destination["configuration"].(map[string]interface{})
+	if _, ok := configuration["api_key"]; !ok {
+		return
+	}
+
+	configuration["api_key"] = "[REDACTED]"
+
+	redactedBody, err := json.Marshal(body)
+	require.NoError(t, err)
+
+	i.Request.Body = string(redactedBody)
 }
 
 func redactSensitiveDataInSigningKeys(t *testing.T, i *cassette.Interaction, domain string) {

@@ -38,7 +38,9 @@ import (
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/guardian"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/hook"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/logstream"
+	"github.com/auth0/terraform-provider-auth0/internal/auth0/metricstream"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/organization"
+	"github.com/auth0/terraform-provider-auth0/internal/auth0/organizationtemplate"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/page"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/portal"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/prompt"
@@ -50,6 +52,7 @@ import (
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/signingkey"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/tenant"
 	"github.com/auth0/terraform-provider-auth0/internal/auth0/user"
+	"github.com/auth0/terraform-provider-auth0/internal/auth0/workloadidentityissuer"
 )
 
 // New returns a *schema.Provider.
@@ -201,6 +204,7 @@ func New() *schema.Provider {
 			"auth0_guardian":                                 guardian.NewResource(),
 			"auth0_hook":                                     hook.NewResource(),
 			"auth0_log_stream":                               logstream.NewResource(),
+			"auth0_metric_stream":                            metricstream.NewResource(),
 			"auth0_organization":                             organization.NewResource(),
 			"auth0_organization_client":                      organization.NewClientResource(),
 			"auth0_organization_clients":                     organization.NewClientsResource(),
@@ -213,6 +217,8 @@ func New() *schema.Provider {
 			"auth0_organization_member_role":                 organization.NewMemberRoleResource(),
 			"auth0_organization_member_roles":                organization.NewMemberRolesResource(),
 			"auth0_organization_members":                     organization.NewMembersResource(),
+			"auth0_organization_template":                    organizationtemplate.NewResource(),
+			"auth0_organization_template_assignment":         organizationtemplate.NewAssignmentResource(),
 			"auth0_network_acl":                              networkacl.NewResource(),
 			"auth0_network_acl_key":                          networkaclkey.NewResource(),
 			"auth0_pages":                                    page.NewResource(),
@@ -247,6 +253,7 @@ func New() *schema.Provider {
 			"auth0_user_permissions":                         user.NewPermissionsResource(),
 			"auth0_user_role":                                user.NewRoleResource(),
 			"auth0_user_roles":                               user.NewRolesResource(),
+			"auth0_workload_identity_issuer":                 workloadidentityissuer.NewResource(),
 		},
 		DataSourcesMap: map[string]*schema.Resource{
 			"auth0_attack_protection":                        attackprotection.NewDataSource(),
@@ -280,9 +287,12 @@ func New() *schema.Provider {
 			"auth0_flow":                                     flow.NewDataSource(),
 			"auth0_flow_vault_connection":                    flow.NewVaultConnectionDataSource(),
 			"auth0_form":                                     form.NewDataSource(),
+			"auth0_metric_stream":                            metricstream.NewDataSource(),
 			"auth0_organization":                             organization.NewDataSource(),
 			"auth0_organization_role_members":                organization.NewRoleMembersDataSource(),
 			"auth0_organization_role_groups":                 organization.NewRoleGroupsDataSource(),
+			"auth0_organization_template":                    organizationtemplate.NewDataSource(),
+			"auth0_organization_template_organizations":      organizationtemplate.NewOrganizationsDataSource(),
 			"auth0_organization_client":                      organization.NewClientDataSource(),
 			"auth0_organization_clients":                     organization.NewClientsDataSource(),
 			"auth0_organizations":                            organization.NewOrganizationsDataSource(),
@@ -307,6 +317,7 @@ func New() *schema.Provider {
 			"auth0_user_connected_accounts":                  user.NewConnectedAccountsDataSource(),
 			"auth0_user_organizations":                       user.NewOrganizationsDataSource(),
 			"auth0_user_attribute_profile":                   userattributeprofile.NewDataSource(),
+			"auth0_workload_identity_issuer":                 workloadidentityissuer.NewDataSource(),
 		},
 	}
 

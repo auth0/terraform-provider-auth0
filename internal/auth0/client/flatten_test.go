@@ -336,3 +336,79 @@ func TestFlattenClientListOIDCSupport(t *testing.T) {
 	assert.Equal(t, 1, data.Get("clients.0.oidc_support.0.allowed_scopes.#"))
 	assert.Equal(t, 0, data.Get("clients.1.oidc_support.#"))
 }
+
+func TestFlattenWorkloadFederation(t *testing.T) {
+	t.Run("returns nil when the client has no workload federation", func(t *testing.T) {
+		assert.Nil(t, flattenWorkloadFederation(nil))
+	})
+
+	t.Run("flattens the issuer and the rules", func(t *testing.T) {
+		result := flattenWorkloadFederation(&management.WorkloadFederation{
+			IssuerID: auth0.String("wii_123"),
+			Rules: &[]management.WorkloadFederationRule{
+				{Claim: auth0.String("subject"), Pattern: auth0.String("repo:my-org/*")},
+				{Claim: auth0.String("repo"), Pattern: auth0.String("my-org/my-repo")},
+			},
+		})
+
+		assert.Equal(t, []interface{}{
+			map[string]interface{}{
+				"issuer_id": "wii_123",
+				"rules": []interface{}{
+					map[string]interface{}{"claim": "subject", "pattern": "repo:my-org/*"},
+					map[string]interface{}{"claim": "repo", "pattern": "my-org/my-repo"},
+				},
+			},
+		}, result)
+	})
+}
+
+func TestFlattenClientAuthenticationMethodsWorkloadFederation(t *testing.T) {
+	authMethods := &management.ClientAuthenticationMethods{
+		WorkloadFederation: &management.WorkloadFederation{
+			IssuerID: auth0.String("wii_123"),
+			Rules: &[]management.WorkloadFederationRule{
+				{Claim: auth0.String("subject"), Pattern: auth0.String("repo:my-org/*")},
+			},
+		},
+	}
+
+	t.Run("the data source reports the workload federation method", func(t *testing.T) {
+		result, err := flattenClientAuthenticationMethods(t.Context(), nil, nil, false, authMethods)
+
+		assert.NoError(t, err)
+		assert.Len(t, result, 1)
+		assert.NotNil(t, result[0]["workload_federation"])
+	})
+
+	t.Run("the credentials resource does not report it", func(t *testing.T) {
+		result, err := flattenClientAuthenticationMethods(t.Context(), nil, nil, true, authMethods)
+
+		assert.NoError(t, err)
+		assert.Len(t, result, 1)
+		assert.NotContains(t, result[0], "workload_federation")
+	})
+}
+
+func TestFlattenCreateOnlyAuthenticationMethods(t *testing.T) {
+	t.Run("returns nil when the client has no authentication methods", func(t *testing.T) {
+		assert.Nil(t, flattenCreateOnlyAuthenticationMethods(nil))
+	})
+
+	t.Run("ignores the methods that auth0_client_credentials manages", func(t *testing.T) {
+		assert.Nil(t, flattenCreateOnlyAuthenticationMethods(&management.ClientAuthenticationMethods{
+			PrivateKeyJWT: &management.PrivateKeyJWT{},
+		}))
+	})
+
+	t.Run("wraps workload federation in the block", func(t *testing.T) {
+		result := flattenCreateOnlyAuthenticationMethods(&management.ClientAuthenticationMethods{
+			WorkloadFederation: &management.WorkloadFederation{IssuerID: auth0.String("wii_123")},
+		})
+
+		assert.Len(t, result, 1)
+		block, ok := result[0].(map[string]interface{})
+		assert.True(t, ok, "expected result[0] to be a map[string]interface{}")
+		assert.Len(t, block["workload_federation"], 1)
+	})
+}

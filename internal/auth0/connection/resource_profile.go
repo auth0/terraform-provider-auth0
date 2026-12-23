@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/auth0/go-auth0/v3/management"
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -11,11 +12,34 @@ import (
 
 	"github.com/auth0/terraform-provider-auth0/internal/config"
 	internalError "github.com/auth0/terraform-provider-auth0/internal/error"
+	internalSchema "github.com/auth0/terraform-provider-auth0/internal/schema"
 )
 
 // crossAppAccessResourceAppStatusValues are the only values the Auth0 API's
 // `cross_app_access_resource_app.status` enum currently accepts.
 var crossAppAccessResourceAppStatusValues = []string{"enabled", "disabled"}
+
+var (
+	enabledFeaturesValues = internalSchema.ToStrSlice(
+		management.EnabledFeaturesEnumSCIM,
+		management.EnabledFeaturesEnumUniversalLogout,
+		management.EnabledFeaturesEnumDirectorySync,
+	)
+
+	scimTokenScopes = internalSchema.ToStrSlice(
+		management.ConnectionProfileProvisioningSCIMTokenScopeEnumGetUsers,
+		management.ConnectionProfileProvisioningSCIMTokenScopeEnumPostUsers,
+		management.ConnectionProfileProvisioningSCIMTokenScopeEnumPatchUsers,
+		management.ConnectionProfileProvisioningSCIMTokenScopeEnumDeleteUsers,
+		management.ConnectionProfileProvisioningSCIMTokenScopeEnumPutUsers,
+	)
+
+	domainVerificationValues = internalSchema.ToStrSlice(
+		management.ConnectionProfileDomainAliasesConfigDomainVerificationEnumNone,
+		management.ConnectionProfileDomainAliasesConfigDomainVerificationEnumOptional,
+		management.ConnectionProfileDomainAliasesConfigDomainVerificationEnumRequired,
+	)
+)
 
 // NewConnectionProfileResource will return a new auth0_connection_profile resource.
 func NewConnectionProfileResource() *schema.Resource {
@@ -69,10 +93,17 @@ func NewConnectionProfileResource() *schema.Resource {
 				Optional: true,
 				Computed: true,
 				Elem: &schema.Schema{
-					Type: schema.TypeString,
+					Type:         schema.TypeString,
+					ValidateFunc: validation.StringInSlice(enabledFeaturesValues, false),
 				},
-				Description: "List of enabled features for the connection profile.",
+				Description: "List of enabled features for the connection profile." + internalSchema.PossibleValues(enabledFeaturesValues),
 			},
+			"provisioning": provisioningSchema(
+				"The provisioning settings of the connection profile. "+
+					"Removing it from the configuration keeps the current value. An empty block is sent as an empty object.",
+				true,
+			),
+			"domain_aliases_config": domainAliasesConfigSchema(),
 			"connection_config": {
 				Type:        schema.TypeList,
 				Optional:    true,
@@ -90,16 +121,7 @@ func NewConnectionProfileResource() *schema.Resource {
 				MaxItems:    1,
 				Description: "Strategy overrides for the connection profile.",
 				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						"pingfederate": strategyOverrideSchema(),
-						"ad":           strategyOverrideSchema(),
-						"adfs":         strategyOverrideSchema(),
-						"waad":         strategyOverrideSchema(),
-						"google_apps":  strategyOverrideSchema(),
-						"okta":         strategyOverrideSchema(),
-						"oidc":         strategyOverrideSchema(),
-						"samlp":        strategyOverrideSchema(),
-					},
+					Schema: strategyOverridesSchema(),
 				},
 			},
 			"cross_app_access_resource_app": {
@@ -177,6 +199,20 @@ func validateConnectionProfileCrossAppAccessResourceApp(_ context.Context, diff 
 	return nil
 }
 
+// strategyOverridesSchema returns the schema of every strategy override of a connection profile.
+func strategyOverridesSchema() map[string]*schema.Schema {
+	return map[string]*schema.Schema{
+		"pingfederate": strategyOverrideSchema(),
+		"ad":           strategyOverrideSchema(),
+		"adfs":         strategyOverrideSchema(),
+		"waad":         strategyOverrideSchema(),
+		"google_apps":  strategyOverrideSchema(),
+		"okta":         strategyOverrideSchema(),
+		"oidc":         strategyOverrideSchema(),
+		"samlp":        strategyOverrideSchema(),
+	}
+}
+
 func strategyOverrideSchema() *schema.Schema {
 	return &schema.Schema{
 		Type:        schema.TypeList,
@@ -191,9 +227,10 @@ func strategyOverrideSchema() *schema.Schema {
 					Optional: true,
 					Computed: true,
 					Elem: &schema.Schema{
-						Type: schema.TypeString,
+						Type:         schema.TypeString,
+						ValidateFunc: validation.StringInSlice(enabledFeaturesValues, false),
 					},
-					Description: "Enabled features for the strategy override.",
+					Description: "Enabled features for the strategy override." + internalSchema.PossibleValues(enabledFeaturesValues),
 				},
 				"connection_config": {
 					Type:        schema.TypeList,
@@ -204,6 +241,100 @@ func strategyOverrideSchema() *schema.Schema {
 					Elem: &schema.Resource{
 						Schema: map[string]*schema.Schema{},
 					},
+				},
+				"provisioning": provisioningSchema(
+					"The provisioning settings for the strategy override. An empty block is sent as an empty object.",
+					false,
+				),
+			},
+		},
+	}
+}
+
+// provisioningSchema returns the schema of a provisioning block. The root of the profile and every
+// strategy override use it. The block is Computed when the API returns a default value for it.
+func provisioningSchema(description string, computed bool) *schema.Schema {
+	return &schema.Schema{
+		Type:        schema.TypeList,
+		Optional:    true,
+		Computed:    computed,
+		MaxItems:    1,
+		Description: description,
+		Elem: &schema.Resource{
+			Schema: map[string]*schema.Schema{
+				"scim": {
+					Type:        schema.TypeList,
+					Optional:    true,
+					MaxItems:    1,
+					Description: "The SCIM provisioning settings.",
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"tokens": {
+								Type:        schema.TypeList,
+								Required:    true,
+								MaxItems:    1,
+								Description: "The settings of the SCIM tokens.",
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										"scopes": {
+											Type:     schema.TypeSet,
+											Required: true,
+											MinItems: 1,
+											Elem: &schema.Schema{
+												Type:         schema.TypeString,
+												ValidateFunc: validation.StringInSlice(scimTokenScopes, false),
+											},
+											Description: "The scopes that the SCIM tokens get." + internalSchema.PossibleValues(scimTokenScopes),
+										},
+										"default_expiry": {
+											Type:        schema.TypeInt,
+											Optional:    true,
+											Description: "The default expiry of the SCIM tokens, in seconds. The minimum is 900.",
+										},
+										"max_allowed_expiry": {
+											Type:        schema.TypeInt,
+											Optional:    true,
+											Description: "The maximum expiry of the SCIM tokens, in seconds. The minimum is 900.",
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+				"google_workspace": {
+					Type:        schema.TypeList,
+					Optional:    true,
+					MaxItems:    1,
+					Description: "The Google Workspace provisioning settings.",
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"sync_users": {
+								Type:        schema.TypeBool,
+								Required:    true,
+								Description: "Whether to sync the users of Google Workspace.",
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+}
+
+func domainAliasesConfigSchema() *schema.Schema {
+	return &schema.Schema{
+		Type:        schema.TypeList,
+		Optional:    true,
+		MaxItems:    1,
+		Description: "The domain aliases settings of the connection profile. (EA only)",
+		Elem: &schema.Resource{
+			Schema: map[string]*schema.Schema{
+				"domain_verification": {
+					Type:         schema.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringInSlice(domainVerificationValues, false),
+					Description:  "How the domains of the aliases are verified." + internalSchema.PossibleValues(domainVerificationValues),
 				},
 			},
 		},

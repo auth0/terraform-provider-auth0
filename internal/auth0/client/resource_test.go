@@ -4629,3 +4629,130 @@ func TestAccClientMyOrganizationConfigurationMemberManagement(t *testing.T) {
 		},
 	})
 }
+
+const testAccClientWorkloadFederationCreate = `
+resource "auth0_workload_identity_issuer" "my_issuer" {
+	issuer   = "https://issuer.example.com/{{.testName}}"
+	jwks_uri = "https://auth0.auth0.com/.well-known/jwks.json"
+}
+
+resource "auth0_client" "my_client" {
+	name     = "Acceptance Test - Workload Federation - {{.testName}}"
+	app_type = "non_interactive"
+
+	client_authentication_methods {
+		workload_federation {
+			issuer_id = auth0_workload_identity_issuer.my_issuer.id
+
+			rules {
+				claim   = "subject"
+				pattern = "repo:my-org/*"
+			}
+		}
+	}
+}
+
+data "auth0_client" "my_client" {
+	client_id = auth0_client.my_client.client_id
+}
+`
+
+const testAccClientWorkloadFederationUpdate = `
+resource "auth0_workload_identity_issuer" "my_issuer" {
+	issuer   = "https://issuer.example.com/{{.testName}}"
+	jwks_uri = "https://auth0.auth0.com/.well-known/jwks.json"
+
+	mappings {
+		source_claim = "sub"
+		target_claim = "subject"
+	}
+
+	mappings {
+		source_claim = "repository"
+		target_claim = "repo"
+	}
+}
+
+resource "auth0_client" "my_client" {
+	name     = "Acceptance Test - Workload Federation - {{.testName}}"
+	app_type = "non_interactive"
+
+	client_authentication_methods {
+		workload_federation {
+			issuer_id = auth0_workload_identity_issuer.my_issuer.id
+
+			rules {
+				claim   = "subject"
+				pattern = "repo:my-org/*"
+			}
+
+			rules {
+				claim   = "repo"
+				pattern = "my-org/my-repo"
+			}
+		}
+	}
+}
+`
+
+const testAccClientWorkloadFederationRemoved = `
+resource "auth0_workload_identity_issuer" "my_issuer" {
+	issuer   = "https://issuer.example.com/{{.testName}}"
+	jwks_uri = "https://auth0.auth0.com/.well-known/jwks.json"
+
+	mappings {
+		source_claim = "sub"
+		target_claim = "subject"
+	}
+
+	mappings {
+		source_claim = "repository"
+		target_claim = "repo"
+	}
+}
+
+resource "auth0_client" "my_client" {
+	name = "Acceptance Test - Workload Federation - {{.testName}}"
+}
+`
+
+func TestAccClientWorkloadFederation(t *testing.T) {
+	acctest.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config: acctest.ParseTestName(testAccClientWorkloadFederationCreate, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrSet("auth0_client.my_client", "client_id"),
+					resource.TestCheckResourceAttr("auth0_client.my_client", "client_authentication_methods.#", "1"),
+					resource.TestCheckResourceAttr("auth0_client.my_client", "client_authentication_methods.0.workload_federation.#", "1"),
+					resource.TestCheckResourceAttrPair("auth0_client.my_client", "client_authentication_methods.0.workload_federation.0.issuer_id", "auth0_workload_identity_issuer.my_issuer", "id"),
+					resource.TestCheckResourceAttr("auth0_client.my_client", "client_authentication_methods.0.workload_federation.0.rules.#", "1"),
+					resource.TestCheckResourceAttr("auth0_client.my_client", "client_authentication_methods.0.workload_federation.0.rules.0.claim", "subject"),
+					resource.TestCheckResourceAttr("auth0_client.my_client", "client_authentication_methods.0.workload_federation.0.rules.0.pattern", "repo:my-org/*"),
+					resource.TestCheckResourceAttr("data.auth0_client.my_client", "client_authentication_methods.#", "1"),
+				),
+			},
+			{
+				// The rules change in place, without a new client.
+				Config: acctest.ParseTestName(testAccClientWorkloadFederationUpdate, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("auth0_client.my_client", "client_authentication_methods.0.workload_federation.0.rules.#", "2"),
+					resource.TestCheckResourceAttr("auth0_client.my_client", "client_authentication_methods.0.workload_federation.0.rules.1.claim", "repo"),
+					resource.TestCheckResourceAttr("auth0_client.my_client", "client_authentication_methods.0.workload_federation.0.rules.1.pattern", "my-org/my-repo"),
+				),
+			},
+			{
+				ResourceName:      "auth0_client.my_client",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				// Removing the block forces recreation, because Auth0 sets the method only when the client is created.
+				Config: acctest.ParseTestName(testAccClientWorkloadFederationRemoved, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("auth0_client.my_client", "client_authentication_methods.#", "0"),
+				),
+			},
+		},
+	})
+}

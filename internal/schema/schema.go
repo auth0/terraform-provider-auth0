@@ -1,6 +1,8 @@
 package schema
 
 import (
+	"strings"
+
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
@@ -86,4 +88,25 @@ func ToStrSlice[T ~string](values ...T) []string {
 	}
 
 	return result
+}
+
+// ToEnumSlice converts strings into a slice of a string-like type (e.g. an SDK enum).
+// It is the reverse of ToStrSlice and always returns a non-nil slice.
+func ToEnumSlice[T ~string](values ...string) []T {
+	result := make([]T, len(values))
+	for i, v := range values {
+		result[i] = T(v)
+	}
+
+	return result
+}
+
+// PossibleValues returns the sentence that lists the values an enum argument accepts, for the end of a
+// description. It starts with a space and is empty when there are no values.
+func PossibleValues(values []string) string {
+	if len(values) == 0 {
+		return ""
+	}
+
+	return " Possible values: `" + strings.Join(values, "`, `") + "`."
 }

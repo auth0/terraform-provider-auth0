@@ -33,6 +33,16 @@ resource "auth0_client_credentials" "test" {
   client_secret_wo_version = 1
 }
 
+# Letting Auth0 generate a new client secret.
+# The secret is rotated when the resource is created with this value set,
+# and each time auto_client_secret_version changes.
+resource "auth0_client_credentials" "test" {
+  client_id = auth0_client.my_client.id
+
+  authentication_method      = "client_secret_post"
+  auto_client_secret_version = 1
+}
+
 # Configuring none as an authentication method.
 resource "auth0_client_credentials" "test" {
   client_id = auth0_client.my_client.id

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"gopkg.in/dnaeon/go-vcr.v3/cassette"
 )
 
@@ -184,5 +185,42 @@ func TestRedactSensitiveDataInMetricStream(t *testing.T) {
 		redactSensitiveDataInMetricStream(t, interaction, domain)
 
 		assert.Empty(t, interaction.Request.Body)
+	})
+}
+
+func TestRedactSensitiveDataInClient_RotateSecret(t *testing.T) {
+	const domain = "tenant.test-env.auth0c.com"
+
+	const rotateResponse = `{"client_id":"abc123","client_secret":"super-secret",` +
+		`"signing_keys":[{"cert":"real-cert"}]}`
+
+	t.Run("redacts the secret and signing key in a rotate-secret response", func(t *testing.T) {
+		interaction := &cassette.Interaction{
+			Request: cassette.Request{
+				Method: http.MethodPost,
+				URL:    "https://" + domain + "/api/v2/clients/abc123/rotate-secret",
+			},
+			Response: cassette.Response{Code: http.StatusOK, Body: rotateResponse},
+		}
+
+		redactSensitiveDataInClient(t, interaction, domain)
+
+		assert.NotContains(t, interaction.Response.Body, "super-secret")
+		assert.NotContains(t, interaction.Response.Body, "real-cert")
+		assert.Contains(t, interaction.Response.Body, `"client_secret":"[REDACTED]"`)
+	})
+
+	t.Run("leaves other POST requests under a client unchanged", func(t *testing.T) {
+		interaction := &cassette.Interaction{
+			Request: cassette.Request{
+				Method: http.MethodPost,
+				URL:    "https://" + domain + "/api/v2/clients/abc123/credentials",
+			},
+			Response: cassette.Response{Code: http.StatusCreated, Body: rotateResponse},
+		}
+
+		redactSensitiveDataInClient(t, interaction, domain)
+
+		require.Equal(t, rotateResponse, interaction.Response.Body)
 	})
 }

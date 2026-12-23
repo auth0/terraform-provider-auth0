@@ -104,7 +104,8 @@ func validateTokenVaultPrivilegedAccess(_ context.Context, diff *schema.Resource
 }
 
 // validateAutoClientSecretVersion rejects auto_client_secret_version when the
-// authentication method is known and is not one that has a client secret. The
+// authentication method is known and is one that uses credentials instead of a
+// client secret. The API refuses to rotate the secret of such a client. The
 // method is Optional and Computed, so it can be unknown at plan time. In that
 // case the check is skipped and the API decides when the secret is rotated.
 func validateAutoClientSecretVersion(_ context.Context, diff *schema.ResourceDiff, _ interface{}) error {
@@ -116,15 +117,14 @@ func validateAutoClientSecretVersion(_ context.Context, diff *schema.ResourceDif
 		return nil
 	}
 
-	method := diff.Get("authentication_method").(string)
-	if method == "" || method == "client_secret_post" || method == "client_secret_basic" {
-		return nil
+	switch method := diff.Get("authentication_method").(string); method {
+	case "private_key_jwt", "tls_client_auth", "self_signed_tls_client_auth":
+		return fmt.Errorf(
+			"`auto_client_secret_version` cannot be used when `authentication_method` is %q", method,
+		)
 	}
 
-	return fmt.Errorf(
-		"`auto_client_secret_version` requires `authentication_method` to be "+
-			"`client_secret_post` or `client_secret_basic`, but it is %q", method,
-	)
+	return nil
 }
 
 // NewCredentialsResource will return a new auth0_client_credentials resource.

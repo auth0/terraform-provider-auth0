@@ -33,7 +33,7 @@ func createClientCredentials(ctx context.Context, data *schema.ResourceData, met
 	clientID := data.Get("client_id").(string)
 
 	// Check that client exists, and that it does not use Workload Federation.
-	client, err := api.Client.Read(ctx, clientID, management.IncludeFields("client_id", "client_authentication_methods"))
+	client, err := api.Client.Read(ctx, clientID, management.IncludeFields(credentialsClientFields(data)...))
 	if err != nil {
 		return diag.FromErr(err)
 	}
@@ -65,7 +65,7 @@ func createClientCredentials(ctx context.Context, data *schema.ResourceData, met
 			}
 		}
 	}
-	if err := rotateClientSecret(ctx, api, data); err != nil {
+	if err := rotateClientSecret(ctx, api, data, client); err != nil {
 		return diag.FromErr(err)
 	}
 	if data.GetRawConfig().GetAttr("signed_request_object").LengthInt() > 0 {
@@ -113,7 +113,7 @@ func updateClientCredentials(ctx context.Context, data *schema.ResourceData, met
 	api := meta.(*config.Config).GetAPI()
 
 	// Check that client exists, and that it does not use Workload Federation.
-	client, err := api.Client.Read(ctx, data.Id(), management.IncludeFields("client_id", "client_authentication_methods"))
+	client, err := api.Client.Read(ctx, data.Id(), management.IncludeFields(credentialsClientFields(data)...))
 	if err != nil {
 		return diag.FromErr(internalError.HandleAPIError(data, err))
 	}
@@ -177,7 +177,7 @@ func updateClientCredentials(ctx context.Context, data *schema.ResourceData, met
 			return diag.FromErr(err)
 		}
 	}
-	if err := rotateClientSecret(ctx, api, data); err != nil {
+	if err := rotateClientSecret(ctx, api, data, client); err != nil {
 		return diag.FromErr(err)
 	}
 	if data.GetRawConfig().GetAttr("signed_request_object").LengthInt() > 0 {
@@ -1551,17 +1551,30 @@ func shouldRotateClientSecret(data *schema.ResourceData) bool {
 	return data.IsNewResource() || data.HasChange("auto_client_secret_version")
 }
 
-// rotateClientSecret asks Auth0 to generate a new client secret. When the call
-// fails, the previous version is put back so the new one is not saved to state.
-// The SDK saves the planned configuration to state when an update returns an
-// error. Without the revert, the next plan would show no change and the secret
-// would never rotate.
-func rotateClientSecret(ctx context.Context, api *management.Management, data *schema.ResourceData) error {
+// credentialsClientFields lists the fields read at the start of create and update.
+// jwt_configuration is only added when a rotation is requested, because it is what
+// rotateClientSecret checks, and this saves a second request to read the client.
+func credentialsClientFields(data *schema.ResourceData) []string {
+	fields := []string{"client_id", "client_authentication_methods"}
+	if shouldRotateClientSecret(data) {
+		fields = append(fields, "jwt_configuration")
+	}
+
+	return fields
+}
+
+// rotateClientSecret asks Auth0 to generate a new client secret. The client is the
+// one read at the start of the apply, with the fields from credentialsClientFields.
+// When rotation fails, the previous version is put back so the new one is not
+// saved to state. The SDK saves the planned configuration to state when an update
+// returns an error. Without the revert, the next plan would show no change and the
+// secret would never rotate.
+func rotateClientSecret(ctx context.Context, api *management.Management, data *schema.ResourceData, client *management.Client) error {
 	if !shouldRotateClientSecret(data) {
 		return nil
 	}
 
-	if _, err := api.Client.RotateSecret(ctx, data.Get("client_id").(string)); err != nil {
+	if err := rotateSecretOfClient(ctx, api, data.Get("client_id").(string), client); err != nil {
 		previousVersion, _ := data.GetChange("auto_client_secret_version")
 		if setErr := data.Set("auto_client_secret_version", previousVersion); setErr != nil {
 			return multierror.Append(err, setErr)
@@ -1571,6 +1584,22 @@ func rotateClientSecret(ctx context.Context, api *management.Management, data *s
 	}
 
 	return nil
+}
+
+// rotateSecretOfClient refuses to rotate when jwt_configuration.secret_encoded is
+// true. Rotation sets it back to false, and auth0_client replaces the client
+// when this value differs from its configuration (the attribute is ForceNew).
+func rotateSecretOfClient(ctx context.Context, api *management.Management, clientID string, client *management.Client) error {
+	if client.GetJWTConfiguration().GetSecretEncoded() {
+		return fmt.Errorf(
+			"cannot rotate the client secret of client %q because `jwt_configuration.secret_encoded` is true: "+
+				"rotation sets it to false, and `auth0_client` would then replace the client", clientID,
+		)
+	}
+
+	_, err := api.Client.RotateSecret(ctx, clientID)
+
+	return err
 }
 
 // credentialTypeByAuthenticationMethod is the credential type each authentication

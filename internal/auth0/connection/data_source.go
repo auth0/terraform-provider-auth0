@@ -139,18 +139,12 @@ func readConnectionForDataSource(ctx context.Context, data *schema.ResourceData,
 // and handles pagination internally.
 func GetAllEnabledClients(ctx context.Context, api *management.Management, connectionID string) (*management.ConnectionEnabledClientList, error) {
 	var allClients []management.ConnectionEnabledClient
-	var next string
+
+	// The API returns 50 clients per page by default, and accepts up to 1000.
+	options := []management.RequestOption{management.Take(1000)}
 
 	for {
-		var enabledClientsResp *management.ConnectionEnabledClientList
-		var err error
-
-		if next == "" {
-			enabledClientsResp, err = api.Connection.ReadEnabledClients(ctx, connectionID)
-		} else {
-			enabledClientsResp, err = api.Connection.ReadEnabledClients(ctx, connectionID, management.From(next))
-		}
-
+		enabledClientsResp, err := api.Connection.ReadEnabledClients(ctx, connectionID, options...)
 		if err != nil {
 			return nil, err
 		}
@@ -160,7 +154,8 @@ func GetAllEnabledClients(ctx context.Context, api *management.Management, conne
 		if !enabledClientsResp.HasNext() {
 			break
 		}
-		next = enabledClientsResp.Next
+
+		options = append(options, management.From(enabledClientsResp.Next))
 	}
 
 	return &management.ConnectionEnabledClientList{

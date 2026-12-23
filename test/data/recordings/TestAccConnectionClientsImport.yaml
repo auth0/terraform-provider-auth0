@@ -16,8 +16,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_dS4z0bPLm0DKxMHp
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_ET00gidP0tmTNqxd
         method: GET
       response:
         proto: HTTP/2.0
@@ -27,13 +27,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"id":"con_dS4z0bPLm0DKxMHp","options":{"mfa":{"active":true,"return_enroll_settings":true},"passwordPolicy":"good","passkey_options":{"challenge_ui":"both","local_enrollment_enabled":true,"progressive_enrollment_enabled":true},"strategy_version":2,"authentication_methods":{"passkey":{"enabled":false},"password":{"enabled":true}},"brute_force_protection":true},"strategy":"auth0","name":"Acceptance-Test-TestAccConnectionClientsImport","is_domain_connection":false,"enabled_clients":["Bi7U6dKB2KldpMNQGU397axHbwwKxnT9"],"realms":["Acceptance-Test-TestAccConnectionClientsImport"]}'
+        body: '{"id":"con_ET00gidP0tmTNqxd","options":{"mfa":{"active":true,"return_enroll_settings":true},"passkey_options":{"challenge_ui":"both","local_enrollment_enabled":true,"progressive_enrollment_enabled":true},"password_options":{"history":{"size":3,"active":false},"complexity":{"min_length":15,"character_types":[],"character_type_rule":"all","max_length_exceeded":"error","identical_characters":"allow","sequential_characters":"allow"},"dictionary":{"active":false,"custom":[],"default":"en_100k"},"profile_data":{"active":false,"blocked_fields":["name","username","nickname","email","phone_number","user_metadata.name","user_metadata.first","user_metadata.last"]}},"strategy_version":2,"authentication_methods":{"passkey":{"enabled":false},"password":{"enabled":true,"api_behavior":"required","signup_behavior":"allow"}},"brute_force_protection":true},"strategy":"auth0","name":"Acceptance-Test-TestAccConnectionClientsImport","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-TestAccConnectionClientsImport"]}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 460.858375ms
+        duration: 82.961833ms
     - id: 1
       request:
         proto: HTTP/1.1
@@ -49,8 +49,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/clients/Bi7U6dKB2KldpMNQGU397axHbwwKxnT9
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/clients/KIT4kFLNLA74R4qcAmhMoljDvkcdne47
         method: GET
       response:
         proto: HTTP/2.0
@@ -60,13 +60,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"name":"Acceptance-Test-Client-1-TestAccConnectionClientsImport","client_id":"Bi7U6dKB2KldpMNQGU397axHbwwKxnT9","client_secret":"[REDACTED]","is_first_party":true,"is_token_endpoint_ip_header_trusted":false,"oidc_conformant":false,"jwt_configuration":{"secret_encoded":false,"lifetime_in_seconds":36000},"signing_keys":[{"cert":"[REDACTED]"}],"sso_disabled":false,"cross_origin_authentication":false,"grant_types":["authorization_code","implicit","refresh_token","client_credentials"],"custom_login_page_on":true,"refresh_token":{"rotation_type":"non-rotating","expiration_type":"non-expiring","leeway":0,"token_lifetime":2592000,"infinite_token_lifetime":true,"infinite_idle_token_lifetime":true,"idle_token_lifetime":1296000},"oidc_backchannel_logout":{}}'
+        body: '{"name":"Acceptance-Test-Client-1-TestAccConnectionClientsImport","client_id":"KIT4kFLNLA74R4qcAmhMoljDvkcdne47","client_secret":"[REDACTED]","is_first_party":true,"is_token_endpoint_ip_header_trusted":false,"oidc_conformant":false,"jwt_configuration":{"secret_encoded":false,"lifetime_in_seconds":36000},"signing_keys":[{"cert":"[REDACTED]"}],"sso_disabled":false,"cross_origin_authentication":false,"grant_types":["authorization_code","implicit","refresh_token","client_credentials"],"custom_login_page_on":true,"refresh_token":{"rotation_type":"non-rotating","expiration_type":"non-expiring","leeway":0,"token_lifetime":2592000,"infinite_token_lifetime":true,"infinite_idle_token_lifetime":true,"idle_token_lifetime":1296000}}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 374.988958ms
+        duration: 96.021375ms
     - id: 2
       request:
         proto: HTTP/1.1
@@ -82,8 +82,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/clients/Bi7U6dKB2KldpMNQGU397axHbwwKxnT9
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/clients/KIT4kFLNLA74R4qcAmhMoljDvkcdne47
         method: GET
       response:
         proto: HTTP/2.0
@@ -93,13 +93,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"name":"Acceptance-Test-Client-1-TestAccConnectionClientsImport","client_id":"Bi7U6dKB2KldpMNQGU397axHbwwKxnT9","client_secret":"[REDACTED]","is_first_party":true,"is_token_endpoint_ip_header_trusted":false,"oidc_conformant":false,"jwt_configuration":{"secret_encoded":false,"lifetime_in_seconds":36000},"signing_keys":[{"cert":"[REDACTED]"}],"sso_disabled":false,"cross_origin_authentication":false,"grant_types":["authorization_code","implicit","refresh_token","client_credentials"],"custom_login_page_on":true,"refresh_token":{"rotation_type":"non-rotating","expiration_type":"non-expiring","leeway":0,"token_lifetime":2592000,"infinite_token_lifetime":true,"infinite_idle_token_lifetime":true,"idle_token_lifetime":1296000},"oidc_backchannel_logout":{}}'
+        body: '{"name":"Acceptance-Test-Client-1-TestAccConnectionClientsImport","client_id":"KIT4kFLNLA74R4qcAmhMoljDvkcdne47","client_secret":"[REDACTED]","is_first_party":true,"is_token_endpoint_ip_header_trusted":false,"oidc_conformant":false,"jwt_configuration":{"secret_encoded":false,"lifetime_in_seconds":36000},"signing_keys":[{"cert":"[REDACTED]"}],"sso_disabled":false,"cross_origin_authentication":false,"grant_types":["authorization_code","implicit","refresh_token","client_credentials"],"custom_login_page_on":true,"refresh_token":{"rotation_type":"non-rotating","expiration_type":"non-expiring","leeway":0,"token_lifetime":2592000,"infinite_token_lifetime":true,"infinite_idle_token_lifetime":true,"idle_token_lifetime":1296000}}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 374.988958ms
+        duration: 92.178958ms
     - id: 3
       request:
         proto: HTTP/1.1
@@ -115,8 +115,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_dS4z0bPLm0DKxMHp/clients
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_ET00gidP0tmTNqxd/clients?take=1000
         method: GET
       response:
         proto: HTTP/2.0
@@ -126,13 +126,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"clients":[{"client_id":"Bi7U6dKB2KldpMNQGU397axHbwwKxnT9"}]}'
+        body: '{"clients":[{"client_id":"KIT4kFLNLA74R4qcAmhMoljDvkcdne47"}]}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 378.2095ms
+        duration: 133.662334ms
     - id: 4
       request:
         proto: HTTP/1.1
@@ -148,8 +148,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_dS4z0bPLm0DKxMHp?fields=strategy%2Cname&include_fields=true
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_ET00gidP0tmTNqxd?fields=strategy%2Cname&include_fields=true
         method: GET
       response:
         proto: HTTP/2.0
@@ -159,13 +159,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"id":"con_dS4z0bPLm0DKxMHp","strategy":"auth0","name":"Acceptance-Test-TestAccConnectionClientsImport","is_domain_connection":false}'
+        body: '{"id":"con_ET00gidP0tmTNqxd","strategy":"auth0","name":"Acceptance-Test-TestAccConnectionClientsImport","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false}}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 428.823583ms
+        duration: 98.274791ms
     - id: 5
       request:
         proto: HTTP/1.1
@@ -181,8 +181,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_dS4z0bPLm0DKxMHp
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_ET00gidP0tmTNqxd
         method: GET
       response:
         proto: HTTP/2.0
@@ -192,13 +192,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"id":"con_dS4z0bPLm0DKxMHp","options":{"mfa":{"active":true,"return_enroll_settings":true},"passwordPolicy":"good","passkey_options":{"challenge_ui":"both","local_enrollment_enabled":true,"progressive_enrollment_enabled":true},"strategy_version":2,"authentication_methods":{"passkey":{"enabled":false},"password":{"enabled":true}},"brute_force_protection":true},"strategy":"auth0","name":"Acceptance-Test-TestAccConnectionClientsImport","is_domain_connection":false,"enabled_clients":["Bi7U6dKB2KldpMNQGU397axHbwwKxnT9"],"realms":["Acceptance-Test-TestAccConnectionClientsImport"]}'
+        body: '{"id":"con_ET00gidP0tmTNqxd","options":{"mfa":{"active":true,"return_enroll_settings":true},"passkey_options":{"challenge_ui":"both","local_enrollment_enabled":true,"progressive_enrollment_enabled":true},"password_options":{"history":{"size":3,"active":false},"complexity":{"min_length":15,"character_types":[],"character_type_rule":"all","max_length_exceeded":"error","identical_characters":"allow","sequential_characters":"allow"},"dictionary":{"active":false,"custom":[],"default":"en_100k"},"profile_data":{"active":false,"blocked_fields":["name","username","nickname","email","phone_number","user_metadata.name","user_metadata.first","user_metadata.last"]}},"strategy_version":2,"authentication_methods":{"passkey":{"enabled":false},"password":{"enabled":true,"api_behavior":"required","signup_behavior":"allow"}},"brute_force_protection":true},"strategy":"auth0","name":"Acceptance-Test-TestAccConnectionClientsImport","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-TestAccConnectionClientsImport"]}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 491.298042ms
+        duration: 102.537375ms
     - id: 6
       request:
         proto: HTTP/1.1
@@ -214,8 +214,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/clients/Bi7U6dKB2KldpMNQGU397axHbwwKxnT9
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/clients/KIT4kFLNLA74R4qcAmhMoljDvkcdne47
         method: GET
       response:
         proto: HTTP/2.0
@@ -225,13 +225,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"name":"Acceptance-Test-Client-1-TestAccConnectionClientsImport","client_id":"Bi7U6dKB2KldpMNQGU397axHbwwKxnT9","client_secret":"[REDACTED]","is_first_party":true,"is_token_endpoint_ip_header_trusted":false,"oidc_conformant":false,"jwt_configuration":{"secret_encoded":false,"lifetime_in_seconds":36000},"signing_keys":[{"cert":"[REDACTED]"}],"sso_disabled":false,"cross_origin_authentication":false,"grant_types":["authorization_code","implicit","refresh_token","client_credentials"],"custom_login_page_on":true,"refresh_token":{"rotation_type":"non-rotating","expiration_type":"non-expiring","leeway":0,"token_lifetime":2592000,"infinite_token_lifetime":true,"infinite_idle_token_lifetime":true,"idle_token_lifetime":1296000},"oidc_backchannel_logout":{}}'
+        body: '{"name":"Acceptance-Test-Client-1-TestAccConnectionClientsImport","client_id":"KIT4kFLNLA74R4qcAmhMoljDvkcdne47","client_secret":"[REDACTED]","is_first_party":true,"is_token_endpoint_ip_header_trusted":false,"oidc_conformant":false,"jwt_configuration":{"secret_encoded":false,"lifetime_in_seconds":36000},"signing_keys":[{"cert":"[REDACTED]"}],"sso_disabled":false,"cross_origin_authentication":false,"grant_types":["authorization_code","implicit","refresh_token","client_credentials"],"custom_login_page_on":true,"refresh_token":{"rotation_type":"non-rotating","expiration_type":"non-expiring","leeway":0,"token_lifetime":2592000,"infinite_token_lifetime":true,"infinite_idle_token_lifetime":true,"idle_token_lifetime":1296000}}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 507.333791ms
+        duration: 69.203792ms
     - id: 7
       request:
         proto: HTTP/1.1
@@ -247,8 +247,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_dS4z0bPLm0DKxMHp/clients
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_ET00gidP0tmTNqxd/clients?take=1000
         method: GET
       response:
         proto: HTTP/2.0
@@ -258,13 +258,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"clients":[{"client_id":"Bi7U6dKB2KldpMNQGU397axHbwwKxnT9"}]}'
+        body: '{"clients":[{"client_id":"KIT4kFLNLA74R4qcAmhMoljDvkcdne47"}]}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 506.304542ms
+        duration: 67.136958ms
     - id: 8
       request:
         proto: HTTP/1.1
@@ -280,8 +280,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_dS4z0bPLm0DKxMHp?fields=strategy%2Cname&include_fields=true
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_ET00gidP0tmTNqxd?fields=strategy%2Cname&include_fields=true
         method: GET
       response:
         proto: HTTP/2.0
@@ -291,13 +291,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"id":"con_dS4z0bPLm0DKxMHp","strategy":"auth0","name":"Acceptance-Test-TestAccConnectionClientsImport","is_domain_connection":false}'
+        body: '{"id":"con_ET00gidP0tmTNqxd","strategy":"auth0","name":"Acceptance-Test-TestAccConnectionClientsImport","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false}}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 370.7525ms
+        duration: 80.648167ms
     - id: 9
       request:
         proto: HTTP/1.1
@@ -313,8 +313,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_dS4z0bPLm0DKxMHp
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_ET00gidP0tmTNqxd
         method: GET
       response:
         proto: HTTP/2.0
@@ -324,13 +324,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"id":"con_dS4z0bPLm0DKxMHp","options":{"mfa":{"active":true,"return_enroll_settings":true},"passwordPolicy":"good","passkey_options":{"challenge_ui":"both","local_enrollment_enabled":true,"progressive_enrollment_enabled":true},"strategy_version":2,"authentication_methods":{"passkey":{"enabled":false},"password":{"enabled":true}},"brute_force_protection":true},"strategy":"auth0","name":"Acceptance-Test-TestAccConnectionClientsImport","is_domain_connection":false,"enabled_clients":["Bi7U6dKB2KldpMNQGU397axHbwwKxnT9"],"realms":["Acceptance-Test-TestAccConnectionClientsImport"]}'
+        body: '{"id":"con_ET00gidP0tmTNqxd","options":{"mfa":{"active":true,"return_enroll_settings":true},"passkey_options":{"challenge_ui":"both","local_enrollment_enabled":true,"progressive_enrollment_enabled":true},"password_options":{"history":{"size":3,"active":false},"complexity":{"min_length":15,"character_types":[],"character_type_rule":"all","max_length_exceeded":"error","identical_characters":"allow","sequential_characters":"allow"},"dictionary":{"active":false,"custom":[],"default":"en_100k"},"profile_data":{"active":false,"blocked_fields":["name","username","nickname","email","phone_number","user_metadata.name","user_metadata.first","user_metadata.last"]}},"strategy_version":2,"authentication_methods":{"passkey":{"enabled":false},"password":{"enabled":true,"api_behavior":"required","signup_behavior":"allow"}},"brute_force_protection":true},"strategy":"auth0","name":"Acceptance-Test-TestAccConnectionClientsImport","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false},"realms":["Acceptance-Test-TestAccConnectionClientsImport"]}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 360.985416ms
+        duration: 73.146083ms
     - id: 10
       request:
         proto: HTTP/1.1
@@ -346,8 +346,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/clients/Bi7U6dKB2KldpMNQGU397axHbwwKxnT9
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/clients/KIT4kFLNLA74R4qcAmhMoljDvkcdne47
         method: GET
       response:
         proto: HTTP/2.0
@@ -357,13 +357,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"name":"Acceptance-Test-Client-1-TestAccConnectionClientsImport","client_id":"Bi7U6dKB2KldpMNQGU397axHbwwKxnT9","client_secret":"[REDACTED]","is_first_party":true,"is_token_endpoint_ip_header_trusted":false,"oidc_conformant":false,"jwt_configuration":{"secret_encoded":false,"lifetime_in_seconds":36000},"signing_keys":[{"cert":"[REDACTED]"}],"sso_disabled":false,"cross_origin_authentication":false,"grant_types":["authorization_code","implicit","refresh_token","client_credentials"],"custom_login_page_on":true,"refresh_token":{"rotation_type":"non-rotating","expiration_type":"non-expiring","leeway":0,"token_lifetime":2592000,"infinite_token_lifetime":true,"infinite_idle_token_lifetime":true,"idle_token_lifetime":1296000},"oidc_backchannel_logout":{}}'
+        body: '{"name":"Acceptance-Test-Client-1-TestAccConnectionClientsImport","client_id":"KIT4kFLNLA74R4qcAmhMoljDvkcdne47","client_secret":"[REDACTED]","is_first_party":true,"is_token_endpoint_ip_header_trusted":false,"oidc_conformant":false,"jwt_configuration":{"secret_encoded":false,"lifetime_in_seconds":36000},"signing_keys":[{"cert":"[REDACTED]"}],"sso_disabled":false,"cross_origin_authentication":false,"grant_types":["authorization_code","implicit","refresh_token","client_credentials"],"custom_login_page_on":true,"refresh_token":{"rotation_type":"non-rotating","expiration_type":"non-expiring","leeway":0,"token_lifetime":2592000,"infinite_token_lifetime":true,"infinite_idle_token_lifetime":true,"idle_token_lifetime":1296000}}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 378.826541ms
+        duration: 106.300834ms
     - id: 11
       request:
         proto: HTTP/1.1
@@ -379,8 +379,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_dS4z0bPLm0DKxMHp/clients
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_ET00gidP0tmTNqxd/clients?take=1000
         method: GET
       response:
         proto: HTTP/2.0
@@ -390,13 +390,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"clients":[{"client_id":"Bi7U6dKB2KldpMNQGU397axHbwwKxnT9"}]}'
+        body: '{"clients":[{"client_id":"KIT4kFLNLA74R4qcAmhMoljDvkcdne47"}]}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 386.584792ms
+        duration: 72.197125ms
     - id: 12
       request:
         proto: HTTP/1.1
@@ -412,8 +412,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_dS4z0bPLm0DKxMHp?fields=strategy%2Cname&include_fields=true
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_ET00gidP0tmTNqxd?fields=strategy%2Cname&include_fields=true
         method: GET
       response:
         proto: HTTP/2.0
@@ -423,13 +423,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"id":"con_dS4z0bPLm0DKxMHp","strategy":"auth0","name":"Acceptance-Test-TestAccConnectionClientsImport","is_domain_connection":false}'
+        body: '{"id":"con_ET00gidP0tmTNqxd","strategy":"auth0","name":"Acceptance-Test-TestAccConnectionClientsImport","is_domain_connection":false,"authentication":{"active":true},"connected_accounts":{"active":false}}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 200 OK
         code: 200
-        duration: 373.190458ms
+        duration: 72.115208ms
     - id: 13
       request:
         proto: HTTP/1.1
@@ -442,14 +442,14 @@ interactions:
         remote_addr: ""
         request_uri: ""
         body: |
-            [{"client_id":"Bi7U6dKB2KldpMNQGU397axHbwwKxnT9","status":false}]
+            [{"client_id":"KIT4kFLNLA74R4qcAmhMoljDvkcdne47","status":false}]
         form: {}
         headers:
             Content-Type:
                 - application/json
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_dS4z0bPLm0DKxMHp/clients
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_ET00gidP0tmTNqxd/clients
         method: PATCH
       response:
         proto: HTTP/2.0
@@ -465,7 +465,7 @@ interactions:
                 - application/json; charset=utf-8
         status: 204 No Content
         code: 204
-        duration: 487.73075ms
+        duration: 131.964ms
     - id: 14
       request:
         proto: HTTP/1.1
@@ -481,8 +481,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/clients/Bi7U6dKB2KldpMNQGU397axHbwwKxnT9
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/clients/KIT4kFLNLA74R4qcAmhMoljDvkcdne47
         method: DELETE
       response:
         proto: HTTP/2.0
@@ -498,7 +498,7 @@ interactions:
                 - application/json; charset=utf-8
         status: 204 No Content
         code: 204
-        duration: 419.020916ms
+        duration: 141.21875ms
     - id: 15
       request:
         proto: HTTP/1.1
@@ -514,8 +514,8 @@ interactions:
         form: {}
         headers:
             User-Agent:
-                - Go-Auth0/1.22.0
-        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_dS4z0bPLm0DKxMHp
+                - Go-Auth0/1.56.0
+        url: https://terraform-provider-auth0-dev.eu.auth0.com/api/v2/connections/con_ET00gidP0tmTNqxd
         method: DELETE
       response:
         proto: HTTP/2.0
@@ -525,10 +525,10 @@ interactions:
         trailer: {}
         content_length: 41
         uncompressed: false
-        body: '{"deleted_at":"2025-06-09T08:11:31.115Z"}'
+        body: '{"deleted_at":"2026-12-23T11:13:37.530Z"}'
         headers:
             Content-Type:
                 - application/json; charset=utf-8
         status: 202 Accepted
         code: 202
-        duration: 358.036125ms
+        duration: 98.2135ms

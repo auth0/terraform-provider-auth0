@@ -385,9 +385,11 @@ func NewResource() *schema.Resource {
 				},
 			},
 			"start_from": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Description: "The optional datetime (ISO 8601) to start streaming logs from.",
+				Type:     schema.TypeString,
+				Optional: true,
+				ForceNew: true,
+				Description: "The optional datetime (ISO 8601) to start streaming logs from. " +
+					"Applied on create only, changing it forces replacement of the log stream.",
 			},
 		},
 	}

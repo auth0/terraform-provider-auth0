@@ -15,8 +15,14 @@ func flattenLogStream(data *schema.ResourceData, logStream *management.LogStream
 		data.Set("filters", logStream.GetFilters()),
 		data.Set("sink", flattenLogStreamSink(data, logStream.Sink)),
 		data.Set("pii_config", flattenLogStreamPIIConfig(logStream.PIIConfig)),
-		data.Set("start_from", logStream.GetStartFrom()),
 	)
+
+	// The API never returns startFrom. Overwriting state with an empty
+	// value would create a permanent diff against the configured one, so
+	// only the value reported by the API is written.
+	if startFrom := logStream.GetStartFrom(); startFrom != "" {
+		result = multierror.Append(result, data.Set("start_from", startFrom))
+	}
 
 	return result.ErrorOrNil()
 }

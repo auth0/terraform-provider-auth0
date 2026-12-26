@@ -16,7 +16,12 @@ func expandLogStream(data *schema.ResourceData) *management.LogStream {
 	logStream := &management.LogStream{
 		Name:      value.String(config.GetAttr("name")),
 		PIIConfig: expandLogStreamPIIConfig(data),
-		StartFrom: value.String(config.GetAttr("start_from")),
+	}
+
+	// StartFrom is accepted on create only. The update schema rejects it,
+	// even with an empty or unchanged value.
+	if data.IsNewResource() {
+		logStream.StartFrom = value.String(config.GetAttr("start_from"))
 	}
 
 	logStreamType := value.String(config.GetAttr("type"))

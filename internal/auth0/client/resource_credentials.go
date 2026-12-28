@@ -147,40 +147,8 @@ func updateClientCredentials(ctx context.Context, data *schema.ResourceData, met
 		return diag.FromErr(err)
 	}
 
-	// When switching away from a credential-based auth method, detach and
-	// delete existing credentials before changing the auth method.
-	if data.HasChange("authentication_method") {
-		oldVal, _ := data.GetChange("authentication_method")
-		oldMethod, _ := oldVal.(string)
-		newMethod := data.Get("authentication_method").(string)
-
-		isOldCredentialBased := oldMethod == "private_key_jwt" || oldMethod == "tls_client_auth" || oldMethod == "self_signed_tls_client_auth"
-		isNewCredentialBased := newMethod == "private_key_jwt" || newMethod == "tls_client_auth" || newMethod == "self_signed_tls_client_auth"
-
-		if isOldCredentialBased && !isNewCredentialBased {
-			clientID := data.Get("client_id").(string)
-			credentials, err := api.Client.ListCredentials(ctx, clientID)
-			if err != nil {
-				return diag.FromErr(err)
-			}
-			if len(credentials) > 0 {
-				if err := detachClientCredentials(ctx, api, clientID, newMethod, credentialBlockDeclared(data, "signed_request_object")); err != nil {
-					return diag.FromErr(err)
-				}
-
-				// Delete only what this resource owns. The rest of the pool
-				// belongs to another slot or to none, and was created elsewhere.
-				ownedIDs := detachedCredentialIDs(data)
-				for _, cred := range credentials {
-					if !ownedIDs[cred.GetID()] {
-						continue
-					}
-					if err := api.Client.DeleteCredential(ctx, clientID, cred.GetID()); err != nil {
-						return diag.FromErr(err)
-					}
-				}
-			}
-		}
+	if err := detachCredentialsOnMethodSwitch(ctx, api, data); err != nil {
+		return diag.FromErr(err)
 	}
 
 	authenticationMethod := data.Get("authentication_method").(string)
@@ -223,6 +191,49 @@ func updateClientCredentials(ctx context.Context, data *schema.ResourceData, met
 	}
 
 	return readClientCredentials(ctx, data, meta)
+}
+
+// detachCredentialsOnMethodSwitch detaches and deletes the existing credentials when
+// the authentication method changes from a credential-based method to another one.
+// It must run before the authentication method is changed.
+func detachCredentialsOnMethodSwitch(ctx context.Context, api *management.Management, data *schema.ResourceData) error {
+	if !data.HasChange("authentication_method") {
+		return nil
+	}
+
+	oldVal, _ := data.GetChange("authentication_method")
+	oldMethod, _ := oldVal.(string)
+	newMethod := data.Get("authentication_method").(string)
+
+	isOldCredentialBased := oldMethod == "private_key_jwt" || oldMethod == "tls_client_auth" || oldMethod == "self_signed_tls_client_auth"
+	isNewCredentialBased := newMethod == "private_key_jwt" || newMethod == "tls_client_auth" || newMethod == "self_signed_tls_client_auth"
+
+	if isOldCredentialBased && !isNewCredentialBased {
+		clientID := data.Get("client_id").(string)
+		credentials, err := api.Client.ListCredentials(ctx, clientID)
+		if err != nil {
+			return err
+		}
+		if len(credentials) > 0 {
+			if err := detachClientCredentials(ctx, api, clientID, newMethod, credentialBlockDeclared(data, "signed_request_object")); err != nil {
+				return err
+			}
+
+			// Delete only what this resource owns. The rest of the pool
+			// belongs to another slot or to none, and was created elsewhere.
+			ownedIDs := detachedCredentialIDs(data)
+			for _, cred := range credentials {
+				if !ownedIDs[cred.GetID()] {
+					continue
+				}
+				if err := api.Client.DeleteCredential(ctx, clientID, cred.GetID()); err != nil {
+					return err
+				}
+			}
+		}
+	}
+
+	return nil
 }
 
 // usesWorkloadFederation reports whether the client authenticates with Workload Federation.

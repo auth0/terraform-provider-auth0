@@ -21,11 +21,13 @@ import (
 	"github.com/auth0/go-auth0"
 	"github.com/auth0/go-auth0/management"
 	"github.com/hashicorp/go-cty/cty"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/auth0/terraform-provider-auth0/internal/config"
 	"github.com/auth0/terraform-provider-auth0/internal/value"
 )
 
@@ -1625,5 +1627,656 @@ func TestCheckImportedClient(t *testing.T) {
 
 	t.Run("it accepts an import of any other client", func(t *testing.T) {
 		assert.NoError(t, checkImportedClient(newData(""), &management.Client{}))
+	})
+}
+
+func autoClientSecretConfig(extra map[string]interface{}) map[string]interface{} {
+	config := map[string]interface{}{
+		"client_id":             "test-client-id",
+		"authentication_method": "client_secret_post",
+	}
+	for key, configured := range extra {
+		config[key] = configured
+	}
+
+	return config
+}
+
+func TestValidateAutoClientSecretVersion(t *testing.T) {
+	testCases := []struct {
+		name          string
+		config        map[string]interface{}
+		expectedError string
+	}{
+		{
+			name:   "client_secret_post is accepted",
+			config: autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 1}),
+		},
+		{
+			name: "client_secret_basic is accepted",
+			config: autoClientSecretConfig(map[string]interface{}{
+				"authentication_method":      "client_secret_basic",
+				"auto_client_secret_version": 1,
+			}),
+		},
+		{
+			name: "private_key_jwt is rejected",
+			config: autoClientSecretConfig(map[string]interface{}{
+				"authentication_method":      "private_key_jwt",
+				"auto_client_secret_version": 1,
+			}),
+			expectedError: "`auto_client_secret_version` cannot be used when `authentication_method` is \"private_key_jwt\"",
+		},
+		{
+			name: "tls_client_auth is rejected",
+			config: autoClientSecretConfig(map[string]interface{}{
+				"authentication_method":      "tls_client_auth",
+				"auto_client_secret_version": 1,
+			}),
+			expectedError: "when `authentication_method` is \"tls_client_auth\"",
+		},
+		{
+			name: "self_signed_tls_client_auth is rejected",
+			config: autoClientSecretConfig(map[string]interface{}{
+				"authentication_method":      "self_signed_tls_client_auth",
+				"auto_client_secret_version": 1,
+			}),
+			expectedError: "when `authentication_method` is \"self_signed_tls_client_auth\"",
+		},
+		{
+			name: "none is accepted because the API rotates the secret of a public client",
+			config: autoClientSecretConfig(map[string]interface{}{
+				"authentication_method":      "none",
+				"auto_client_secret_version": 1,
+			}),
+		},
+		{
+			name: "an unset authentication_method is not checked at plan time",
+			config: map[string]interface{}{
+				"client_id":                  "test-client-id",
+				"auto_client_secret_version": 1,
+			},
+		},
+		{
+			name: "no version means no check",
+			config: autoClientSecretConfig(map[string]interface{}{
+				"authentication_method": "private_key_jwt",
+			}),
+		},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			_, err := NewCredentialsResource().Diff(
+				context.Background(),
+				nil,
+				terraform.NewResourceConfigRaw(testCase.config),
+				nil,
+			)
+
+			if testCase.expectedError == "" {
+				require.NoError(t, err)
+				return
+			}
+
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), testCase.expectedError)
+		})
+	}
+}
+
+func TestAutoClientSecretVersionSchemaValidation(t *testing.T) {
+	validationText := func(config map[string]interface{}) (string, bool) {
+		diagnostics := NewCredentialsResource().Validate(terraform.NewResourceConfigRaw(config))
+
+		var text strings.Builder
+		for _, diagnostic := range diagnostics {
+			text.WriteString(diagnostic.Summary + " " + diagnostic.Detail + "\n")
+		}
+
+		return text.String(), diagnostics.HasError()
+	}
+
+	t.Run("a positive version on its own is valid", func(t *testing.T) {
+		text, hasError := validationText(autoClientSecretConfig(map[string]interface{}{
+			"auto_client_secret_version": 1,
+		}))
+
+		assert.False(t, hasError, text)
+	})
+
+	t.Run("zero is rejected", func(t *testing.T) {
+		text, hasError := validationText(autoClientSecretConfig(map[string]interface{}{
+			"auto_client_secret_version": 0,
+		}))
+
+		assert.True(t, hasError)
+		assert.Contains(t, text, "auto_client_secret_version")
+	})
+
+	conflicts := map[string]map[string]interface{}{
+		"client_secret": {"client_secret": "a-secret"},
+		"client_secret_wo": {
+			"client_secret_wo":         "a-secret",
+			"client_secret_wo_version": 1,
+		},
+		"client_secret_wo_version": {"client_secret_wo_version": 1},
+		"private_key_jwt": {
+			"private_key_jwt": pkjwtBlock(map[string]interface{}{"credential_type": "public_key", "pem": "pem-1"}),
+		},
+		"tls_client_auth": {
+			"tls_client_auth": pkjwtBlock(map[string]interface{}{"credential_type": "cert_subject_dn", "subject_dn": "CN=test"}),
+		},
+		"self_signed_tls_client_auth": {
+			"self_signed_tls_client_auth": pkjwtBlock(map[string]interface{}{"credential_type": "x509_cert", "pem": "pem-1"}),
+		},
+	}
+
+	for conflictingKey, extra := range conflicts {
+		t.Run("conflicts with "+conflictingKey, func(t *testing.T) {
+			config := autoClientSecretConfig(extra)
+			config["auto_client_secret_version"] = 1
+
+			text, hasError := validationText(config)
+
+			assert.True(t, hasError)
+			assert.Contains(t, text, `"auto_client_secret_version": conflicts with `+conflictingKey)
+		})
+	}
+
+	t.Run("client_secret reports the conflict from its own side", func(t *testing.T) {
+		text, _ := validationText(autoClientSecretConfig(map[string]interface{}{
+			"client_secret":              "a-secret",
+			"auto_client_secret_version": 1,
+		}))
+
+		assert.Contains(t, text, `"client_secret": conflicts with auto_client_secret_version`)
+	})
+
+	t.Run("client_secret_wo reports the conflict from its own side", func(t *testing.T) {
+		text, _ := validationText(autoClientSecretConfig(map[string]interface{}{
+			"client_secret_wo":           "a-secret",
+			"client_secret_wo_version":   1,
+			"auto_client_secret_version": 1,
+		}))
+
+		assert.Contains(t, text, `"client_secret_wo": conflicts with auto_client_secret_version`)
+	})
+}
+
+// newRotateSecretTestData returns a ResourceData for a planned apply. A nil
+// prior means the resource is being created, otherwise it is an update from the
+// given prior attributes.
+func newRotateSecretTestData(t *testing.T, prior map[string]interface{}, config map[string]interface{}) *schema.ResourceData {
+	t.Helper()
+
+	if prior == nil {
+		data := schema.TestResourceDataRaw(t, NewCredentialsResource().SchemaMap(), config)
+		data.MarkNewResource()
+
+		return data
+	}
+
+	return diffData(t, prior, config)
+}
+
+func TestIsClientSecretRotationRequested(t *testing.T) {
+	testCases := []struct {
+		name     string
+		prior    map[string]interface{}
+		config   map[string]interface{}
+		expected bool
+	}{
+		{
+			name:     "a new resource with a version rotates",
+			config:   autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 1}),
+			expected: true,
+		},
+		{
+			name:     "a new resource without a version does not rotate",
+			config:   autoClientSecretConfig(nil),
+			expected: false,
+		},
+		{
+			name:     "a changed version rotates",
+			prior:    map[string]interface{}{"auto_client_secret_version": 1},
+			config:   autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 2}),
+			expected: true,
+		},
+		{
+			name:     "adding a version to an existing resource rotates",
+			prior:    map[string]interface{}{"authentication_method": "client_secret_post"},
+			config:   autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 1}),
+			expected: true,
+		},
+		{
+			name:     "the same version does not rotate again",
+			prior:    map[string]interface{}{"auto_client_secret_version": 1},
+			config:   autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 1}),
+			expected: false,
+		},
+		{
+			name:     "removing the version does not rotate",
+			prior:    map[string]interface{}{"auto_client_secret_version": 1},
+			config:   autoClientSecretConfig(nil),
+			expected: false,
+		},
+		{
+			name:     "no version before and after does not rotate",
+			prior:    map[string]interface{}{"authentication_method": "client_secret_post"},
+			config:   autoClientSecretConfig(nil),
+			expected: false,
+		},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			data := newRotateSecretTestData(t, testCase.prior, testCase.config)
+
+			assert.Equal(t, testCase.expected, rotateSecret(data))
+		})
+	}
+}
+
+func TestCredentialsClientFields(t *testing.T) {
+	testCases := []struct {
+		name     string
+		prior    map[string]interface{}
+		config   map[string]interface{}
+		expected []string
+	}{
+		{
+			name:     "a rotation on create also reads jwt_configuration",
+			config:   autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 1}),
+			expected: []string{"client_id", "client_authentication_methods", "jwt_configuration"},
+		},
+		{
+			name:     "a changed version on update also reads jwt_configuration",
+			prior:    map[string]interface{}{"auto_client_secret_version": 1},
+			config:   autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 2}),
+			expected: []string{"client_id", "client_authentication_methods", "jwt_configuration"},
+		},
+		{
+			name:     "without a version the read is unchanged",
+			config:   autoClientSecretConfig(nil),
+			expected: []string{"client_id", "client_authentication_methods"},
+		},
+		{
+			name:     "the same version does not change the read",
+			prior:    map[string]interface{}{"auto_client_secret_version": 1},
+			config:   autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 1}),
+			expected: []string{"client_id", "client_authentication_methods"},
+		},
+		{
+			name:     "removing the version does not change the read",
+			prior:    map[string]interface{}{"auto_client_secret_version": 1},
+			config:   autoClientSecretConfig(nil),
+			expected: []string{"client_id", "client_authentication_methods"},
+		},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			data := newRotateSecretTestData(t, testCase.prior, testCase.config)
+
+			assert.Equal(t, testCase.expected, credentialsClientFields(data))
+		})
+	}
+}
+
+func newRotateSecretTestAPI(t *testing.T, handler http.HandlerFunc) *management.Management {
+	t.Helper()
+
+	server := httptest.NewServer(handler)
+	t.Cleanup(server.Close)
+
+	api, err := management.New(strings.TrimPrefix(server.URL, "http://"),
+		management.WithStaticToken("test-token"), management.WithInsecure())
+	require.NoError(t, err)
+
+	return api
+}
+
+func TestResolveClientSecretRotation(t *testing.T) {
+	secretEncodedClient := &management.Client{
+		ClientID:         auth0.String("test-client-id"),
+		JWTConfiguration: &management.ClientJWTConfiguration{SecretEncoded: auth0.Bool(true)},
+	}
+	plainClient := &management.Client{
+		ClientID:         auth0.String("test-client-id"),
+		JWTConfiguration: &management.ClientJWTConfiguration{SecretEncoded: auth0.Bool(false)},
+	}
+
+	t.Run("it refuses a new resource when secret_encoded is true", func(t *testing.T) {
+		data := newRotateSecretTestData(t, nil,
+			autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 1}))
+
+		rotate, err := resolveClientSecretRotation(data, secretEncodedClient)
+
+		assert.False(t, rotate)
+		require.Error(t, err)
+		assert.ErrorContains(t, err, "`jwt_configuration.secret_encoded` is true")
+	})
+
+	t.Run("it refuses a changed version when secret_encoded is true", func(t *testing.T) {
+		data := newRotateSecretTestData(t,
+			map[string]interface{}{"auto_client_secret_version": 1},
+			autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 2}))
+
+		rotate, err := resolveClientSecretRotation(data, secretEncodedClient)
+
+		assert.False(t, rotate)
+		assert.Error(t, err)
+	})
+
+	t.Run("it asks for a rotation of a new resource whose secret_encoded is false", func(t *testing.T) {
+		data := newRotateSecretTestData(t, nil,
+			autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 1}))
+
+		rotate, err := resolveClientSecretRotation(data, plainClient)
+
+		assert.NoError(t, err)
+		assert.True(t, rotate)
+	})
+
+	t.Run("it asks for a rotation of a client that was read without jwt_configuration", func(t *testing.T) {
+		data := newRotateSecretTestData(t, nil,
+			autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 1}))
+
+		rotate, err := resolveClientSecretRotation(data, &management.Client{})
+
+		assert.NoError(t, err)
+		assert.True(t, rotate)
+	})
+
+	t.Run("it asks for no rotation when the version is unchanged, even if secret_encoded is true", func(t *testing.T) {
+		data := newRotateSecretTestData(t,
+			map[string]interface{}{"auto_client_secret_version": 1},
+			autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 1}))
+
+		rotate, err := resolveClientSecretRotation(data, secretEncodedClient)
+
+		assert.NoError(t, err)
+		assert.False(t, rotate)
+	})
+
+	t.Run("it asks for no rotation when the version is removed", func(t *testing.T) {
+		data := newRotateSecretTestData(t,
+			map[string]interface{}{"auto_client_secret_version": 1},
+			autoClientSecretConfig(nil))
+
+		rotate, err := resolveClientSecretRotation(data, plainClient)
+
+		assert.NoError(t, err)
+		assert.False(t, rotate)
+	})
+}
+
+func TestRevertClientSecretVersion(t *testing.T) {
+	t.Run("it puts the previous version back", func(t *testing.T) {
+		data := newRotateSecretTestData(t,
+			map[string]interface{}{"auto_client_secret_version": 1},
+			autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 2}))
+		require.Equal(t, 2, data.Get("auto_client_secret_version"))
+
+		require.NoError(t, revertClientSecretVersion(data))
+
+		assert.Equal(t, 1, data.Get("auto_client_secret_version"))
+		assert.Equal(t, "1", data.State().Attributes["auto_client_secret_version"])
+	})
+
+	t.Run("it leaves the version unset when none was saved before", func(t *testing.T) {
+		data := newRotateSecretTestData(t,
+			map[string]interface{}{"authentication_method": "client_secret_post"},
+			autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 1}))
+
+		require.NoError(t, revertClientSecretVersion(data))
+
+		assert.Equal(t, 0, data.Get("auto_client_secret_version"))
+	})
+}
+
+// newUpdateTestData returns the ResourceData of an update, with the raw config
+// that the SDK passes to update. The config declares no nested block.
+func newUpdateTestData(t *testing.T, prior, config map[string]interface{}) *schema.ResourceData {
+	t.Helper()
+
+	resource := NewCredentialsResource()
+	writer := resource.Data(nil)
+	writer.SetId("test-client-id")
+	for key, configured := range prior {
+		require.NoError(t, writer.Set(key, configured))
+	}
+	priorState := writer.State()
+	priorState.ID = "test-client-id"
+
+	schemaMap := schema.InternalMap(resource.SchemaMap())
+	diff, err := schemaMap.Diff(context.Background(), priorState, terraform.NewResourceConfigRaw(config), nil, nil, true)
+	require.NoError(t, err)
+
+	rawConfig := map[string]cty.Value{}
+	for name, attributeType := range resource.CoreConfigSchema().ImpliedType().AttributeTypes() {
+		switch {
+		case attributeType.IsListType():
+			rawConfig[name] = cty.ListValEmpty(attributeType.ElementType())
+		case attributeType.IsSetType():
+			rawConfig[name] = cty.SetValEmpty(attributeType.ElementType())
+		default:
+			rawConfig[name] = cty.NullVal(attributeType)
+		}
+	}
+	diff.RawConfig = cty.ObjectVal(rawConfig)
+
+	data, err := schemaMap.Data(priorState, diff)
+	require.NoError(t, err)
+
+	return data
+}
+
+type rotationFailure int
+
+const (
+	failNothing rotationFailure = iota
+	failMethodChange
+	failFinalRead
+)
+
+// newRotationFlowAPI returns an API that serves one client, and records the calls.
+// The failure decides which request is refused.
+func newRotationFlowAPI(t *testing.T, secretEncoded bool, failAt rotationFailure, calls *[]string) *config.Config {
+	t.Helper()
+
+	reads := 0
+
+	return config.New(newRotateSecretTestAPI(t, func(w http.ResponseWriter, r *http.Request) {
+		*calls = append(*calls, r.Method+" "+r.URL.Path)
+		w.Header().Set("Content-Type", "application/json")
+
+		switch {
+		case r.Method == http.MethodGet:
+			reads++
+			if failAt == failFinalRead && reads > 1 {
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = fmt.Fprint(w, `{"statusCode":403,"error":"Forbidden","message":"Insufficient scope"}`)
+				return
+			}
+		case r.Method == http.MethodPatch && failAt == failMethodChange:
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = fmt.Fprint(w, `{"statusCode":400,"error":"Bad Request","message":"Method change failed"}`)
+			return
+		}
+
+		_, _ = fmt.Fprintf(w, `{"client_id":"test-client-id","jwt_configuration":{"secret_encoded":%t}}`, secretEncoded)
+	}))
+}
+
+func rotateSecretCalls(calls []string) int {
+	count := 0
+	for _, call := range calls {
+		if call == "POST /api/v2/clients/test-client-id/rotate-secret" {
+			count++
+		}
+	}
+
+	return count
+}
+
+func TestCreateClientCredentials_RotatesSecret(t *testing.T) {
+	// The prior state only seeds the data. The resource is marked as new below.
+	prior := map[string]interface{}{"client_id": "test-client-id", "authentication_method": "client_secret_basic"}
+	planned := autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 1})
+
+	t.Run("it rotates the secret with a single request", func(t *testing.T) {
+		var calls []string
+		meta := newRotationFlowAPI(t, false, failFinalRead, &calls)
+
+		data := newUpdateTestData(t, prior, planned)
+		data.MarkNewResource()
+
+		diagnostics := createClientCredentials(context.Background(), data, meta)
+
+		require.True(t, diagnostics.HasError(), "the final read is refused to stop the flow")
+		assert.Equal(t, 1, rotateSecretCalls(calls))
+	})
+
+	t.Run("a secret_encoded refusal makes no write", func(t *testing.T) {
+		var calls []string
+		meta := newRotationFlowAPI(t, true, failNothing, &calls)
+
+		data := newUpdateTestData(t, prior, planned)
+		data.MarkNewResource()
+
+		diagnostics := createClientCredentials(context.Background(), data, meta)
+
+		require.True(t, diagnostics.HasError())
+		assert.Contains(t, diagnostics[0].Summary, "`jwt_configuration.secret_encoded` is true")
+		assert.Equal(t, []string{"GET /api/v2/clients/test-client-id"}, calls)
+	})
+}
+
+// The SDK saves the planned values to state when an update fails. A failure
+// before the rotation must not save the new version, or the next plan would show
+// no change and the secret would never rotate.
+func TestUpdateClientCredentials_ClientSecretVersionOnFailure(t *testing.T) {
+	// The prior state is client_secret_basic with version 1, and the plan moves
+	// to client_secret_post with version 2.
+	prior := map[string]interface{}{
+		"client_id":                  "test-client-id",
+		"authentication_method":      "client_secret_basic",
+		"auto_client_secret_version": 1,
+	}
+	planned := autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 2})
+
+	run := func(t *testing.T, secretEncoded bool, failAt rotationFailure) (diag.Diagnostics, []string, *schema.ResourceData) {
+		t.Helper()
+
+		var calls []string
+		meta := newRotationFlowAPI(t, secretEncoded, failAt, &calls)
+
+		data := newUpdateTestData(t, prior, planned)
+		require.Equal(t, 2, data.Get("auto_client_secret_version"))
+
+		return updateClientCredentials(context.Background(), data, meta), calls, data
+	}
+
+	t.Run("a failed method change keeps the previous version", func(t *testing.T) {
+		diagnostics, calls, data := run(t, false, failMethodChange)
+
+		require.True(t, diagnostics.HasError())
+		assert.Contains(t, diagnostics[0].Summary, "Method change failed")
+		assert.Equal(t, 0, rotateSecretCalls(calls))
+		assert.Equal(t, 1, data.Get("auto_client_secret_version"))
+		assert.Equal(t, "1", data.State().Attributes["auto_client_secret_version"])
+	})
+
+	t.Run("a secret_encoded refusal writes nothing and keeps the previous version", func(t *testing.T) {
+		diagnostics, calls, data := run(t, true, failNothing)
+
+		require.True(t, diagnostics.HasError())
+		assert.Contains(t, diagnostics[0].Summary, "`jwt_configuration.secret_encoded` is true")
+		assert.Equal(t, []string{"GET /api/v2/clients/test-client-id"}, calls,
+			"the refusal must come before the authentication method change")
+		assert.Equal(t, 1, data.Get("auto_client_secret_version"))
+		assert.Equal(t, "1", data.State().Attributes["auto_client_secret_version"])
+	})
+
+	t.Run("a failure after the rotation keeps the new version", func(t *testing.T) {
+		diagnostics, calls, data := run(t, false, failFinalRead)
+
+		require.True(t, diagnostics.HasError())
+		assert.Equal(t, 1, rotateSecretCalls(calls))
+		assert.Equal(t, 2, data.Get("auto_client_secret_version"))
+		assert.Equal(t, "2", data.State().Attributes["auto_client_secret_version"],
+			"the secret was rotated, so the new version must be saved")
+	})
+}
+
+func TestMarkClientSecretUnknownOnRotation(t *testing.T) {
+	prior := func(version int) map[string]interface{} {
+		state := map[string]interface{}{
+			"client_id":             "test-client-id",
+			"authentication_method": "client_secret_post",
+			"client_secret":         "old-secret",
+		}
+		if version > 0 {
+			state["auto_client_secret_version"] = version
+		}
+
+		return state
+	}
+
+	// Returns whether the planned diff marks client_secret as known after apply.
+	secretIsUnknown := func(t *testing.T, priorAttributes, config map[string]interface{}) bool {
+		t.Helper()
+
+		resource := NewCredentialsResource()
+		writer := resource.Data(nil)
+		writer.SetId("test-client-id")
+		for key, configured := range priorAttributes {
+			require.NoError(t, writer.Set(key, configured))
+		}
+		priorState := writer.State()
+		priorState.ID = "test-client-id"
+
+		diff, err := schema.InternalMap(resource.SchemaMap()).Diff(
+			context.Background(),
+			priorState,
+			terraform.NewResourceConfigRaw(config),
+			resource.CustomizeDiff,
+			nil,
+			true,
+		)
+		require.NoError(t, err)
+
+		if diff == nil {
+			return false
+		}
+
+		attribute, ok := diff.Attributes["client_secret"]
+
+		return ok && attribute.NewComputed
+	}
+
+	t.Run("a changed version marks the secret as unknown", func(t *testing.T) {
+		assert.True(t, secretIsUnknown(t, prior(1),
+			autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 2})))
+	})
+
+	t.Run("adding a version marks the secret as unknown", func(t *testing.T) {
+		assert.True(t, secretIsUnknown(t, prior(0),
+			autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 1})))
+	})
+
+	t.Run("the same version keeps the secret known", func(t *testing.T) {
+		assert.False(t, secretIsUnknown(t, prior(1),
+			autoClientSecretConfig(map[string]interface{}{"auto_client_secret_version": 1})))
+	})
+
+	t.Run("removing the version keeps the secret known", func(t *testing.T) {
+		assert.False(t, secretIsUnknown(t, prior(1), autoClientSecretConfig(nil)))
+	})
+
+	t.Run("no version keeps the secret known", func(t *testing.T) {
+		assert.False(t, secretIsUnknown(t, prior(0), autoClientSecretConfig(nil)))
 	})
 }

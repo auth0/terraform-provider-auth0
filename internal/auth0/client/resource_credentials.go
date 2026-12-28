@@ -33,13 +33,18 @@ func createClientCredentials(ctx context.Context, data *schema.ResourceData, met
 	clientID := data.Get("client_id").(string)
 
 	// Check that client exists, and that it does not use Workload Federation.
-	client, err := api.Client.Read(ctx, clientID, management.IncludeFields("client_id", "client_authentication_methods"))
+	client, err := api.Client.Read(ctx, clientID, management.IncludeFields(credentialsClientFields(data)...))
 	if err != nil {
 		return diag.FromErr(err)
 	}
 
 	if usesWorkloadFederation(client) {
 		return diag.FromErr(errWorkloadFederationClient(clientID))
+	}
+
+	rotate, err := resolveClientSecretRotation(data, client)
+	if err != nil {
+		return diag.FromErr(err)
 	}
 
 	data.SetId(clientID)
@@ -63,6 +68,11 @@ func createClientCredentials(ctx context.Context, data *schema.ResourceData, met
 			if err := updateTokenEndpointAuthMethod(ctx, api, data); err != nil {
 				return diag.FromErr(err)
 			}
+		}
+	}
+	if rotate {
+		if _, err := api.Client.RotateSecret(ctx, clientID); err != nil {
+			return diag.FromErr(err)
 		}
 	}
 	if data.GetRawConfig().GetAttr("signed_request_object").LengthInt() > 0 {
@@ -106,11 +116,23 @@ func checkImportedClient(data *schema.ResourceData, client *management.Client) e
 	return errWorkloadFederationClient(data.Id())
 }
 
-func updateClientCredentials(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func updateClientCredentials(ctx context.Context, data *schema.ResourceData, meta interface{}) (diags diag.Diagnostics) {
 	api := meta.(*config.Config).GetAPI()
 
+	// The SDK saves the planned values to state when an update fails. While a requested
+	// rotation has not happened yet, a failure puts the previous version back, so the
+	// next plan still shows the change and retries the rotation.
+	revertVersionInstate := rotateSecret(data)
+	defer func() {
+		if revertVersionInstate && diags.HasError() {
+			if err := revertClientSecretVersion(data); err != nil {
+				diags = append(diags, diag.FromErr(err)...)
+			}
+		}
+	}()
+
 	// Check that client exists, and that it does not use Workload Federation.
-	client, err := api.Client.Read(ctx, data.Id(), management.IncludeFields("client_id", "client_authentication_methods"))
+	client, err := api.Client.Read(ctx, data.Id(), management.IncludeFields(credentialsClientFields(data)...))
 	if err != nil {
 		return diag.FromErr(internalError.HandleAPIError(data, err))
 	}
@@ -119,40 +141,14 @@ func updateClientCredentials(ctx context.Context, data *schema.ResourceData, met
 		return diag.FromErr(errWorkloadFederationClient(data.Id()))
 	}
 
-	// When switching away from a credential-based auth method, detach and
-	// delete existing credentials before changing the auth method.
-	if data.HasChange("authentication_method") {
-		oldVal, _ := data.GetChange("authentication_method")
-		oldMethod, _ := oldVal.(string)
-		newMethod := data.Get("authentication_method").(string)
+	// Refuse before any write, so a refusal leaves the client unchanged.
+	rotate, err := resolveClientSecretRotation(data, client)
+	if err != nil {
+		return diag.FromErr(err)
+	}
 
-		isOldCredentialBased := oldMethod == "private_key_jwt" || oldMethod == "tls_client_auth" || oldMethod == "self_signed_tls_client_auth"
-		isNewCredentialBased := newMethod == "private_key_jwt" || newMethod == "tls_client_auth" || newMethod == "self_signed_tls_client_auth"
-
-		if isOldCredentialBased && !isNewCredentialBased {
-			clientID := data.Get("client_id").(string)
-			credentials, err := api.Client.ListCredentials(ctx, clientID)
-			if err != nil {
-				return diag.FromErr(err)
-			}
-			if len(credentials) > 0 {
-				if err := detachClientCredentials(ctx, api, clientID, newMethod, credentialBlockDeclared(data, "signed_request_object")); err != nil {
-					return diag.FromErr(err)
-				}
-
-				// Delete only what this resource owns. The rest of the pool
-				// belongs to another slot or to none, and was created elsewhere.
-				ownedIDs := detachedCredentialIDs(data)
-				for _, cred := range credentials {
-					if !ownedIDs[cred.GetID()] {
-						continue
-					}
-					if err := api.Client.DeleteCredential(ctx, clientID, cred.GetID()); err != nil {
-						return diag.FromErr(err)
-					}
-				}
-			}
-		}
+	if err := detachCredentialsOnMethodSwitch(ctx, api, data); err != nil {
+		return diag.FromErr(err)
 	}
 
 	authenticationMethod := data.Get("authentication_method").(string)
@@ -174,6 +170,14 @@ func updateClientCredentials(ctx context.Context, data *schema.ResourceData, met
 			return diag.FromErr(err)
 		}
 	}
+	if rotate {
+		if _, err := api.Client.RotateSecret(ctx, data.Get("client_id").(string)); err != nil {
+			return diag.FromErr(err)
+		}
+		// The secret is rotated successfuly. Hence no need to revert the secret version.
+		revertVersionInstate = false
+	}
+
 	if data.GetRawConfig().GetAttr("signed_request_object").LengthInt() > 0 {
 		diagnostics := modifySignedRequestObject(ctx, api, data)
 		if diagnostics.HasError() {
@@ -187,6 +191,49 @@ func updateClientCredentials(ctx context.Context, data *schema.ResourceData, met
 	}
 
 	return readClientCredentials(ctx, data, meta)
+}
+
+// detachCredentialsOnMethodSwitch detaches and deletes the existing credentials when
+// the authentication method changes from a credential-based method to another one.
+// It must run before the authentication method is changed.
+func detachCredentialsOnMethodSwitch(ctx context.Context, api *management.Management, data *schema.ResourceData) error {
+	if !data.HasChange("authentication_method") {
+		return nil
+	}
+
+	oldVal, _ := data.GetChange("authentication_method")
+	oldMethod, _ := oldVal.(string)
+	newMethod := data.Get("authentication_method").(string)
+
+	isOldCredentialBased := oldMethod == "private_key_jwt" || oldMethod == "tls_client_auth" || oldMethod == "self_signed_tls_client_auth"
+	isNewCredentialBased := newMethod == "private_key_jwt" || newMethod == "tls_client_auth" || newMethod == "self_signed_tls_client_auth"
+
+	if isOldCredentialBased && !isNewCredentialBased {
+		clientID := data.Get("client_id").(string)
+		credentials, err := api.Client.ListCredentials(ctx, clientID)
+		if err != nil {
+			return err
+		}
+		if len(credentials) > 0 {
+			if err := detachClientCredentials(ctx, api, clientID, newMethod, credentialBlockDeclared(data, "signed_request_object")); err != nil {
+				return err
+			}
+
+			// Delete only what this resource owns. The rest of the pool
+			// belongs to another slot or to none, and was created elsewhere.
+			ownedIDs := detachedCredentialIDs(data)
+			for _, cred := range credentials {
+				if !ownedIDs[cred.GetID()] {
+					continue
+				}
+				if err := api.Client.DeleteCredential(ctx, clientID, cred.GetID()); err != nil {
+					return err
+				}
+			}
+		}
+	}
+
+	return nil
 }
 
 // usesWorkloadFederation reports whether the client authenticates with Workload Federation.
@@ -1532,6 +1579,63 @@ func updateSecret(ctx context.Context, api *management.Management, data *schema.
 	return api.Client.Update(ctx, clientID, &management.Client{
 		ClientSecret: &clientSecret,
 	})
+}
+
+// rotateSecret reports whether auto_client_secret_version asks for
+// a rotation in this apply: the resource is new with the value set, or the
+// value changed to another positive number. Removing the value does not rotate.
+func rotateSecret(data *schema.ResourceData) bool {
+	if data.Get("auto_client_secret_version").(int) <= 0 {
+		return false
+	}
+
+	return data.IsNewResource() || data.HasChange("auto_client_secret_version")
+}
+
+// credentialsClientFields lists the fields read at the start of create and update.
+// It adds jwt_configuration only when a rotation is requested, because
+// resolveClientSecretRotation checks it. This saves a second request to read the client.
+func credentialsClientFields(data *schema.ResourceData) []string {
+	fields := []string{"client_id", "client_authentication_methods"}
+	if rotateSecret(data) {
+		fields = append(fields, "jwt_configuration")
+	}
+
+	return fields
+}
+
+// resolveClientSecretRotation decides whether the secret is rotated in this apply. It returns
+// true when a rotation is requested and allowed, and false when none is requested.
+// It refuses with an error when jwt_configuration.secret_encoded is true, because
+// rotation sets it back to false, and auth0_client replaces the client when its
+// configuration sets it to true (the attribute is ForceNew). The client is the one
+// read at the start of the apply, with the fields from credentialsClientFields. It runs
+// before any write, so a refusal leaves the client unchanged.
+func resolveClientSecretRotation(data *schema.ResourceData, client *management.Client) (bool, error) {
+	if !rotateSecret(data) {
+		return false, nil
+	}
+
+	if client.GetJWTConfiguration().GetSecretEncoded() {
+		return false, fmt.Errorf(
+			"cannot rotate the client secret of client %q because `jwt_configuration.secret_encoded` is true: "+
+				"rotation sets it to false, and an `auth0_client` that sets `secret_encoded = true` "+
+				"would then replace the client",
+			data.Get("client_id").(string),
+		)
+	}
+
+	return true, nil
+}
+
+// revertClientSecretVersion puts the previous auto_client_secret_version back, so
+// that a failed update does not save the new version to state. Read never refreshes
+// this value, so without the revert the next plan would show no change and the
+// secret would never rotate.
+func revertClientSecretVersion(data *schema.ResourceData) error {
+	previousVersion, _ := data.GetChange("auto_client_secret_version")
+
+	return data.Set("auto_client_secret_version", previousVersion)
 }
 
 // credentialTypeByAuthenticationMethod is the credential type each authentication

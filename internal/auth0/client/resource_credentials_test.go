@@ -1191,6 +1191,78 @@ func TestAccClientCredentialsWriteOnlySecret(t *testing.T) {
 	})
 }
 
+const testAccClientCredentialsAutoSecretVersion1 = `
+resource "auth0_client" "my_client" {
+	name     = "Acceptance Test - Client Credentials Auto Secret - {{.testName}}"
+	app_type = "non_interactive"
+}
+
+resource "auth0_client_credentials" "test" {
+	client_id                  = auth0_client.my_client.id
+	authentication_method      = "client_secret_post"
+	auto_client_secret_version = 1
+}
+`
+
+const testAccClientCredentialsAutoSecretVersion2 = `
+resource "auth0_client" "my_client" {
+	name     = "Acceptance Test - Client Credentials Auto Secret - {{.testName}}"
+	app_type = "non_interactive"
+}
+
+resource "auth0_client_credentials" "test" {
+	client_id                  = auth0_client.my_client.id
+	authentication_method      = "client_secret_post"
+	auto_client_secret_version = 2
+}
+`
+
+const testAccClientCredentialsAutoSecretVersionRemoved = `
+resource "auth0_client" "my_client" {
+	name     = "Acceptance Test - Client Credentials Auto Secret - {{.testName}}"
+	app_type = "non_interactive"
+}
+
+resource "auth0_client_credentials" "test" {
+	client_id             = auth0_client.my_client.id
+	authentication_method = "client_secret_post"
+}
+`
+
+// The recording limits the rotate-secret requests: a step may replay only the
+// POST requests that were recorded, so the step that removes the version cannot
+// send one. A missing POST does not fail the test, because go-vcr does not
+// require every recorded request to be used. The recorder redacts the secret,
+// so the values cannot be compared between steps.
+func TestAccClientCredentialsAutoSecretRotation(t *testing.T) {
+	acctest.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config: acctest.ParseTestName(testAccClientCredentialsAutoSecretVersion1, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("auth0_client_credentials.test", "authentication_method", "client_secret_post"),
+					resource.TestCheckResourceAttr("auth0_client_credentials.test", "auto_client_secret_version", "1"),
+					resource.TestCheckResourceAttrSet("auth0_client_credentials.test", "client_secret"),
+				),
+			},
+			{
+				Config: acctest.ParseTestName(testAccClientCredentialsAutoSecretVersion2, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("auth0_client_credentials.test", "auto_client_secret_version", "2"),
+					resource.TestCheckResourceAttrSet("auth0_client_credentials.test", "client_secret"),
+				),
+			},
+			{
+				Config: acctest.ParseTestName(testAccClientCredentialsAutoSecretVersionRemoved, t.Name()),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("auth0_client_credentials.test", "auto_client_secret_version", "0"),
+					resource.TestCheckResourceAttrSet("auth0_client_credentials.test", "client_secret"),
+				),
+			},
+		},
+	})
+}
+
 const testAccThrowErrorWhenSignedRequestObjectNoCredentials = `
 resource "auth0_client" "my_client" {
 	name     = "Acceptance Test - Client Credentials - {{.testName}}"

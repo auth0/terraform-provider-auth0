@@ -181,7 +181,12 @@ func redactSensitiveDataInClient(t *testing.T, i *cassette.Interaction, domain s
 		!strings.Contains(i.Request.URL, "credentials") &&
 		i.Request.Method == http.MethodPatch
 
-	if create || readList || readOne || update {
+	// The rotate-secret response is a full client that holds the new secret.
+	rotateSecret := strings.HasPrefix(urlPath, baseURL+"/") &&
+		strings.HasSuffix(urlPath, "/rotate-secret") &&
+		i.Request.Method == http.MethodPost
+
+	if create || readList || readOne || update || rotateSecret {
 		if i.Response.Code == http.StatusNotFound {
 			return
 		}

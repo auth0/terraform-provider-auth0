@@ -42,6 +42,11 @@ func createClientCredentials(ctx context.Context, data *schema.ResourceData, met
 		return diag.FromErr(errWorkloadFederationClient(clientID))
 	}
 
+	rotate, err := resolveClientSecretRotation(data, client)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
 	data.SetId(clientID)
 
 	authenticationMethod := data.Get("authentication_method").(string)
@@ -65,8 +70,10 @@ func createClientCredentials(ctx context.Context, data *schema.ResourceData, met
 			}
 		}
 	}
-	if err := rotateClientSecret(ctx, api, data, client); err != nil {
-		return diag.FromErr(err)
+	if rotate {
+		if _, err := api.Client.RotateSecret(ctx, clientID); err != nil {
+			return diag.FromErr(err)
+		}
 	}
 	if data.GetRawConfig().GetAttr("signed_request_object").LengthInt() > 0 {
 		diagnostics := createSignedRequestObject(ctx, api, data)
@@ -109,8 +116,20 @@ func checkImportedClient(data *schema.ResourceData, client *management.Client) e
 	return errWorkloadFederationClient(data.Id())
 }
 
-func updateClientCredentials(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func updateClientCredentials(ctx context.Context, data *schema.ResourceData, meta interface{}) (diags diag.Diagnostics) {
 	api := meta.(*config.Config).GetAPI()
+
+	// The SDK saves the planned values to state when an update fails. While a requested
+	// rotation has not happened yet, a failure puts the previous version back, so the
+	// next plan still shows the change and retries the rotation.
+	revertVersionInstate := rotateSecret(data)
+	defer func() {
+		if revertVersionInstate && diags.HasError() {
+			if err := revertClientSecretVersion(data); err != nil {
+				diags = append(diags, diag.FromErr(err)...)
+			}
+		}
+	}()
 
 	// Check that client exists, and that it does not use Workload Federation.
 	client, err := api.Client.Read(ctx, data.Id(), management.IncludeFields(credentialsClientFields(data)...))
@@ -120,6 +139,12 @@ func updateClientCredentials(ctx context.Context, data *schema.ResourceData, met
 
 	if usesWorkloadFederation(client) {
 		return diag.FromErr(errWorkloadFederationClient(data.Id()))
+	}
+
+	// Refuse before any write, so a refusal leaves the client unchanged.
+	rotate, err := resolveClientSecretRotation(data, client)
+	if err != nil {
+		return diag.FromErr(err)
 	}
 
 	// When switching away from a credential-based auth method, detach and
@@ -177,9 +202,14 @@ func updateClientCredentials(ctx context.Context, data *schema.ResourceData, met
 			return diag.FromErr(err)
 		}
 	}
-	if err := rotateClientSecret(ctx, api, data, client); err != nil {
-		return diag.FromErr(err)
+	if rotate {
+		if _, err := api.Client.RotateSecret(ctx, data.Get("client_id").(string)); err != nil {
+			return diag.FromErr(err)
+		}
+		// The secret is rotated successfuly. Hence no need to revert the secret version.
+		revertVersionInstate = false
 	}
+
 	if data.GetRawConfig().GetAttr("signed_request_object").LengthInt() > 0 {
 		diagnostics := modifySignedRequestObject(ctx, api, data)
 		if diagnostics.HasError() {
@@ -1540,10 +1570,10 @@ func updateSecret(ctx context.Context, api *management.Management, data *schema.
 	})
 }
 
-// shouldRotateClientSecret reports whether auto_client_secret_version asks for
+// rotateSecret reports whether auto_client_secret_version asks for
 // a rotation in this apply: the resource is new with the value set, or the
 // value changed to another positive number. Removing the value does not rotate.
-func shouldRotateClientSecret(data *schema.ResourceData) bool {
+func rotateSecret(data *schema.ResourceData) bool {
 	if data.Get("auto_client_secret_version").(int) <= 0 {
 		return false
 	}
@@ -1552,54 +1582,49 @@ func shouldRotateClientSecret(data *schema.ResourceData) bool {
 }
 
 // credentialsClientFields lists the fields read at the start of create and update.
-// jwt_configuration is only added when a rotation is requested, because it is what
-// rotateClientSecret checks, and this saves a second request to read the client.
+// It adds jwt_configuration only when a rotation is requested, because
+// resolveClientSecretRotation checks it. This saves a second request to read the client.
 func credentialsClientFields(data *schema.ResourceData) []string {
 	fields := []string{"client_id", "client_authentication_methods"}
-	if shouldRotateClientSecret(data) {
+	if rotateSecret(data) {
 		fields = append(fields, "jwt_configuration")
 	}
 
 	return fields
 }
 
-// rotateClientSecret asks Auth0 to generate a new client secret. The client is the
-// one read at the start of the apply, with the fields from credentialsClientFields.
-// When rotation fails, the previous version is put back so the new one is not
-// saved to state. The SDK saves the planned configuration to state when an update
-// returns an error. Without the revert, the next plan would show no change and the
-// secret would never rotate.
-func rotateClientSecret(ctx context.Context, api *management.Management, data *schema.ResourceData, client *management.Client) error {
-	if !shouldRotateClientSecret(data) {
-		return nil
+// resolveClientSecretRotation decides whether the secret is rotated in this apply. It returns
+// true when a rotation is requested and allowed, and false when none is requested.
+// It refuses with an error when jwt_configuration.secret_encoded is true, because
+// rotation sets it back to false, and auth0_client replaces the client when its
+// configuration sets it to true (the attribute is ForceNew). The client is the one
+// read at the start of the apply, with the fields from credentialsClientFields. It runs
+// before any write, so a refusal leaves the client unchanged.
+func resolveClientSecretRotation(data *schema.ResourceData, client *management.Client) (bool, error) {
+	if !rotateSecret(data) {
+		return false, nil
 	}
 
-	if err := rotateSecretOfClient(ctx, api, data.Get("client_id").(string), client); err != nil {
-		previousVersion, _ := data.GetChange("auto_client_secret_version")
-		if setErr := data.Set("auto_client_secret_version", previousVersion); setErr != nil {
-			return multierror.Append(err, setErr)
-		}
-
-		return err
-	}
-
-	return nil
-}
-
-// rotateSecretOfClient refuses to rotate when jwt_configuration.secret_encoded is
-// true. Rotation sets it back to false, and auth0_client replaces the client
-// when this value differs from its configuration (the attribute is ForceNew).
-func rotateSecretOfClient(ctx context.Context, api *management.Management, clientID string, client *management.Client) error {
 	if client.GetJWTConfiguration().GetSecretEncoded() {
-		return fmt.Errorf(
+		return false, fmt.Errorf(
 			"cannot rotate the client secret of client %q because `jwt_configuration.secret_encoded` is true: "+
-				"rotation sets it to false, and `auth0_client` would then replace the client", clientID,
+				"rotation sets it to false, and an `auth0_client` that sets `secret_encoded = true` "+
+				"would then replace the client",
+			data.Get("client_id").(string),
 		)
 	}
 
-	_, err := api.Client.RotateSecret(ctx, clientID)
+	return true, nil
+}
 
-	return err
+// revertClientSecretVersion puts the previous auto_client_secret_version back, so
+// that a failed update does not save the new version to state. Read never refreshes
+// this value, so without the revert the next plan would show no change and the
+// secret would never rotate.
+func revertClientSecretVersion(data *schema.ResourceData) error {
+	previousVersion, _ := data.GetChange("auto_client_secret_version")
+
+	return data.Set("auto_client_secret_version", previousVersion)
 }
 
 // credentialTypeByAuthenticationMethod is the credential type each authentication

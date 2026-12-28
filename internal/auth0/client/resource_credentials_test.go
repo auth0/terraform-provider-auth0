@@ -1229,9 +1229,10 @@ resource "auth0_client_credentials" "test" {
 }
 `
 
-// The rotate-secret requests are asserted by the recording: each step that sets
-// or changes the version must replay a POST to the rotate-secret endpoint, and
-// the step that removes the version must not. The recorder redacts the secret,
+// The recording limits the rotate-secret requests: a step may replay only the
+// POST requests that were recorded, so the step that removes the version cannot
+// send one. A missing POST does not fail the test, because go-vcr does not
+// require every recorded request to be used. The recorder redacts the secret,
 // so the values cannot be compared between steps.
 func TestAccClientCredentialsAutoSecretRotation(t *testing.T) {
 	acctest.Test(t, resource.TestCase{

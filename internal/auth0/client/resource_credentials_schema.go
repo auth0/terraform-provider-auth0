@@ -127,12 +127,30 @@ func validateAutoClientSecretVersion(_ context.Context, diff *schema.ResourceDif
 	return nil
 }
 
+// markClientSecretUnknownOnRotation marks client_secret as unknown after apply when
+// auto_client_secret_version changes, because the rotation gives it a new value.
+// Without it the plan keeps the old secret as a known value, so a resource that
+// reads it is not updated in the same apply, or fails with an inconsistent final
+// plan when it has another change planned. A new resource is already unknown.
+func markClientSecretUnknownOnRotation(_ context.Context, diff *schema.ResourceDiff, _ interface{}) error {
+	if diff.Id() == "" || !diff.HasChange("auto_client_secret_version") {
+		return nil
+	}
+
+	if diff.NewValueKnown("auto_client_secret_version") && diff.Get("auto_client_secret_version").(int) <= 0 {
+		return nil
+	}
+
+	return diff.SetNewComputed("client_secret")
+}
+
 // NewCredentialsResource will return a new auth0_client_credentials resource.
 func NewCredentialsResource() *schema.Resource {
 	return &schema.Resource{
 		CustomizeDiff: customdiff.All(
 			validateTokenVaultPrivilegedAccess,
 			validateAutoClientSecretVersion,
+			markClientSecretUnknownOnRotation,
 		),
 		Schema: map[string]*schema.Schema{
 			"client_id": {
@@ -220,7 +238,8 @@ func NewCredentialsResource() *schema.Resource {
 				Description: "Version counter for rotating the client secret when using `client_secret_post` or " +
 					"`client_secret_basic` authentication method. Must be a positive integer (starting at `1`). " +
 					"The client secret is rotated when the resource is created with this value set, and each time " +
-					"this value changes. Conflicts with `client_secret`, `client_secret_wo` and `client_secret_wo_version`.",
+					"this value changes. Conflicts with `client_secret`, `client_secret_wo`, `client_secret_wo_version`, " +
+					"`private_key_jwt`, `tls_client_auth` and `self_signed_tls_client_auth`.",
 			},
 			"private_key_jwt": {
 				Type:     schema.TypeList,
